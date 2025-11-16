@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import { motion } from 'framer-motion'
-import { Send, Code, Eye, Loader2, FileCode } from 'lucide-react'
+import { Code, Eye, Loader2, FileCode } from 'lucide-react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs'
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter'
 import { oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism'
@@ -90,9 +90,9 @@ export function VibeCoderInterface() {
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.95 }}
-      className="flex h-full gap-4 p-6"
+      className="flex h-full flex-col gap-4 p-4 lg:flex-row lg:p-6"
     >
-      <div className="flex w-1/2 flex-col rounded-3xl border border-white/20 bg-white/5 backdrop-blur-xl overflow-hidden shadow-2xl">
+      <div className="flex w-full flex-col rounded-3xl border border-white/20 bg-white/5 backdrop-blur-xl overflow-hidden shadow-2xl lg:w-1/2">
         <div className="border-b border-white/10 bg-white/5 px-6 py-4">
           <h2 className="text-xl font-light text-white flex items-center gap-2">
             <Code size={24} />
@@ -154,7 +154,7 @@ export function VibeCoderInterface() {
         </div>
       </div>
 
-      <div className="flex w-1/2 flex-col rounded-3xl border border-white/20 bg-white/5 backdrop-blur-xl overflow-hidden shadow-2xl">
+      <div className="flex w-full flex-col rounded-3xl border border-white/20 bg-white/5 backdrop-blur-xl overflow-hidden shadow-2xl lg:w-1/2">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="flex h-full flex-col">
           <div className="flex items-center justify-between border-b border-white/10 bg-white/5 px-6 py-4">
             <TabsList className="bg-black/20 border border-white/10">
