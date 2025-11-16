@@ -20,24 +20,27 @@ A professional, iOS-like AI assistant application powered by OpenAI's GPT-5 mode
 - Call events tracked in chat (without full transcripts)
 
 ### 3. **Vibe Coder**
-- Split-screen interface: chat on left, code/preview on right
-- Live code generation from natural language descriptions
+- Responsive split-screen interface (stacks vertically on mobile, side-by-side on desktop)
+- Elite AI code generation with enhanced system prompt for professional, production-ready code
+- AI automatically adds polish, micro-interactions, and details beyond basic requests
 - Multiple file tabs for viewing different generated files
-- Code syntax highlighting
+- Code syntax highlighting with beautiful theming
 - Toggle between preview and code views
 
 ### 4. **Cinematic Intro**
-- 4-second animated intro sequence
-- Smooth fade-in effects with orb animation
+- 4-second animated intro sequence with particle effects
+- Smooth fade-in effects with animated AI orb
+- Aurora gradient backgrounds
 - Professional branding and presentation
 
 ### 5. **Professional UI**
-- iOS-like design language
-- Glassmorphism effects with backdrop blur
-- Smooth transitions between modes
-- Responsive sidebar navigation
-- Dark mode optimized
-- Professional animations throughout
+- Authentic iOS-like design language with rounded corners and smooth animations
+- Glassmorphism effects with backdrop blur throughout
+- Bottom navigation dock (iOS-style) replacing traditional sidebar
+- Fully responsive design optimized for mobile, tablet, and desktop
+- Dark mode optimized with beautiful gradients
+- Professional animations and micro-interactions
+- Consistent design system with tokens for spacing, colors, and effects
 
 ## Tech Stack
 
@@ -65,21 +68,22 @@ A professional, iOS-like AI assistant application powered by OpenAI's GPT-5 mode
 ```
 ├── src/
 │   ├── components/
-│   │   ├── ui/          # Reusable UI components (dock, tabs)
+│   │   ├── ui/          # Reusable UI components (dock, tabs, ai-input)
 │   │   ├── CinematicIntro.tsx
 │   │   ├── MainApp.tsx
-│   │   ├── Sidebar.tsx
+│   │   ├── NavigationDock.tsx
 │   │   ├── ChatInterface.tsx
 │   │   ├── VoiceCallInterface.tsx
 │   │   └── VibeCoderInterface.tsx
 │   ├── lib/
-│   │   └── utils.ts     # Utility functions
+│   │   ├── utils.ts         # Utility functions
+│   │   └── design-system.ts # Design system tokens
 │   ├── types/
-│   │   └── index.ts     # TypeScript type definitions
-│   ├── server.ts        # Express backend API
-│   ├── App.tsx          # Main app component
-│   ├── main.tsx         # Entry point
-│   └── index.css        # Global styles
+│   │   └── index.ts         # TypeScript type definitions
+│   ├── server.ts            # Express backend API
+│   ├── App.tsx              # Main app component
+│   ├── main.tsx             # Entry point
+│   └── index.css            # Global styles
 ├── package.json
 ├── tsconfig.json
 ├── vite.config.ts
@@ -96,8 +100,9 @@ A professional, iOS-like AI assistant application powered by OpenAI's GPT-5 mode
 - Response: `{ message: string }`
 
 ### POST `/api/vibe-coder`
-- Handles code generation requests
-- Extracts code blocks from responses
+- Handles code generation requests with enhanced system prompt
+- Elite AI generates production-ready code with polish and best practices
+- Automatically extracts code blocks from responses
 - Request: `{ messages: Array<{ role, content }> }`
 - Response: `{ message, code, fileName, language }`
 
@@ -117,9 +122,12 @@ Both are configured as workflows and start automatically.
 ## Recent Changes
 - November 16, 2025: Initial project creation
 - Implemented all three modes: Chat, Voice Call, and Vibe Coder
-- Added cinematic intro animation
-- Integrated OpenAI GPT-5 API
-- Created iOS-style UI with professional animations
+- Enhanced cinematic intro with particle effects and aurora gradients
+- Integrated OpenAI GPT-5 API with improved system prompts
+- Created authentic iOS-style UI with bottom navigation dock
+- Implemented fully responsive design for mobile, tablet, and desktop
+- Added design system tokens for consistent styling
+- Enhanced Vibe Coder with elite AI prompt for production-quality code generation
 
 ## Architecture Decisions
 
@@ -127,7 +135,10 @@ Both are configured as workflows and start automatically.
 2. **GPT-5 Model**: Using the latest model (released August 7, 2025)
 3. **Component Architecture**: Modular components for each feature mode
 4. **Animation Strategy**: Framer Motion for smooth, performant animations
-5. **Styling Approach**: Tailwind CSS with custom theme for consistency
+5. **Styling Approach**: Tailwind CSS with design system tokens for consistency
+6. **Navigation Pattern**: Bottom dock navigation (iOS-style) for intuitive mobile-first UX
+7. **Responsive Strategy**: Mobile-first design with breakpoints at lg (1024px)
+8. **Enhanced AI Prompts**: Elite system prompts for Vibe Coder to generate professional code
 
 ## Future Enhancements
 - Implement actual voice call functionality with OpenAI Realtime API
