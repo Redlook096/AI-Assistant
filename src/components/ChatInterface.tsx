@@ -1,15 +1,15 @@
 import { useState, useRef, useEffect } from 'react'
 import { motion } from 'framer-motion'
-import { Send, Loader2 } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 import { Orb } from 'react-ai-orb'
 import ReactMarkdown from 'react-markdown'
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter'
 import { oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism'
+import { AIInput } from './ui/ai-input'
 import type { Message } from '../types'
 
 export function ChatInterface() {
   const [messages, setMessages] = useState<Message[]>([])
-  const [input, setInput] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
@@ -21,7 +21,7 @@ export function ChatInterface() {
     scrollToBottom()
   }, [messages])
 
-  const handleSend = async () => {
+  const handleSend = async (input: string) => {
     if (!input.trim() || isLoading) return
 
     const userMessage: Message = {
@@ -32,7 +32,6 @@ export function ChatInterface() {
     }
 
     setMessages((prev) => [...prev, userMessage])
-    setInput('')
     setIsLoading(true)
 
     try {
@@ -73,103 +72,87 @@ export function ChatInterface() {
     }
   }
 
-  const handleKeyPress = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault()
-      handleSend()
-    }
-  }
-
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -20 }}
+      initial={{ opacity: 0, scale: 0.95 }}
+      animate={{ opacity: 1, scale: 1 }}
+      exit={{ opacity: 0, scale: 0.95 }}
       className="flex h-full flex-col"
     >
-      <div className="flex items-center justify-center border-b border-white/10 p-6">
-        <div className="flex items-center gap-4">
-          <div className="scale-50">
-            <Orb size={1} animationSpeedBase={0.8} />
-          </div>
-          <h1 className="text-2xl font-light text-white">Chat Assistant</h1>
-        </div>
-      </div>
-
-      <div className="flex-1 overflow-y-auto p-6">
+      <div className="flex-1 overflow-y-auto px-6 py-8">
         <div className="mx-auto max-w-4xl space-y-6">
           {messages.length === 0 && (
-            <div className="flex h-full items-center justify-center">
-              <div className="text-center">
-                <Orb size={1.5} animationSpeedBase={0.5} />
-                <p className="mt-6 text-xl text-gray-400">
-                  How can I help you today?
-                </p>
+            <motion.div
+              className="flex h-full min-h-[400px] flex-col items-center justify-center text-center"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+            >
+              <div className="animate-float">
+                <Orb size={2} animationSpeedBase={0.5} />
               </div>
-            </div>
+              <h2 className="mt-8 text-3xl font-light text-white">
+                How can I help you today?
+              </h2>
+              <p className="mt-4 text-lg text-gray-400">
+                Ask me anything, and I'll do my best to assist you.
+              </p>
+            </motion.div>
           )}
 
-          {messages.map((message) => (
-            <MessageBubble key={message.id} message={message} />
+          {messages.map((message, index) => (
+            <MessageBubble key={message.id} message={message} index={index} />
           ))}
 
           {isLoading && (
-            <div className="flex items-center gap-2 text-gray-400">
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="flex items-center gap-3 text-gray-400"
+            >
               <Loader2 className="animate-spin" size={20} />
               <span>Thinking...</span>
-            </div>
+            </motion.div>
           )}
 
           <div ref={messagesEndRef} />
         </div>
       </div>
 
-      <div className="border-t border-white/10 p-6">
+      <div className="border-t border-white/10 bg-black/20 backdrop-blur-xl">
         <div className="mx-auto max-w-4xl">
-          <div className="flex gap-4">
-            <input
-              type="text"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyPress={handleKeyPress}
-              placeholder="Type your message..."
-              className="flex-1 rounded-xl bg-white/10 px-6 py-4 text-white placeholder-gray-500 backdrop-blur-sm transition-all focus:bg-white/20 focus:outline-none focus:ring-2 focus:ring-white/30"
-              disabled={isLoading}
-            />
-            <button
-              onClick={handleSend}
-              disabled={!input.trim() || isLoading}
-              className="rounded-xl bg-white/20 px-6 py-4 text-white transition-all hover:bg-white/30 disabled:opacity-50 disabled:cursor-not-allowed backdrop-blur-sm"
-            >
-              <Send size={20} />
-            </button>
-          </div>
+          <AIInput
+            placeholder="Ask me anything..."
+            onSubmit={handleSend}
+            disabled={isLoading}
+          />
         </div>
       </div>
     </motion.div>
   )
 }
 
-function MessageBubble({ message }: { message: Message }) {
+function MessageBubble({ message, index }: { message: Message; index: number }) {
   const isUser = message.role === 'user'
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 10 }}
+      initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: index * 0.1 }}
       className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}
     >
       <div
-        className={`max-w-[80%] rounded-2xl px-6 py-4 ${
+        className={`max-w-[85%] rounded-3xl px-6 py-4 shadow-xl ${
           isUser
-            ? 'bg-white/20 text-white backdrop-blur-sm'
-            : 'bg-white/10 text-gray-100 backdrop-blur-sm'
+            ? 'bg-gradient-to-br from-purple-600 to-blue-600 text-white'
+            : 'bg-white/10 text-gray-100 backdrop-blur-xl border border-white/20'
         }`}
       >
         {isUser ? (
-          <p className="whitespace-pre-wrap">{message.content}</p>
+          <p className="whitespace-pre-wrap leading-relaxed">{message.content}</p>
         ) : (
           <ReactMarkdown
+            className="prose prose-invert max-w-none"
             components={{
               code({ node, inline, className, children, ...props }: any) {
                 const match = /language-(\w+)/.exec(className || '')
@@ -178,12 +161,13 @@ function MessageBubble({ message }: { message: Message }) {
                     style={oneDark}
                     language={match[1]}
                     PreTag="div"
+                    className="rounded-2xl my-4"
                     {...props}
                   >
                     {String(children).replace(/\n$/, '')}
                   </SyntaxHighlighter>
                 ) : (
-                  <code className="rounded bg-white/10 px-1 py-0.5" {...props}>
+                  <code className="rounded-lg bg-white/10 px-2 py-1" {...props}>
                     {children}
                   </code>
                 )
@@ -197,4 +181,3 @@ function MessageBubble({ message }: { message: Message }) {
     </motion.div>
   )
 }
-
