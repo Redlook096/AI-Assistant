@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
+import { Orb } from 'react-ai-orb'
 import { CinematicIntro } from './components/CinematicIntro'
 import { MainApp } from './components/MainApp'
 import { themes } from './lib/themes'
@@ -16,6 +17,10 @@ function App() {
   return (
     <div className="relative h-screen w-screen overflow-hidden bg-black">
       <div className={`absolute inset-0 bg-gradient-to-br ${currentTheme.bgGradient}`} />
+      
+      <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center">
+        <Orb size={2.8} animationSpeedBase={0.4} palette={currentTheme.orbPalette} />
+      </div>
       
       <AnimatePresence>
         {showIntro && (

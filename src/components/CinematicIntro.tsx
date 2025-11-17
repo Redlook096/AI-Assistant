@@ -1,6 +1,5 @@
 import { useEffect } from 'react'
 import { motion } from 'framer-motion'
-import { Orb } from 'react-ai-orb'
 import type { ThemeColor } from '../types'
 
 type CinematicIntroProps = {
@@ -8,100 +7,114 @@ type CinematicIntroProps = {
   theme: ThemeColor
 }
 
-export function CinematicIntro({ onComplete, theme }: CinematicIntroProps) {
+export function CinematicIntro({ onComplete }: CinematicIntroProps) {
   useEffect(() => {
     const timer = setTimeout(() => {
       onComplete()
-    }, 3500)
+    }, 5000)
     return () => clearTimeout(timer)
   }, [onComplete])
 
   return (
-    <div className="relative flex h-full w-full items-center justify-center">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-purple-600/20 via-transparent to-transparent" />
-      
-      <div className="absolute inset-0 overflow-hidden">
-        {[...Array(50)].map((_, i) => (
+    <div className="relative flex h-full w-full items-center justify-center overflow-hidden">
+      <div className="absolute inset-0">
+        {[...Array(8)].map((_, i) => (
           <motion.div
             key={i}
-            className="absolute h-1 w-1 rounded-full bg-white"
+            className="absolute inset-0"
             style={{
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
+              background: `radial-gradient(circle at ${50 + Math.cos((i * Math.PI * 2) / 8) * 30}% ${50 + Math.sin((i * Math.PI * 2) / 8) * 30}%, rgba(255,255,255,0.03) 0%, transparent 50%)`,
             }}
             animate={{
-              opacity: [0.1, 0.8, 0.1],
-              scale: [0.5, 1.2, 0.5],
+              opacity: [0, 0.4, 0],
+              scale: [0.8, 1.2, 0.8],
             }}
             transition={{
-              duration: 2 + Math.random() * 3,
+              duration: 4,
               repeat: Infinity,
-              delay: Math.random() * 2,
+              delay: i * 0.5,
+              ease: 'easeInOut',
             }}
           />
         ))}
       </div>
 
-      <motion.div
-        className="relative z-10"
-        initial={{ scale: 0, rotate: -180, opacity: 0 }}
-        animate={{ scale: 1, rotate: 0, opacity: 1 }}
-        transition={{
-          delay: 0.2,
-          duration: 1.2,
-          ease: [0.6, -0.05, 0.01, 0.99],
-        }}
-      >
+      <div className="absolute inset-0">
         <motion.div
+          className="absolute left-1/2 top-1/2 h-[800px] w-[800px] -translate-x-1/2 -translate-y-1/2 rounded-full"
+          style={{
+            background: 'radial-gradient(circle, rgba(139, 92, 246, 0.1) 0%, transparent 70%)',
+          }}
           animate={{
-            scale: [1, 1.05, 1],
+            scale: [1, 1.1, 1],
+            opacity: [0.3, 0.5, 0.3],
           }}
           transition={{
-            duration: 2,
+            duration: 3,
             repeat: Infinity,
             ease: 'easeInOut',
           }}
-        >
-          <Orb 
-            size={2.5} 
-            animationSpeedBase={0.5}
-            palette={theme.orbPalette}
-          />
-        </motion.div>
-      </motion.div>
-
-      <motion.div
-        className="absolute flex flex-col items-center"
-        initial={{ y: 100, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ delay: 1, duration: 0.8 }}
-      >
-        <h1 className="bg-gradient-to-r from-white via-purple-200 to-white bg-clip-text text-6xl font-thin tracking-[0.2em] text-transparent sm:text-7xl">
-          AI
-        </h1>
-        <motion.div
-          className="mt-2 h-0.5 w-24 bg-gradient-to-r from-transparent via-white to-transparent sm:w-32"
-          initial={{ scaleX: 0 }}
-          animate={{ scaleX: 1 }}
-          transition={{ delay: 1.6, duration: 0.6 }}
         />
-        <motion.p
-          className="mt-4 text-base font-light tracking-[0.3em] text-purple-200 sm:text-lg"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 2, duration: 0.6 }}
-        >
-          ASSISTANT
-        </motion.p>
-      </motion.div>
+      </div>
 
       <motion.div
-        className="absolute bottom-8 text-[10px] tracking-widest text-purple-300/50 sm:bottom-10 sm:text-xs"
+        className="absolute inset-0 flex flex-col items-center justify-center"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 2.5, duration: 0.6 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.8 }}
       >
-        POWERED BY GPT-5
+        <motion.div
+          className="flex flex-col items-center"
+          initial={{ y: 40, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ delay: 0.8, duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <motion.div className="relative">
+            <h1 className="text-7xl font-extralight tracking-[0.25em] text-white/90 sm:text-8xl">
+              AI
+            </h1>
+            <motion.div
+              className="absolute -inset-4 -z-10 blur-2xl"
+              style={{
+                background: 'radial-gradient(circle, rgba(139, 92, 246, 0.3) 0%, transparent 70%)',
+              }}
+              animate={{
+                opacity: [0.3, 0.6, 0.3],
+              }}
+              transition={{
+                duration: 2,
+                repeat: Infinity,
+                ease: 'easeInOut',
+              }}
+            />
+          </motion.div>
+
+          <motion.div
+            className="mt-6 h-px w-32 bg-gradient-to-r from-transparent via-white/40 to-transparent"
+            initial={{ scaleX: 0 }}
+            animate={{ scaleX: 1 }}
+            transition={{ delay: 1.8, duration: 1 }}
+          />
+
+          <motion.p
+            className="mt-6 text-sm font-light tracking-[0.4em] text-white/50 sm:text-base"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 2.4, duration: 0.8 }}
+          >
+            ASSISTANT
+          </motion.p>
+        </motion.div>
+
+        <motion.div
+          className="absolute bottom-12 text-[11px] font-light tracking-[0.3em] text-white/30"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 3.2, duration: 0.8 }}
+        >
+          POWERED BY GPT-5
+        </motion.div>
       </motion.div>
     </div>
   )

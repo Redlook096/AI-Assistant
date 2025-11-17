@@ -1,6 +1,5 @@
 import { MessageSquare, Phone, Code, Settings } from 'lucide-react'
 import { motion } from 'framer-motion'
-import { Orb } from 'react-ai-orb'
 import type { AppMode, ThemeColor } from '../types'
 
 type SidebarProps = {
@@ -24,15 +23,6 @@ export function Sidebar({ currentMode, onModeChange, theme }: SidebarProps) {
       transition={{ duration: 0.5, delay: 0.2 }}
       className="flex h-full w-20 flex-col items-center gap-2 border-r border-white/10 bg-black/40 py-6 backdrop-blur-xl"
     >
-      <motion.div
-        className="mb-4 flex h-16 w-16 items-center justify-center"
-        initial={{ scale: 0.8, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ delay: 0.3, duration: 0.6, ease: [0.6, 0.01, 0.05, 0.95] }}
-      >
-        <Orb size={1} animationSpeedBase={0.3} palette={theme.orbPalette} />
-      </motion.div>
-
       <div className="flex flex-1 flex-col gap-3 py-4">
         {navItems.map((item) => {
           const Icon = item.icon
