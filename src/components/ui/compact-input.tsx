@@ -9,7 +9,7 @@ type CompactInputProps = {
 }
 
 export function CompactInput({ 
-  placeholder = 'Type a message...', 
+  placeholder = 'Ask me anything...', 
   onSubmit, 
   disabled = false
 }: CompactInputProps) {
@@ -38,7 +38,7 @@ export function CompactInput({
   }
 
   return (
-    <div className="flex items-end gap-2 px-4 py-3">
+    <div className="flex items-end gap-3 px-6 py-4">
       <div className="relative flex-1">
         <textarea
           ref={textareaRef}
@@ -48,7 +48,7 @@ export function CompactInput({
           placeholder={placeholder}
           disabled={disabled}
           rows={1}
-          className="w-full resize-none rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm text-white placeholder-gray-500 outline-none backdrop-blur-sm transition-all focus:border-white/20 focus:bg-white/10 focus:ring-2 focus:ring-purple-500/20"
+          className="w-full resize-none rounded-2xl border-0 bg-zinc-900/80 px-5 py-3.5 text-sm text-white placeholder-zinc-500 outline-none backdrop-blur-xl transition-all focus:bg-zinc-900/90 focus:ring-2 focus:ring-white/10"
           style={{ maxHeight: '120px' }}
         />
       </div>
@@ -56,11 +56,11 @@ export function CompactInput({
       <motion.button
         onClick={handleSubmit}
         disabled={!value.trim() || disabled}
-        className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-purple-600 to-blue-600 text-white shadow-lg transition-all hover:shadow-purple-500/30 disabled:opacity-30 disabled:cursor-not-allowed"
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white text-black shadow-lg transition-all hover:bg-zinc-200 disabled:opacity-30 disabled:cursor-not-allowed"
         whileHover={value.trim() && !disabled ? { scale: 1.05 } : {}}
         whileTap={value.trim() && !disabled ? { scale: 0.95 } : {}}
       >
-        <Send className="h-4 w-4" />
+        <Send className="h-5 w-5" />
       </motion.button>
     </div>
   )

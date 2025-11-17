@@ -36,7 +36,7 @@ export function VerticalDock({ currentMode, onModeChange }: VerticalDockProps) {
       <Dock 
         direction='vertical'
         magnification={72}
-        distance={120}
+        distance={140}
         panelWidth={64}
       >
         {dockItems.map((item) => {
@@ -46,18 +46,20 @@ export function VerticalDock({ currentMode, onModeChange }: VerticalDockProps) {
           return (
             <DockItem
               key={item.id}
-              className={`aspect-square rounded-2xl transition-all ${
+              className={`aspect-square rounded-2xl transition-all duration-150 ${
                 isActive
-                  ? 'bg-gradient-to-br from-purple-600 to-blue-600 shadow-lg shadow-purple-500/50'
-                  : 'bg-white/10 hover:bg-white/15 backdrop-blur-sm border border-white/10'
+                  ? 'bg-white text-black shadow-lg shadow-white/30'
+                  : 'bg-white/10 hover:bg-white/20 backdrop-blur-xl border border-white/10'
               }`}
               onClick={() => onModeChange(item.id)}
             >
-              <DockLabel>{item.title}</DockLabel>
+              <DockLabel className="whitespace-nowrap rounded-lg bg-black/90 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-xl">
+                {item.title}
+              </DockLabel>
               <DockIcon>
                 <Icon
-                  className={`h-full w-full ${
-                    isActive ? 'text-white' : 'text-gray-300'
+                  className={`h-full w-full transition-colors ${
+                    isActive ? 'text-black' : 'text-white'
                   }`}
                 />
               </DockIcon>

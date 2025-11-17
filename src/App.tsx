@@ -1,65 +1,70 @@
-import { useState, useCallback } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
-import { CustomOrb } from './components/CustomOrb'
-import { CinematicIntro } from './components/CinematicIntro'
+import { useState } from 'react'
+import { Orb } from 'react-ai-orb'
 import { MainApp } from './components/MainApp'
 import { themes } from './lib/themes'
 import type { ThemeColor } from './types'
 
 function App() {
-  const [showIntro, setShowIntro] = useState(true)
   const [currentTheme, setCurrentTheme] = useState<ThemeColor>(themes[0])
-
-  const handleIntroComplete = useCallback(() => {
-    setShowIntro(false)
-  }, [])
 
   return (
     <div className="relative h-screen w-screen overflow-hidden bg-black">
-      <div className={`absolute inset-0 bg-gradient-to-br ${currentTheme.bgGradient}`} style={{ overflow: 'hidden' }} />
-      
-      <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
-        <motion.div
-          initial={{ scale: 0 }}
-          animate={{
-            scale: showIntro ? 2.5 : 0.54,
-          }}
-          transition={{
-            duration: showIntro ? 1.5 : 1.4,
-            delay: showIntro ? 0.3 : 0.8,
-            ease: [0.22, 1, 0.36, 1],
-          }}
-        >
-          <CustomOrb size={1} palette={currentTheme.orbPalette} />
-        </motion.div>
+      {/* AI-like Animated Mesh Background */}
+      <div className="absolute inset-0">
+        <div className={`absolute inset-0 bg-gradient-to-br ${currentTheme.bgGradient}`} />
+        
+        {/* Animated mesh gradient overlay */}
+        <div className="absolute inset-0 opacity-40">
+          <div 
+            className="absolute inset-0 animate-mesh-1"
+            style={{
+              background: 'radial-gradient(circle at 20% 50%, rgba(139, 92, 246, 0.3) 0%, transparent 50%), radial-gradient(circle at 80% 80%, rgba(59, 130, 246, 0.3) 0%, transparent 50%)',
+              animation: 'mesh-1 20s ease-in-out infinite',
+            }}
+          />
+          <div 
+            className="absolute inset-0 animate-mesh-2"
+            style={{
+              background: 'radial-gradient(circle at 60% 70%, rgba(168, 85, 247, 0.2) 0%, transparent 50%), radial-gradient(circle at 40% 30%, rgba(96, 165, 250, 0.2) 0%, transparent 50%)',
+              animation: 'mesh-2 15s ease-in-out infinite',
+            }}
+          />
+        </div>
+
+        {/* Floating particles */}
+        <div className="absolute inset-0 overflow-hidden opacity-30">
+          {[...Array(20)].map((_, i) => (
+            <div
+              key={i}
+              className="absolute rounded-full bg-white"
+              style={{
+                width: `${Math.random() * 4 + 1}px`,
+                height: `${Math.random() * 4 + 1}px`,
+                left: `${Math.random() * 100}%`,
+                top: `${Math.random() * 100}%`,
+                animation: `float ${Math.random() * 10 + 10}s ease-in-out infinite`,
+                animationDelay: `${Math.random() * 5}s`,
+              }}
+            />
+          ))}
+        </div>
       </div>
       
-      <AnimatePresence>
-        {showIntro && (
-          <motion.div
-            key="intro"
-            className="absolute inset-0 z-20"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ 
-              opacity: { duration: 1.5 },
-            }}
-          >
-            <CinematicIntro onComplete={handleIntroComplete} theme={currentTheme} />
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* Single Orb from react-ai-orb */}
+      <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
+        <div className="scale-[0.6]">
+          <Orb 
+            palette={currentTheme.orbPalette}
+            size={200}
+            animationSpeedBase={0.8}
+            animationSpeedHue={0.5}
+          />
+        </div>
+      </div>
 
-      <motion.div
-        className="absolute inset-0 z-30"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: showIntro ? 0 : 1 }}
-        transition={{ duration: 1.5, delay: showIntro ? 0 : 0.5 }}
-        style={{ pointerEvents: showIntro ? 'none' : 'auto' }}
-      >
+      <div className="absolute inset-0 z-30">
         <MainApp theme={currentTheme} onThemeChange={setCurrentTheme} />
-      </motion.div>
+      </div>
     </div>
   )
 }
