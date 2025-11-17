@@ -1,14 +1,15 @@
 import { MessageSquare, Phone, Code, Settings } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { Orb } from 'react-ai-orb'
-import type { AppMode } from '../types'
+import type { AppMode, ThemeColor } from '../types'
 
 type SidebarProps = {
   currentMode: AppMode
   onModeChange: (mode: AppMode) => void
+  theme: ThemeColor
 }
 
-export function Sidebar({ currentMode, onModeChange }: SidebarProps) {
+export function Sidebar({ currentMode, onModeChange, theme }: SidebarProps) {
   const navItems = [
     { id: 'chat' as AppMode, icon: MessageSquare, label: 'Chat' },
     { id: 'voice' as AppMode, icon: Phone, label: 'Voice' },
@@ -29,7 +30,7 @@ export function Sidebar({ currentMode, onModeChange }: SidebarProps) {
         animate={{ scale: 1, opacity: 1 }}
         transition={{ delay: 0.3, duration: 0.6, ease: [0.6, 0.01, 0.05, 0.95] }}
       >
-        <Orb size={1} animationSpeedBase={0.3} />
+        <Orb size={1} animationSpeedBase={0.3} palette={theme.orbPalette} />
       </motion.div>
 
       <div className="flex flex-1 flex-col gap-3 py-4">

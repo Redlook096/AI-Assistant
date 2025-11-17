@@ -20,12 +20,33 @@ export type CodeFile = {
   language: string
 }
 
+export type OrbPalette = {
+  mainBgStart: string
+  mainBgEnd: string
+  shadowColor1: string
+  shadowColor2: string
+  shadowColor3: string
+  shadowColor4: string
+  shapeAStart: string
+  shapeAEnd: string
+  shapeBStart: string
+  shapeBMiddle: string
+  shapeBEnd: string
+  shapeCStart: string
+  shapeCMiddle: string
+  shapeCEnd: string
+  shapeDStart: string
+  shapeDMiddle: string
+  shapeDEnd: string
+}
+
 export type ThemeColor = {
   name: string
   primary: string
   secondary: string
   orbGradient: string
   bgGradient: string
+  orbPalette: OrbPalette
 }
 
 export type AppTheme = {

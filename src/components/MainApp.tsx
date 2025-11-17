@@ -16,12 +16,12 @@ export function MainApp({ theme, onThemeChange }: MainAppProps) {
   const [mode, setMode] = useState<AppMode>('chat')
 
   return (
-    <div className={`flex h-full w-full bg-gradient-to-br ${theme.bgGradient}`}>
+    <div className="relative flex h-full w-full">
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-purple-900/10 via-transparent to-transparent pointer-events-none" />
       
-      <Sidebar currentMode={mode} onModeChange={setMode} />
+      <Sidebar currentMode={mode} onModeChange={setMode} theme={theme} />
 
-      <main className="relative flex-1 overflow-hidden">
+      <main className="relative flex-1 overflow-auto">
         <AnimatePresence mode="wait">
           {mode === 'chat' && <ChatInterface key="chat" theme={theme} />}
           {mode === 'voice' && <VoiceCallInterface key="voice" theme={theme} />}

@@ -10,28 +10,31 @@ function App() {
   const [currentTheme, setCurrentTheme] = useState<ThemeColor>(themes[0])
 
   return (
-    <div className="h-screen w-screen overflow-hidden bg-black">
+    <div className="relative h-screen w-screen overflow-hidden bg-black">
+      <div className={`absolute inset-0 bg-gradient-to-br ${currentTheme.bgGradient}`} />
+      
       <AnimatePresence>
-        {showIntro ? (
+        {showIntro && (
           <motion.div
             key="intro"
+            className="absolute inset-0 z-20"
             initial={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.8 }}
           >
             <CinematicIntro onComplete={() => setShowIntro(false)} theme={currentTheme} />
           </motion.div>
-        ) : (
-          <motion.div
-            key="main"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.5 }}
-          >
-            <MainApp theme={currentTheme} onThemeChange={setCurrentTheme} />
-          </motion.div>
         )}
       </AnimatePresence>
+
+      <motion.div
+        className="absolute inset-0 z-10"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: showIntro ? 0 : 1 }}
+        transition={{ duration: 0.8, delay: showIntro ? 0 : 0.4 }}
+      >
+        <MainApp theme={currentTheme} onThemeChange={setCurrentTheme} />
+      </motion.div>
     </div>
   )
 }

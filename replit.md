@@ -132,20 +132,23 @@ Both are configured as workflows and start automatically.
 
 ## Recent Changes
 - November 16, 2025: Initial project creation with all three core modes
-- November 17, 2025: Major desktop application redesign
+- November 17, 2025: Major desktop application redesign and comprehensive UI fixes
   - Replaced bottom dock with vertical sidebar navigation
-  - Created seamless intro-to-app orb transition with proper scale matching
-  - Added Settings interface with 6 customizable color themes
   - Redesigned all inputs to compact, refined component
   - Reduced element sizes throughout for desktop app aesthetic
   - Removed header for cleaner, more immersive experience
   - Enhanced cinematic intro with 50+ particles and theme support
-  - Integrated theme system affecting orb and background gradients
   - Polished spacing, sizing, and typography for professional desktop feel
-  - Fixed orb transition: proper scale matching (2.5 * 0.4 = 1.0)
-  - Removed AnimatePresence "wait" mode for overlapping animations
-  - Optimized timing: sidebar orb fades in at 0.3s, intro orb fades out at 0.5s
-  - Enhanced visual handoff with coordinated entrance/exit animations
+  - **UI Fixes (November 17, 2025 evening):**
+    - Fixed overlapping elements with proper z-index layering (intro z-20, main z-10)
+    - Eliminated black areas by using persistent background gradient
+    - Removed scrolling issues by fixing MainApp overflow (overflow-auto)
+    - Added comprehensive theme color palettes for all 6 themes
+    - Implemented custom OrbPalette type with 17 properties matching library spec
+    - Applied theme colors to all 7 Orb instances throughout the app
+    - Created seamless intro-to-main transition with AnimatePresence and overlapping fades
+    - Fixed intro animation timing: 0.8s fade-out with 0.4s delayed fade-in for smooth crossfade
+    - No more disappearing/reappearing - smooth, continuous visual experience
 
 ## Architecture Decisions
 

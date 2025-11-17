@@ -41,7 +41,7 @@ export function VoiceCallInterface({ theme }: VoiceCallInterfaceProps) {
           animate={{ opacity: 1, y: 0 }}
         >
           <div className="animate-float">
-            <Orb size={2} animationSpeedBase={0.5} />
+            <Orb size={2} animationSpeedBase={0.5} palette={theme.orbPalette} />
           </div>
           
           <h2 className="mt-8 text-3xl font-light text-white">Voice Assistant</h2>
@@ -70,7 +70,7 @@ export function VoiceCallInterface({ theme }: VoiceCallInterfaceProps) {
               transition={{ duration: 0.2 }}
               className="animate-pulse-glow"
             >
-              <Orb size={1.5} animationSpeedBase={isListening ? 2 : 0.8} mainOrbHueAnimation={isListening} />
+              <Orb size={1.5} animationSpeedBase={isListening ? 2 : 0.8} mainOrbHueAnimation={isListening} palette={theme.orbPalette} />
             </motion.div>
             
             <motion.div

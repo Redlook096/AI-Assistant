@@ -93,7 +93,7 @@ export function ChatInterface({ theme }: ChatInterfaceProps) {
               animate={{ opacity: 1, y: 0 }}
             >
               <div className="animate-float">
-                <Orb size={1.5} animationSpeedBase={0.5} />
+                <Orb size={1.5} animationSpeedBase={0.5} palette={theme.orbPalette} />
               </div>
               <h2 className="mt-6 text-2xl font-light text-white">
                 How can I help you today?
