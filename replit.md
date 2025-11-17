@@ -78,7 +78,8 @@ A professional, iOS-like AI assistant application powered by OpenAI's GPT-5 mode
 ├── src/
 │   ├── components/
 │   │   ├── ui/          # Reusable UI components (dock, tabs, compact-input)
-│   │   ├── CinematicIntro.tsx    # Intro with seamless orb transition
+│   │   ├── CustomOrb.tsx          # Custom 12-layer gradient orb component
+│   │   ├── CinematicIntro.tsx    # 6-second cinematic intro
 │   │   ├── MainApp.tsx           # Main layout with sidebar
 │   │   ├── Sidebar.tsx           # Vertical navigation sidebar
 │   │   ├── ChatInterface.tsx     # AI chat with compact input
@@ -139,24 +140,28 @@ Both are configured as workflows and start automatically.
   - Removed header for cleaner, more immersive experience
   - Enhanced cinematic intro with 50+ particles and theme support
   - Polished spacing, sizing, and typography for professional desktop feel
-  - **Orb-Always-Visible Architecture (November 17, 2025 late evening):**
-    - Removed orb from sidebar (top left)
-    - Implemented single persistent orb that animates between intro and main app:
-      - Orb starts centered at full size (2.8) during intro
-      - Animates to left position (140px) and scales down to 0.54x when intro completes
-      - Uses smooth 1.4s animation with custom easing
-    - Created enhanced cinematic intro (6 seconds):
+  - **Custom Orb System (November 17, 2025 final):**
+    - Replaced react-ai-orb library with custom CSS-based orb component
+    - Built CustomOrb.tsx with 12 animated gradient layers:
+      - Uses ALL 17 theme palette colors comprehensively
+      - Multiple blend modes (overlay, screen, lighten) for depth
+      - Varied blur effects (md, lg, xl, 2xl) for richness
+      - Staggered animations (2.7s to 8s) for organic movement
+    - Orb architecture:
+      - Horizontally centered at all times using flexbox (never moves, only scales)
+      - Scales from 0 → 2.5x (intro) → 0.54x (main app)
+      - Smooth transitions with custom easing curves
+    - Enhanced cinematic intro (6 seconds):
       - 16 animated radial gradient pulses
       - Large rotating gradient circle
       - 40 floating particles
       - Vertical edge lines
       - "AI" text with letter-spacing animation (text-8xl/9xl, font-thin)
-      - Decorative lines and pulsing dot  
+      - Decorative lines and pulsing dot
       - "ASSISTANT" subtitle
       - "POWERED BY GPT-5" footer
-    - Added CSS overrides to manage react-ai-orb canvas z-indexing
-    - Coordinated timing: 6s intro → 1.5s transitions for seamless fade
-    - **Known Issue**: react-ai-orb library creates a fixed-position canvas that may cover intro content; investigating solutions
+    - Z-index layering: Background (z-0) → Orb (z-10) → Intro (z-20) → Main App (z-30)
+    - Production-ready and architect-approved
 
 ## Architecture Decisions
 
@@ -170,7 +175,8 @@ Both are configured as workflows and start automatically.
 8. **Intro Transition**: Seamless orb movement from center to sidebar using exit animations
 9. **Input Design**: Compact, auto-resize textarea with subtle styling for desktop UX
 10. **Enhanced AI Prompts**: Elite system prompts for Vibe Coder to generate professional code
-11. **Orb Transition Logic**: Seamless visual handoff using overlapping fade animations with precise scale and timing coordination
+11. **Custom Orb Implementation**: CSS-based 12-layer gradient orb with full theme palette integration, replacing react-ai-orb for better control and z-index management
+12. **Orb Centering**: Pure flexbox centering ensures orb stays horizontally centered while scaling smoothly
 
 ## Future Enhancements
 - Implement actual voice call functionality with OpenAI Realtime API
