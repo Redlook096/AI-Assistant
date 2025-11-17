@@ -32,7 +32,12 @@ const loadSettings = (): OrbSettings => {
   }
   try {
     const saved = localStorage.getItem('orbSettings')
-    return saved ? JSON.parse(saved) : DEFAULT_ORB_SETTINGS
+    if (saved) {
+      const parsed = JSON.parse(saved)
+      parsed.opacity = Math.max(0.2, parsed.opacity || DEFAULT_ORB_SETTINGS.opacity)
+      return parsed
+    }
+    return DEFAULT_ORB_SETTINGS
   } catch {
     return DEFAULT_ORB_SETTINGS
   }
@@ -67,7 +72,11 @@ export function OrbProvider({ children }: { children: ReactNode }) {
   }, [themeSettings])
 
   const setOrbSettings = (settings: Partial<OrbSettings>) => {
-    setOrbSettingsState(prev => ({ ...prev, ...settings }))
+    const updated = { ...settings }
+    if (updated.opacity !== undefined) {
+      updated.opacity = Math.max(0.2, updated.opacity)
+    }
+    setOrbSettingsState(prev => ({ ...prev, ...updated }))
   }
 
   const setThemeSettings = (settings: Partial<AppThemeSettings>) => {
