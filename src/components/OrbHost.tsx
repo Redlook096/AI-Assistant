@@ -1,6 +1,9 @@
-import { motion, useMotionValue, useSpring } from 'framer-motion'
+import { motion, useMotionValue, useSpring, AnimatePresence } from 'framer-motion'
 import { createContext, useContext, ReactNode, useState, useCallback } from 'react'
 import { CustomOrb } from './CustomOrb'
+import { Orb } from 'react-ai-orb'
+import { useOrb } from '../contexts/OrbContext'
+import { orbPresets } from '../lib/orb-presets'
 
 type OrbState = 'intro' | 'handoff' | 'docked'
 
@@ -19,6 +22,7 @@ export function useOrbHost() {
 }
 
 export function OrbHost({ children }: { children: ReactNode }) {
+  const { orbSettings } = useOrb()
   const [orbState, setOrbState] = useState<OrbState>('intro')
   
   const x = useMotionValue(0)
@@ -47,6 +51,11 @@ export function OrbHost({ children }: { children: ReactNode }) {
     }, 1200)
   }, [x, y, scale])
 
+  // Helper function to get orb palette based on current preset
+  const getOrbPaletteForCurrentPreset = () => {
+    return orbPresets[orbSettings.preset]?.palette || orbPresets.theme.palette
+  }
+
   const palette = {
     primary: '#6366f1',
     secondary: '#a855f7',
@@ -55,31 +64,59 @@ export function OrbHost({ children }: { children: ReactNode }) {
 
   return (
     <OrbHostContext.Provider value={{ orbState, setOrbState, completeIntro }}>
-      <motion.div
-        className="fixed inset-0 pointer-events-none z-30"
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <motion.div
-          style={{
-            x: xSpring,
-            y: ySpring,
-            scale: scaleSpring,
-            opacity: opacity,
-          }}
-        >
-          <CustomOrb 
-            size={1000} 
-            palette={palette}
-            enableParallax={orbState === 'docked'}
-          />
-        </motion.div>
-      </motion.div>
-
       {children}
+      
+      {/* Conditionally render orb based on orbType */}
+      <AnimatePresence mode="wait">
+        {orbSettings.orbType === 'custom' ? (
+          <motion.div
+            key="custom-orb"
+            className="fixed inset-0 pointer-events-none z-30"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <motion.div
+              style={{
+                x: xSpring,
+                y: ySpring,
+                scale: scaleSpring,
+                opacity: opacity,
+              }}
+            >
+              <CustomOrb 
+                size={1000} 
+                palette={palette}
+                enableParallax={orbState === 'docked'}
+              />
+            </motion.div>
+          </motion.div>
+        ) : (
+          <motion.div
+            key="react-ai-orb"
+            className="pointer-events-none fixed z-30"
+            style={{
+              x: xSpring,
+              y: ySpring,
+              scale: scaleSpring,
+              opacity,
+              width: 1000,
+              height: 1000,
+              left: '50%',
+              top: '50%',
+              marginLeft: -500,
+              marginTop: -500,
+            }}
+          >
+            <Orb
+              palette={getOrbPaletteForCurrentPreset()}
+              animationSpeedHue={orbSettings.speed}
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
     </OrbHostContext.Provider>
   )
 }
