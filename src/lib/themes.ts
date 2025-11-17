@@ -6,7 +6,7 @@ export const themes: ThemeColor[] = [
     primary: '#8B5CF6',
     secondary: '#3B82F6',
     orbGradient: 'from-purple-600 to-blue-600',
-    bgGradient: 'from-gray-950 via-purple-950 to-black',
+    bgGradient: 'from-purple-50 to-blue-50',
     orbPalette: {
       mainBgStart: '#1e1b4b',
       mainBgEnd: '#312e81',
@@ -32,7 +32,7 @@ export const themes: ThemeColor[] = [
     primary: '#0EA5E9',
     secondary: '#06B6D4',
     orbGradient: 'from-sky-500 to-cyan-500',
-    bgGradient: 'from-gray-950 via-blue-950 to-black',
+    bgGradient: 'from-sky-50 to-cyan-50',
     orbPalette: {
       mainBgStart: '#0c4a6e',
       mainBgEnd: '#075985',
@@ -58,7 +58,7 @@ export const themes: ThemeColor[] = [
     primary: '#10B981',
     secondary: '#059669',
     orbGradient: 'from-emerald-500 to-green-600',
-    bgGradient: 'from-gray-950 via-emerald-950 to-black',
+    bgGradient: 'from-emerald-50 to-green-50',
     orbPalette: {
       mainBgStart: '#064e3b',
       mainBgEnd: '#065f46',
@@ -84,7 +84,7 @@ export const themes: ThemeColor[] = [
     primary: '#F43F5E',
     secondary: '#FB923C',
     orbGradient: 'from-rose-500 to-orange-500',
-    bgGradient: 'from-gray-950 via-rose-950 to-black',
+    bgGradient: 'from-rose-50 to-orange-50',
     orbPalette: {
       mainBgStart: '#881337',
       mainBgEnd: '#9f1239',
@@ -110,7 +110,7 @@ export const themes: ThemeColor[] = [
     primary: '#A855F7',
     secondary: '#EC4899',
     orbGradient: 'from-violet-500 to-pink-500',
-    bgGradient: 'from-gray-950 via-violet-950 to-black',
+    bgGradient: 'from-violet-50 to-pink-50',
     orbPalette: {
       mainBgStart: '#581c87',
       mainBgEnd: '#6b21a8',
@@ -136,7 +136,7 @@ export const themes: ThemeColor[] = [
     primary: '#F59E0B',
     secondary: '#EF4444',
     orbGradient: 'from-amber-500 to-red-500',
-    bgGradient: 'from-gray-950 via-amber-950 to-black',
+    bgGradient: 'from-amber-50 to-red-50',
     orbPalette: {
       mainBgStart: '#78350f',
       mainBgEnd: '#92400e',

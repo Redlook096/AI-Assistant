@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { Phone, PhoneOff, Mic, MicOff } from 'lucide-react'
-import { OrbWrapper } from './OrbWrapper'
 import type { ThemeColor } from '../types'
 
 type VoiceCallInterfaceProps = {
@@ -26,23 +25,23 @@ export function VoiceCallInterface({ theme }: VoiceCallInterfaceProps) {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
         >
-          <div className="animate-float">
-            <OrbWrapper size={200} animationSpeedBase={0.5} palette={theme.orbPalette} />
+          <div className={`mx-auto w-fit rounded-full bg-gradient-to-br ${theme.orbGradient} p-8 shadow-lg`}>
+            <Phone className="h-16 w-16 text-white" />
           </div>
           
-          <h2 className="mt-8 text-3xl font-light text-white">Voice Assistant</h2>
-          <p className="mt-3 text-sm text-gray-400">
+          <h2 className="mt-8 text-3xl font-light text-gray-900">Voice Assistant</h2>
+          <p className="mt-3 text-sm text-gray-600">
             Start a voice conversation with AI
           </p>
           
           <motion.button
             onClick={() => setIsInCall(true)}
             aria-label="Start voice call"
-            className={`mt-8 rounded-full bg-gradient-to-br ${theme.orbGradient} p-6 text-white shadow-2xl transition-all focus:outline-none focus:ring-4 focus:ring-purple-500/50`}
+            className={`mt-8 rounded-full bg-gradient-to-br ${theme.orbGradient} px-8 py-4 text-white shadow-lg transition-all focus:outline-none focus:ring-4 focus:ring-purple-500/50`}
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
           >
-            <Phone className="h-8 w-8" />
+            <span className="text-sm font-medium">Start Call</span>
           </motion.button>
 
           <p className="mt-6 text-xs text-gray-500">
@@ -52,19 +51,21 @@ export function VoiceCallInterface({ theme }: VoiceCallInterfaceProps) {
       ) : (
         <>
           <div className="flex flex-col items-center justify-center">
-            <div className="orb-pulse-container" style={{ willChange: 'transform' }}>
-              <OrbWrapper size={150} animationSpeedBase={1.2} mainOrbHueAnimation={true} palette={theme.orbPalette} />
+            <div className="simple-pulse-container">
+              <div className={`rounded-full bg-gradient-to-br ${theme.orbGradient} p-12 shadow-xl`}>
+                <Mic className="h-20 w-20 text-white" />
+              </div>
             </div>
             
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              className="mt-8 rounded-2xl bg-white/5 px-6 py-4 text-center backdrop-blur-xl border border-white/10"
+              className="mt-8 rounded-2xl bg-white/90 px-6 py-4 text-center backdrop-blur-xl border border-gray-200"
             >
-              <h3 className="text-lg font-light text-white voice-status-text">
+              <h3 className="text-lg font-light text-gray-900">
                 🎤 AI Assistant Active
               </h3>
-              <p className="mt-2 text-xs text-gray-400">
+              <p className="mt-2 text-xs text-gray-600">
                 {isMuted ? '🔇 Microphone muted' : '✓ Microphone active'}
               </p>
               
@@ -87,7 +88,7 @@ export function VoiceCallInterface({ theme }: VoiceCallInterfaceProps) {
             <motion.button
               onClick={() => setIsMuted(!isMuted)}
               aria-label={isMuted ? 'Unmute microphone' : 'Mute microphone'}
-              className="flex h-14 w-14 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-xl transition-all hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-purple-500"
+              className="flex h-14 w-14 items-center justify-center rounded-full bg-white/90 text-gray-700 backdrop-blur-xl border border-gray-200 transition-all hover:bg-white focus:outline-none focus:ring-2 focus:ring-purple-500"
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
             >
@@ -97,7 +98,7 @@ export function VoiceCallInterface({ theme }: VoiceCallInterfaceProps) {
             <motion.button
               onClick={() => setIsInCall(false)}
               aria-label="End call"
-              className="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-red-500 to-red-700 text-white shadow-xl transition-all focus:outline-none focus:ring-2 focus:ring-red-400"
+              className="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-red-500 to-red-700 text-white shadow-lg transition-all focus:outline-none focus:ring-2 focus:ring-red-400"
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
             >

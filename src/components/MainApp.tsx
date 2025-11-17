@@ -17,8 +17,6 @@ export function MainApp({ theme, onThemeChange }: MainAppProps) {
 
   return (
     <div className="relative flex h-full w-full overflow-hidden">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-purple-900/10 via-transparent to-transparent pointer-events-none" />
-      
       <VerticalDock currentMode={mode} onModeChange={setMode} />
 
       <main className="relative w-full h-full overflow-auto">

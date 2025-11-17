@@ -79,7 +79,6 @@ export function VibeCoderInterface({ theme }: VibeCoderInterfaceProps) {
         setActiveTab('code')
       }
     } catch (error) {
-      console.error('Vibe Coder error:', error)
       let errorContent = '⚠️ Unable to connect to the code generation service. '
       
       if (error instanceof Error) {
@@ -115,9 +114,9 @@ export function VibeCoderInterface({ theme }: VibeCoderInterfaceProps) {
         transition={{ duration: 0.3 }}
         className="flex h-full flex-col gap-3 p-4 pb-32 lg:flex-row lg:p-4 lg:pb-32"
       >
-        <div className="flex w-full flex-col rounded-2xl border border-white/10 bg-white/5 backdrop-blur-xl overflow-hidden shadow-xl lg:w-1/2">
-          <div className="border-b border-white/10 bg-white/5 px-4 py-3">
-            <h2 className="text-base font-light text-white flex items-center gap-2">
+        <div className="flex w-full flex-col rounded-2xl border border-gray-200 bg-white/90 backdrop-blur-xl overflow-hidden shadow-xl lg:w-1/2">
+          <div className="border-b border-gray-200 bg-gray-50 px-4 py-3">
+            <h2 className="text-base font-light text-gray-900 flex items-center gap-2">
               <Code className="h-4 w-4" />
               Vibe Coder
             </h2>
@@ -127,11 +126,11 @@ export function VibeCoderInterface({ theme }: VibeCoderInterfaceProps) {
             <div className="space-y-3">
               {messages.length === 0 && (
                 <div className="flex h-full min-h-[300px] flex-col items-center justify-center text-center">
-                  <FileCode size={48} className="text-purple-400 mb-4" />
-                  <h3 className="text-xl font-light text-white">
+                  <FileCode size={48} className="text-purple-500 mb-4" />
+                  <h3 className="text-xl font-light text-gray-900">
                     What would you like to build?
                   </h3>
-                  <p className="mt-2 text-xs text-gray-400 max-w-md">
+                  <p className="mt-2 text-xs text-gray-600 max-w-md">
                     Describe your app, component, or feature
                   </p>
                 </div>
@@ -148,7 +147,7 @@ export function VibeCoderInterface({ theme }: VibeCoderInterfaceProps) {
                     className={`max-w-[85%] rounded-xl px-3 py-2 text-xs ${
                       message.role === 'user'
                         ? `bg-gradient-to-br ${theme.orbGradient} text-white`
-                        : 'bg-white/5 text-gray-100 border border-white/10'
+                        : 'bg-white text-gray-800 border border-gray-200'
                     }`}
                   >
                     <p className="whitespace-pre-wrap leading-relaxed">{message.content}</p>
@@ -157,7 +156,7 @@ export function VibeCoderInterface({ theme }: VibeCoderInterfaceProps) {
               ))}
 
               {isLoading && (
-                <div className="flex items-center gap-2 text-purple-400">
+                <div className="flex items-center gap-2 text-purple-600">
                   <Loader2 className="h-4 w-4 animate-spin" />
                   <span className="text-xs">Generating code...</span>
                 </div>
@@ -168,15 +167,15 @@ export function VibeCoderInterface({ theme }: VibeCoderInterfaceProps) {
           </div>
         </div>
 
-      <div className="flex w-full flex-col rounded-2xl border border-white/10 bg-white/5 backdrop-blur-xl overflow-hidden shadow-xl lg:w-1/2">
+      <div className="flex w-full flex-col rounded-2xl border border-gray-200 bg-white/90 backdrop-blur-xl overflow-hidden shadow-xl lg:w-1/2">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="flex h-full flex-col">
-          <div className="flex items-center justify-between border-b border-white/10 bg-white/5 px-4 py-3">
-            <TabsList className="bg-black/20 border border-white/10 p-0.5">
-              <TabsTrigger value="preview" className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs data-[state=active]:bg-white/20">
+          <div className="flex items-center justify-between border-b border-gray-200 bg-gray-50 px-4 py-3">
+            <TabsList className="bg-white border border-gray-200 p-0.5">
+              <TabsTrigger value="preview" className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs text-gray-700 data-[state=active]:bg-gray-100">
                 <Eye className="h-3 w-3" />
                 Preview
               </TabsTrigger>
-              <TabsTrigger value="code" className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs data-[state=active]:bg-white/20">
+              <TabsTrigger value="code" className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs text-gray-700 data-[state=active]:bg-gray-100">
                 <Code className="h-3 w-3" />
                 Code
               </TabsTrigger>
@@ -186,10 +185,10 @@ export function VibeCoderInterface({ theme }: VibeCoderInterfaceProps) {
               <select
                 value={activeFileIndex}
                 onChange={(e) => setActiveFileIndex(Number(e.target.value))}
-                className="rounded-xl bg-black/20 border border-white/10 px-3 py-1.5 text-xs text-white backdrop-blur-sm focus:outline-none focus:ring-1 focus:ring-purple-500"
+                className="rounded-xl bg-white border border-gray-200 px-3 py-1.5 text-xs text-gray-900 backdrop-blur-sm focus:outline-none focus:ring-1 focus:ring-purple-500"
               >
                 {codeFiles.map((file, idx) => (
-                  <option key={idx} value={idx} className="bg-gray-900">
+                  <option key={idx} value={idx} className="bg-white">
                     {file.name}
                   </option>
                 ))}
@@ -198,11 +197,11 @@ export function VibeCoderInterface({ theme }: VibeCoderInterfaceProps) {
           </div>
 
           <TabsContent value="preview" className="flex-1 overflow-auto m-0 p-0">
-            <div className="h-full bg-gradient-to-br from-gray-900 to-gray-950 p-8">
+            <div className="h-full bg-gradient-to-br from-gray-50 to-gray-100 p-8">
               {codeFiles.length > 0 ? (
-                <div className="rounded-2xl bg-white/5 p-6 text-white backdrop-blur-sm border border-white/10">
+                <div className="rounded-2xl bg-white p-6 text-gray-900 backdrop-blur-sm border border-gray-200">
                   <h3 className="text-2xl font-light mb-3">Live Preview</h3>
-                  <p className="text-sm text-gray-300 leading-relaxed">
+                  <p className="text-sm text-gray-600 leading-relaxed">
                     Preview functionality coming soon! Your code is being generated in the Code tab.
                   </p>
                 </div>
@@ -239,7 +238,7 @@ export function VibeCoderInterface({ theme }: VibeCoderInterfaceProps) {
       </div>
       </motion.div>
 
-      <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-white/10 bg-black/20 backdrop-blur-xl ml-20">
+      <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-gray-200 bg-white/80 backdrop-blur-xl ml-20">
         <div className="mx-auto max-w-3xl">
           <CompactInput
             placeholder="Describe what to build..."

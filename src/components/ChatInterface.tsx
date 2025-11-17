@@ -1,7 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import { motion } from 'framer-motion'
-import { Loader2 } from 'lucide-react'
-import { OrbWrapper } from './OrbWrapper'
+import { Loader2, Sparkles } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter'
 import { oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism'
@@ -66,7 +65,6 @@ export function ChatInterface({ theme }: ChatInterfaceProps) {
 
       setMessages((prev) => [...prev, assistantMessage])
     } catch (error) {
-      console.error('Chat error:', error)
       let errorContent = '⚠️ Unable to connect to the AI service. '
       
       if (error instanceof Error) {
@@ -109,11 +107,13 @@ export function ChatInterface({ theme }: ChatInterfaceProps) {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
             >
-              <OrbWrapper size={150} animationSpeedBase={0.5} palette={theme.orbPalette} />
-              <h2 className="mt-6 text-2xl font-light text-white">
+              <div className={`rounded-full bg-gradient-to-br ${theme.orbGradient} p-6 shadow-lg`}>
+                <Sparkles className="h-12 w-12 text-white" />
+              </div>
+              <h2 className="mt-6 text-2xl font-light text-gray-900">
                 How can I help you today?
               </h2>
-              <p className="mt-2 text-sm text-gray-400">
+              <p className="mt-2 text-sm text-gray-600">
                 Ask me anything, and I'll do my best to assist you.
               </p>
             </motion.div>
@@ -127,7 +127,7 @@ export function ChatInterface({ theme }: ChatInterfaceProps) {
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="flex items-center gap-2 text-gray-400"
+              className="flex items-center gap-2 text-gray-600"
             >
               <Loader2 className="h-4 w-4 animate-spin" />
               <span className="text-sm">Thinking...</span>
@@ -138,7 +138,7 @@ export function ChatInterface({ theme }: ChatInterfaceProps) {
         </div>
       </div>
 
-      <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-white/10 bg-black/20 backdrop-blur-xl ml-20">
+      <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-gray-200 bg-white/80 backdrop-blur-xl ml-20">
         <div className="mx-auto max-w-3xl">
           <CompactInput
             placeholder="Ask me anything..."
@@ -165,14 +165,14 @@ function MessageBubble({ message, index, theme }: { message: Message; index: num
         className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm shadow-lg ${
           isUser
             ? `bg-gradient-to-br ${theme.orbGradient} text-white`
-            : 'bg-white/5 text-gray-100 backdrop-blur-xl border border-white/10'
+            : 'bg-white/90 text-gray-800 backdrop-blur-xl border border-gray-200'
         }`}
       >
         {isUser ? (
           <p className="whitespace-pre-wrap leading-relaxed">{message.content}</p>
         ) : (
           <ReactMarkdown
-            className="prose prose-sm prose-invert max-w-none"
+            className="prose prose-sm prose-gray max-w-none"
             components={{
               code({ node, inline, className, children, ...props }: any) {
                 const match = /language-(\w+)/.exec(className || '')
@@ -187,7 +187,7 @@ function MessageBubble({ message, index, theme }: { message: Message; index: num
                     {String(children).replace(/\n$/, '')}
                   </SyntaxHighlighter>
                 ) : (
-                  <code className="rounded bg-white/10 px-1.5 py-0.5 text-xs" {...props}>
+                  <code className="rounded bg-gray-100 px-1.5 py-0.5 text-xs text-gray-800" {...props}>
                     {children}
                   </code>
                 )
