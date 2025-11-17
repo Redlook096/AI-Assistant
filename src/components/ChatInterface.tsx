@@ -4,7 +4,7 @@ import { Loader2, Sparkles } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter'
 import { oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism'
-import { CompactInput } from './ui/compact-input'
+import { AIChatInput } from './ui/ai-chat-input'
 import { useOrb, useAnimationDuration } from '../contexts/OrbContext'
 import type { Message, ThemeColor } from '../types'
 
@@ -140,14 +140,8 @@ export function ChatInterface({ theme }: ChatInterfaceProps) {
         </div>
       </div>
 
-      <div style={getGlassStyle(themeSettings.glassIntensity)} className="fixed bottom-0 left-0 right-0 z-40 border-t border-gray-200/50 ml-20">
-        <div className="mx-auto max-w-3xl">
-          <CompactInput
-            placeholder="Ask me anything..."
-            onSubmit={handleSend}
-            disabled={isLoading}
-          />
-        </div>
+      <div className="fixed bottom-6 left-0 right-0 z-40 ml-20 px-6">
+        <AIChatInput onSend={handleSend} />
       </div>
     </motion.div>
   )
