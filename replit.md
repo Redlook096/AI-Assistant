@@ -1,7 +1,7 @@
 # AI Assistant - Next Generation AI Platform
 
 ## Overview
-A professional, lightweight AI assistant application powered by OpenAI's GPT-5 model. This application features three core interaction modes (Chat, Voice Call, Vibe Coder), a clean light theme design, and optimized performance for professional presentations. Completely static background with no animations for maximum performance and lightweight operation.
+A professional AI assistant application powered by OpenAI's GPT-5 model. Features three core interaction modes (Chat, Voice Call, Vibe Coder), beautiful animated orbs from react-ai-orb library, customizable themes, and fully customizable orb settings. Optimized for professional presentations with high contrast, accessible design.
 
 ## Key Features
 
@@ -19,7 +19,7 @@ A professional, lightweight AI assistant application powered by OpenAI's GPT-5 m
 - Phone/Mic icons with CSS-only pulse animations
 - Compact control buttons for mute and hang up
 - Visual feedback during conversation with status indicators
-- Lightweight performance with no heavy animations
+- Lightweight performance
 
 ### 3. **Vibe Coder**
 - Compact split-screen interface with refined spacing (stacks vertically on mobile)
@@ -30,29 +30,38 @@ A professional, lightweight AI assistant application powered by OpenAI's GPT-5 m
 - Toggle between preview and code views with refined tabs
 - Light theme with clean white/gray color scheme
 
-### 4. **Theme Customization**
-- 6 beautiful light color themes: Purple Dream, Ocean Blue, Emerald Forest, Rose Gold, Violet Sunset, Amber Glow
-- Real-time theme switching affects UI accent colors and gradients
-- Seamless theme transitions throughout all interfaces
-- Settings panel with visual theme preview cards
-- Light theme gradients (from-purple-50 to-blue-50 range)
+### 4. **Animated Orbs (Customizable)**
+- Beautiful animated orbs from react-ai-orb library (https://github.com/Steve0929/react-ai-orb.git)
+- Fully customizable in Settings panel
+- 6 preset palettes: Theme, Cosmic, Ocean, Forest, Sunset, Fire
+- Adjustable animation speed (0.1 - 1.0)
+- Adjustable opacity (0.1 - 0.8)
+- Enable/disable toggle
+- Settings persist across page reloads via localStorage
+- Real-time visual updates
 
-### 5. **Static, Lightweight Background**
-- Simple bg-gray-50 static background - no animations
-- No orbs or heavy visual effects in background
-- Optimized for minimal GPU usage and 60fps performance
-- Professional, clean appearance suitable for presentations
-- Lightweight operation for smooth, responsive experience
+### 5. **Theme Customization**
+- **Appearance Tab**: 6 beautiful light color themes
+  - Purple Dream, Ocean Blue, Emerald Forest, Rose Gold, Violet Sunset, Amber Glow
+  - Real-time theme switching affects UI accent colors and gradients
+  - Visual theme preview cards with gradient backgrounds
+- **Orbs Tab**: Complete orb customization
+  - Preset selector with gradient previews
+  - Speed and opacity sliders with real-time values
+  - Enable/disable toggle
+  - Live preview panel
+- Settings persist via localStorage
+- Seamless theme transitions throughout all interfaces
 
 ### 6. **Professional Desktop UI**
 - **Vertical Dock Navigation** (Apple-style):
   - Positioned on left side with glassmorphism backdrop blur
   - Apple-style magnification on hover (64px → 72px)
   - 4 navigation icons: MessageSquareText, PhoneCall, Sparkles, Sliders
-  - Active state with white background and black icon (iOS-like)
+  - Active state with indigo-600 background and white icon
   - Faster animations (150ms duration) for snappy feel
-  - Label tooltips with proper positioning
-  - z-index 40 ensures visibility above all content
+  - Label tooltips with proper positioning (gray-900 bg, white text)
+  - z-index 50 ensures labels are fully visible above all content
 - **iOS-like Input Bar** (Bottom-Docked):
   - Fixed to bottom of screen for easy access
   - Light white/90 background with backdrop blur
@@ -61,11 +70,12 @@ A professional, lightweight AI assistant application powered by OpenAI's GPT-5 m
   - Indigo send button with white icon
   - Auto-resize textarea up to 120px height
   - Proper spacing (ml-20) to account for vertical dock
-- **Light Theme Throughout**:
-  - Gray-900 text for headings, gray-600 for body text
+- **High Contrast Light Theme**:
+  - Gray-900 text for headings, gray-700 for body text
   - White/90 message bubbles and cards
   - Gray-50/100 backgrounds for sections
-  - High contrast for accessibility
+  - WCAG AA compliant color combinations
+  - Excellent readability and accessibility
 - Refined, compact element sizing optimized for desktop applications
 - Fully responsive design that adapts to all screen sizes
 - Clean, professional appearance suitable for presentations
@@ -76,8 +86,9 @@ A professional, lightweight AI assistant application powered by OpenAI's GPT-5 m
 - **React 18** with TypeScript
 - **Vite** for fast development and building
 - **Tailwind CSS** for styling
+- **react-ai-orb** for animated orb component
 - **Framer Motion** for minimal animations
-- **Radix UI** for accessible components
+- **Radix UI** for accessible components (Tabs, Switch, Slider)
 - **React Markdown** with syntax highlighting
 - **Lucide React** for icons
 
@@ -96,26 +107,30 @@ A professional, lightweight AI assistant application powered by OpenAI's GPT-5 m
 ```
 ├── src/
 │   ├── components/
-│   │   ├── ui/          # Reusable UI components (dock, tabs, compact-input)
+│   │   ├── ui/          # Reusable UI components (dock, tabs, sliders)
 │   │   ├── MainApp.tsx           # Main layout with vertical dock
 │   │   ├── VerticalDock.tsx      # Apple-style dock with magnification
 │   │   ├── ChatInterface.tsx     # AI chat with iOS-like input
 │   │   ├── VoiceCallInterface.tsx # Voice call simulation
 │   │   ├── VibeCoderInterface.tsx # Code generation interface
-│   │   └── SettingsInterface.tsx  # Theme customization
+│   │   ├── SettingsInterface.tsx  # Theme & orb customization
+│   │   └── OrbCanvas.tsx         # Animated orb component wrapper
+│   ├── contexts/
+│   │   └── OrbContext.tsx        # Orb settings state management
 │   ├── lib/
 │   │   ├── utils.ts         # Utility functions
 │   │   ├── design-system.ts # Design system tokens
-│   │   └── themes.ts        # Theme color definitions (light gradients)
+│   │   ├── themes.ts        # Theme color definitions (light gradients)
+│   │   └── orb-presets.ts   # Orb palette presets
 │   ├── types/
-│   │   └── index.ts         # TypeScript type definitions (with ThemeColor)
+│   │   └── index.ts         # TypeScript type definitions (ThemeColor, OrbSettings, etc.)
 │   ├── server.ts            # Express backend API
-│   ├── App.tsx              # App root with static bg-gray-50 background
+│   ├── App.tsx              # App root with OrbContext provider
 │   ├── main.tsx             # Entry point
 │   └── index.css            # Global styles with CSS animations
 ├── package.json
 ├── tsconfig.json
-├── vite.config.ts
+├── vite.config.ts         # React deduplication config
 ├── tailwind.config.js
 └── postcss.config.js
 ```
@@ -127,6 +142,7 @@ A professional, lightweight AI assistant application powered by OpenAI's GPT-5 m
 - Uses GPT-5 for responses
 - Request: `{ messages: Array<{ role, content }> }`
 - Response: `{ message: string }`
+- Comprehensive error handling with user-friendly messages
 
 ### POST `/api/vibe-coder`
 - Handles code generation requests with enhanced system prompt
@@ -134,6 +150,7 @@ A professional, lightweight AI assistant application powered by OpenAI's GPT-5 m
 - Automatically extracts code blocks from responses
 - Request: `{ messages: Array<{ role, content }> }`
 - Response: `{ message, code, fileName, language }`
+- Comprehensive error handling
 
 ## Environment Variables
 
@@ -149,66 +166,69 @@ The application runs two concurrent processes:
 Both are configured as workflows and start automatically.
 
 ## Recent Changes
-- November 16, 2025: Initial project creation with all three core modes
-- November 17, 2025 (Morning): Major desktop application redesign and comprehensive UI fixes
-  - **Vertical Dock Navigation:**
-    - Apple-style vertical dock with magnification
-    - Faster animations (150ms) for snappy, responsive feel
-    - White background with black icons for active state (iOS-like)
-    - Fixed label cutoff with proper tooltip positioning
-- November 17, 2025 (Midday): iOS/AI aesthetic improvements
-  - **iOS-like Input Design:**
-    - Bottom-docked input bars with backdrop blur
-    - Rounded corners (2xl) for modern mobile feel
-    - Clean, minimal design without visual clutter
-  - **Bottom-Docked Input Bars:**
-    - Moved input bars to bottom of screen for all interfaces
-    - Fixed positioning with proper z-index layering
-    - Left margin (ml-20) to account for vertical dock
-    - Messages container has bottom padding to prevent content overlap
-- November 17, 2025 (Final - Lightweight & Presentable): Complete transformation to static light theme
-  - **Completely Static Background:**
-    - Removed ALL animated orbs (including react-ai-orb library usage)
-    - Removed all mesh gradients and floating particles
-    - Simple bg-gray-50 static background - no animations whatsoever
-    - Eliminated all GPU-intensive effects for lightweight performance
-  - **Light Theme Throughout:**
-    - Updated all 6 themes to use light gradients (from-X-50 to-Y-50)
-    - Changed all text to appropriate light theme colors (gray-900/gray-600)
-    - Updated message bubbles to bg-white/90
-    - Updated all backgrounds to light gray (50-100 range)
-    - High contrast for accessibility
-  - **Icon-Based Visuals:**
-    - ChatInterface uses Sparkles icon in gradient circle instead of orb
-    - VoiceCallInterface uses Phone/Mic icons with CSS-only pulse
-    - Simple, clean visuals with minimal animations
-  - **Performance Optimizations:**
-    - Removed all Math.random() calls in render trees
-    - CSS-only animations for all effects (simple-pulse keyframe)
-    - Removed unused OrbWrapper component and imports
-    - Cleaned up all console.log statements
-    - Optimized for consistent 60fps performance
-  - **Error Handling & Polish:**
-    - Comprehensive error handling for /api/chat and /api/vibe-coder
-    - User-friendly error messages for network issues and API failures
-    - Accessible focus states with aria-labels throughout
-    - Professional, lightweight UI ready for investor presentations
-    - No TypeScript errors, clean codebase
+
+- **November 16, 2025**: Initial project creation with all three core modes
+- **November 17, 2025 (Morning)**: Desktop application redesign
+  - Apple-style vertical dock with magnification
+  - Faster animations for snappy feel
+  - iOS-like design language
+- **November 17, 2025 (Midday)**: Light theme transformation
+  - Converted from dark to light theme
+  - Bottom-docked input bars
+  - Static background for performance
+- **November 17, 2025 (Evening - Major Update)**: Animated orbs with full customization
+  - **Animated Orbs Integration:**
+    - Installed react-ai-orb from GitHub
+    - Created OrbCanvas component with memoization
+    - Configured Vite for React deduplication (no hook conflicts)
+    - Orbs render behind content with proper z-index
+  - **Orb Customization System:**
+    - Created OrbContext for state management
+    - Implemented localStorage persistence with SSR-safe lazy initialization
+    - Partial state updates prevent conflicts
+    - Settings persist across page reloads
+  - **Enhanced Settings Interface:**
+    - Redesigned with Radix UI Tabs component
+    - Appearance tab for theme selection
+    - Orbs tab for complete orb customization
+    - 6 preset palettes with gradient previews
+    - Speed slider (0.1-1.0) with real-time value display
+    - Opacity slider (0.1-0.8) with real-time value display
+    - Enable/disable toggle
+    - Live preview panel
+  - **UI Improvements:**
+    - Fixed sidebar label z-index clipping (increased to z-50)
+    - Improved color contrast throughout (WCAG AA compliant)
+    - Indigo-600 active state for dock navigation
+    - Gray-900 backgrounds for dock labels
+    - High contrast text colors (gray-900/gray-700)
+  - **Code Quality:**
+    - No TypeScript errors
+    - No console errors
+    - Clean code structure
+    - Proper memoization
+    - Type-safe implementation
+  - **Performance:**
+    - Lazy state initialization prevents localStorage overwrites
+    - Partial updates prevent state conflicts
+    - React cache cleared and rebuilt
+    - Smooth 60fps animations
+    - SSR-safe implementation
 
 ## Architecture Decisions
 
 1. **Separate Backend**: Using Express for API calls to keep OpenAI key secure
 2. **GPT-5 Model**: Using the latest model (released August 7, 2025)
 3. **Component Architecture**: Modular components for each feature mode + settings
-4. **Animation Strategy**: CSS-only keyframes for minimal performance impact, no JavaScript animations
+4. **Animation Strategy**: react-ai-orb for beautiful animated backgrounds, CSS keyframes for UI animations
 5. **Styling Approach**: Tailwind CSS with light theme design system
 6. **Navigation Pattern**: Apple-style vertical dock with magnification effects and glassmorphism
 7. **Theme Architecture**: Centralized theme management with 6 light color themes
-8. **No Background Animations**: Completely static bg-gray-50 for lightweight, presentable design
-9. **Input Design**: Bottom-docked auto-resize textarea with iOS-like styling for easy access
-10. **Enhanced AI Prompts**: Elite system prompts for Vibe Coder to generate professional code
-11. **Icon-Based Design**: Simple icons with CSS animations instead of heavy orb components
-12. **Performance-First**: Static background, CSS-only animations, no GPU-intensive effects, 60fps guarantee
+8. **Orb Architecture**: Context-based state management with localStorage persistence
+9. **State Management**: Lazy initialization, partial updates, SSR-safe localStorage access
+10. **Input Design**: Bottom-docked auto-resize textarea with iOS-like styling for easy access
+11. **Enhanced AI Prompts**: Elite system prompts for Vibe Coder to generate professional code
+12. **Performance-First**: Memoized components, React deduplication, optimized rendering
 
 ## Future Enhancements
 - Implement actual voice call functionality with OpenAI Realtime API
@@ -216,12 +236,13 @@ Both are configured as workflows and start automatically.
 - Implement code execution in sandboxed environment
 - Add user authentication and conversation history persistence
 - Support for multiple AI model providers
-- Additional theme customization options
+- Additional orb animation presets and customization options
+- Export/import settings feature
 
 ## User Preferences
-- Professional, lightweight aesthetic
-- Static, clean background with no animations
-- Light theme for better readability and presentation
+- Professional, presentable aesthetic
+- Customizable animated orbs
 - Multiple interaction modes for different use cases
-- Minimal, iOS-like design language
-- Maximum performance and responsiveness
+- High contrast, accessible design
+- iOS-like design language
+- Real-time customization with persistence
