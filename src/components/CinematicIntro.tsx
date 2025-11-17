@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useMemo } from 'react'
 import { motion } from 'framer-motion'
 import type { ThemeColor } from '../types'
 
@@ -15,24 +15,37 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
     return () => clearTimeout(timer)
   }, [onComplete])
 
+  const particles = useMemo(() => {
+    return [...Array(80)].map((_, i) => {
+      const angle = (i * Math.PI * 2) / 80
+      const radius = 300 + Math.random() * 400
+      const x = Math.cos(angle) * radius
+      const y = Math.sin(angle) * radius
+      const delay = (i / 80) * 1.5
+      const duration = 2 + Math.random() * 1
+      
+      return { x, y, delay, duration, size: 2 + Math.random() * 3 }
+    })
+  }, [])
+
   return (
     <div className="relative flex h-full w-full items-center justify-center overflow-hidden">
       <div className="absolute inset-0">
-        {[...Array(16)].map((_, i) => (
+        {[...Array(12)].map((_, i) => (
           <motion.div
             key={i}
             className="absolute inset-0"
             style={{
-              background: `radial-gradient(circle at ${50 + Math.cos((i * Math.PI * 2) / 16) * 35}% ${50 + Math.sin((i * Math.PI * 2) / 16) * 35}%, rgba(255,255,255,0.04) 0%, transparent 40%)`,
+              background: `radial-gradient(circle at ${50 + Math.cos((i * Math.PI * 2) / 12) * 30}% ${50 + Math.sin((i * Math.PI * 2) / 12) * 30}%, rgba(139,92,246,0.08) 0%, transparent 40%)`,
             }}
             animate={{
-              opacity: [0, 0.5, 0],
-              scale: [0.7, 1.3, 0.7],
+              opacity: [0, 0.6, 0],
+              scale: [0.8, 1.2, 0.8],
             }}
             transition={{
-              duration: 5,
+              duration: 4,
               repeat: Infinity,
-              delay: i * 0.3,
+              delay: i * 0.2,
               ease: 'easeInOut',
             }}
           />
@@ -41,62 +54,69 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
 
       <div className="absolute inset-0">
         <motion.div
-          className="absolute left-1/2 top-1/2 h-[1000px] w-[1000px] -translate-x-1/2 -translate-y-1/2"
+          className="absolute left-1/2 top-1/2 h-[800px] w-[800px] -translate-x-1/2 -translate-y-1/2"
           style={{
-            background: 'radial-gradient(circle, rgba(139, 92, 246, 0.15) 0%, rgba(59, 130, 246, 0.08) 40%, transparent 70%)',
+            background: 'radial-gradient(circle, rgba(139, 92, 246, 0.2) 0%, rgba(59, 130, 246, 0.1) 40%, transparent 70%)',
           }}
           animate={{
-            scale: [0.9, 1.15, 0.9],
-            opacity: [0.4, 0.7, 0.4],
-            rotate: [0, 180, 360],
+            scale: [0.9, 1.1, 0.9],
+            opacity: [0.5, 0.8, 0.5],
+            rotate: [0, 360],
           }}
           transition={{
-            duration: 8,
+            duration: 12,
             repeat: Infinity,
             ease: 'linear',
           }}
         />
       </div>
 
-      <div className="absolute inset-0 overflow-hidden">
-        {[...Array(40)].map((_, i) => (
+      <div className="absolute inset-0 z-10 flex items-center justify-center overflow-hidden">
+        {particles.map((particle, i) => (
           <motion.div
             key={`particle-${i}`}
-            className="absolute h-0.5 w-0.5 rounded-full bg-white"
+            className="absolute rounded-full bg-gradient-to-r from-purple-400 to-blue-400"
             style={{
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
+              width: particle.size,
+              height: particle.size,
+              filter: 'blur(0.5px)',
+            }}
+            initial={{
+              x: particle.x,
+              y: particle.y,
+              opacity: 0,
+              scale: 0,
             }}
             animate={{
-              opacity: [0, 1, 0],
-              scale: [0, 1.5, 0],
-              y: [0, -30, -60],
+              x: 0,
+              y: 0,
+              opacity: [0, 1, 0.8, 0],
+              scale: [0, 1.2, 1, 0],
             }}
             transition={{
-              duration: 3 + Math.random() * 2,
-              repeat: Infinity,
-              delay: Math.random() * 4,
-              ease: 'easeOut',
+              duration: particle.duration,
+              delay: particle.delay,
+              ease: [0.25, 0.1, 0.25, 1],
             }}
           />
         ))}
       </div>
 
       <motion.div
-        className="absolute left-0 top-0 h-full w-px bg-gradient-to-b from-transparent via-white/10 to-transparent"
+        className="absolute left-0 top-0 z-20 h-full w-px bg-gradient-to-b from-transparent via-white/10 to-transparent"
         initial={{ scaleY: 0 }}
         animate={{ scaleY: 1 }}
         transition={{ delay: 0.3, duration: 0.8 }}
       />
       <motion.div
-        className="absolute right-0 top-0 h-full w-px bg-gradient-to-b from-transparent via-white/10 to-transparent"
+        className="absolute right-0 top-0 z-20 h-full w-px bg-gradient-to-b from-transparent via-white/10 to-transparent"
         initial={{ scaleY: 0 }}
         animate={{ scaleY: 1 }}
         transition={{ delay: 0.4, duration: 0.8 }}
       />
 
       <motion.div
-        className="absolute inset-0 flex flex-col items-center justify-center"
+        className="absolute inset-0 z-30 flex flex-col items-center justify-center"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
