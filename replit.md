@@ -139,16 +139,23 @@ Both are configured as workflows and start automatically.
   - Removed header for cleaner, more immersive experience
   - Enhanced cinematic intro with 50+ particles and theme support
   - Polished spacing, sizing, and typography for professional desktop feel
-  - **UI Fixes (November 17, 2025 evening):**
-    - Fixed overlapping elements with proper z-index layering (intro z-20, main z-10)
-    - Eliminated black areas by using persistent background gradient
-    - Removed scrolling issues by fixing MainApp overflow (overflow-auto)
+  - **UI Fixes and Intro Redesign (November 17, 2025 evening):**
+    - Fixed rendering bug by stabilizing onComplete callback with useCallback
+    - Removed orb from sidebar (top left) for cleaner navigation
+    - Completely redesigned intro to be more cinematic and serious:
+      - Replaced playful particles with subtle radial gradient pulses
+      - Minimalist typography with font-extralight and large tracking
+      - Dramatic lighting effects with pulsing gradients
+      - Professional, corporate aesthetic
+    - Restructured architecture for orb-always-visible:
+      - Moved orb to App.tsx at z-30 (persistent layer)
+      - Intro text at z-20 (fades out)
+      - Main app at z-10 (fades in)
+      - Orb stays visible throughout entire app lifecycle
+      - No more disappearing/reappearing
     - Added comprehensive theme color palettes for all 6 themes
     - Implemented custom OrbPalette type with 17 properties matching library spec
-    - Applied theme colors to all 7 Orb instances throughout the app
-    - Created seamless intro-to-main transition with AnimatePresence and overlapping fades
-    - Fixed intro animation timing: 0.8s fade-out with 0.4s delayed fade-in for smooth crossfade
-    - No more disappearing/reappearing - smooth, continuous visual experience
+    - Applied theme colors to all Orb instances throughout the app
 
 ## Architecture Decisions
 
