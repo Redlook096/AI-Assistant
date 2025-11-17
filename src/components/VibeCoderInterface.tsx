@@ -52,7 +52,10 @@ export function VibeCoderInterface({ theme }: VibeCoderInterfaceProps) {
         }),
       })
 
-      if (!response.ok) throw new Error('Failed to get response')
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}))
+        throw new Error(errorData.error || `Server error: ${response.status}`)
+      }
 
       const data = await response.json()
       
@@ -76,11 +79,25 @@ export function VibeCoderInterface({ theme }: VibeCoderInterfaceProps) {
         setActiveTab('code')
       }
     } catch (error) {
-      console.error('Error:', error)
+      console.error('Vibe Coder error:', error)
+      let errorContent = '⚠️ Unable to connect to the code generation service. '
+      
+      if (error instanceof Error) {
+        if (error.message.includes('Failed to fetch') || error.message.includes('NetworkError')) {
+          errorContent += 'Please check that the backend server is running.'
+        } else if (error.message.includes('401') || error.message.includes('API key')) {
+          errorContent += 'Please configure your OpenAI API key in the integration settings.'
+        } else {
+          errorContent += error.message
+        }
+      } else {
+        errorContent += 'An unexpected error occurred. Please try again.'
+      }
+      
       const errorMessage: Message = {
         id: (Date.now() + 1).toString(),
         role: 'assistant',
-        content: 'Sorry, I encountered an error. Please make sure the OpenAI API key is configured.',
+        content: errorContent,
         timestamp: new Date(),
       }
       setMessages((prev) => [...prev, errorMessage])

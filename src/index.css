@@ -117,3 +117,46 @@ canvas {
     opacity: 0.4;
   }
 }
+
+/* Orb pulse animation for voice call - GPU-accelerated */
+@keyframes orb-pulse {
+  0%, 100% {
+    transform: scale(0.87) translateZ(0);
+  }
+  33% {
+    transform: scale(1.0) translateZ(0);
+  }
+  66% {
+    transform: scale(0.93) translateZ(0);
+  }
+}
+
+/* Voice indicator animation - GPU-accelerated */
+@keyframes voice-pulse {
+  0%, 100% {
+    transform: scale(1) translateZ(0);
+    opacity: 0.5;
+  }
+  50% {
+    transform: scale(1.5) translateZ(0);
+    opacity: 1;
+  }
+}
+
+/* GPU-accelerated orb pulse container */
+.orb-pulse-container {
+  animation: orb-pulse 2s ease-in-out infinite;
+  backface-visibility: hidden;
+  perspective: 1000px;
+}
+
+/* Voice indicator dots */
+.voice-indicator {
+  width: 2px;
+  height: 2px;
+  border-radius: 9999px;
+  background-color: white;
+  animation: voice-pulse 0.6s ease-in-out infinite;
+  backface-visibility: hidden;
+  perspective: 1000px;
+}

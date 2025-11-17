@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { Loader2 } from 'lucide-react'
-import { Orb } from 'react-ai-orb'
+import { OrbWrapper } from './OrbWrapper'
 import ReactMarkdown from 'react-markdown'
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter'
 import { oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism'
@@ -50,7 +50,10 @@ export function ChatInterface({ theme }: ChatInterfaceProps) {
         }),
       })
 
-      if (!response.ok) throw new Error('Failed to get response')
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}))
+        throw new Error(errorData.error || `Server error: ${response.status}`)
+      }
 
       const data = await response.json()
       
@@ -63,11 +66,25 @@ export function ChatInterface({ theme }: ChatInterfaceProps) {
 
       setMessages((prev) => [...prev, assistantMessage])
     } catch (error) {
-      console.error('Error:', error)
+      console.error('Chat error:', error)
+      let errorContent = '⚠️ Unable to connect to the AI service. '
+      
+      if (error instanceof Error) {
+        if (error.message.includes('Failed to fetch') || error.message.includes('NetworkError')) {
+          errorContent += 'Please check that the backend server is running.'
+        } else if (error.message.includes('401') || error.message.includes('API key')) {
+          errorContent += 'Please configure your OpenAI API key in the integration settings.'
+        } else {
+          errorContent += error.message
+        }
+      } else {
+        errorContent += 'An unexpected error occurred. Please try again.'
+      }
+      
       const errorMessage: Message = {
         id: (Date.now() + 1).toString(),
         role: 'assistant',
-        content: 'Sorry, I encountered an error. Please make sure the OpenAI API key is configured.',
+        content: errorContent,
         timestamp: new Date(),
       }
       setMessages((prev) => [...prev, errorMessage])
@@ -93,7 +110,7 @@ export function ChatInterface({ theme }: ChatInterfaceProps) {
               animate={{ opacity: 1, y: 0 }}
             >
               <div className="animate-float">
-                <Orb size={1.5} animationSpeedBase={0.5} palette={theme.orbPalette} />
+                <OrbWrapper size={150} animationSpeedBase={0.5} palette={theme.orbPalette} />
               </div>
               <h2 className="mt-6 text-2xl font-light text-white">
                 How can I help you today?

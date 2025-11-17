@@ -48,7 +48,8 @@ export function CompactInput({
           placeholder={placeholder}
           disabled={disabled}
           rows={1}
-          className="w-full resize-none rounded-2xl border-0 bg-zinc-900/80 px-5 py-3.5 text-sm text-white placeholder-zinc-500 outline-none backdrop-blur-xl transition-all focus:bg-zinc-900/90 focus:ring-2 focus:ring-white/10"
+          aria-label={placeholder}
+          className="w-full resize-none rounded-2xl border-0 bg-zinc-900/80 px-5 py-3.5 text-sm text-white placeholder-zinc-500 outline-none backdrop-blur-xl transition-all focus:bg-zinc-900/90 focus:ring-2 focus:ring-purple-500/50 focus:ring-offset-0"
           style={{ maxHeight: '120px' }}
         />
       </div>
@@ -56,7 +57,8 @@ export function CompactInput({
       <motion.button
         onClick={handleSubmit}
         disabled={!value.trim() || disabled}
-        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white text-black shadow-lg transition-all hover:bg-zinc-200 disabled:opacity-30 disabled:cursor-not-allowed"
+        aria-label="Send message"
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white text-black shadow-lg transition-all hover:bg-zinc-200 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 focus:ring-offset-black disabled:opacity-30 disabled:cursor-not-allowed"
         whileHover={value.trim() && !disabled ? { scale: 1.05 } : {}}
         whileTap={value.trim() && !disabled ? { scale: 0.95 } : {}}
       >

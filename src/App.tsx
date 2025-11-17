@@ -1,11 +1,40 @@
-import { useState } from 'react'
-import { Orb } from 'react-ai-orb'
+import { useState, useMemo } from 'react'
+import { OrbWrapper } from './components/OrbWrapper'
 import { MainApp } from './components/MainApp'
 import { themes } from './lib/themes'
 import type { ThemeColor } from './types'
 
+// Seeded random number generator for deterministic particle generation
+const seededRandom = (seed: number) => {
+  const x = Math.sin(seed) * 10000;
+  return x - Math.floor(x);
+};
+
+// Generate deterministic particles based on seed
+const generateDeterministicParticles = (seed: number, count: number) => {
+  return Array.from({ length: count }, (_, i) => {
+    const baseSeed = seed * 1000 + i;
+    return {
+      id: i,
+      width: seededRandom(baseSeed * 1) * 4 + 1,
+      height: seededRandom(baseSeed * 2) * 4 + 1,
+      left: seededRandom(baseSeed * 3) * 100,
+      top: seededRandom(baseSeed * 4) * 100,
+      duration: seededRandom(baseSeed * 5) * 10 + 10,
+      delay: seededRandom(baseSeed * 6) * 5,
+    };
+  });
+};
+
 function App() {
   const [currentTheme, setCurrentTheme] = useState<ThemeColor>(themes[0])
+
+  // Generate particles deterministically based on theme index
+  const particles = useMemo(() => {
+    const themeIndex = themes.findIndex(t => t.name === currentTheme.name);
+    const seed = themeIndex >= 0 ? themeIndex : 0;
+    return generateDeterministicParticles(seed, 10);
+  }, [currentTheme])
 
   return (
     <div className="relative h-screen w-screen overflow-hidden bg-black">
@@ -32,18 +61,19 @@ function App() {
         </div>
 
         {/* Floating particles */}
-        <div className="absolute inset-0 overflow-hidden opacity-30">
-          {[...Array(20)].map((_, i) => (
+        <div className="absolute inset-0 overflow-hidden opacity-30" style={{ willChange: 'transform' }}>
+          {particles.map((particle) => (
             <div
-              key={i}
+              key={particle.id}
               className="absolute rounded-full bg-white"
               style={{
-                width: `${Math.random() * 4 + 1}px`,
-                height: `${Math.random() * 4 + 1}px`,
-                left: `${Math.random() * 100}%`,
-                top: `${Math.random() * 100}%`,
-                animation: `float ${Math.random() * 10 + 10}s ease-in-out infinite`,
-                animationDelay: `${Math.random() * 5}s`,
+                width: `${particle.width}px`,
+                height: `${particle.height}px`,
+                left: `${particle.left}%`,
+                top: `${particle.top}%`,
+                animation: `float ${particle.duration}s ease-in-out infinite`,
+                animationDelay: `${particle.delay}s`,
+                willChange: 'transform',
               }}
             />
           ))}
@@ -52,14 +82,13 @@ function App() {
       
       {/* Single Orb from react-ai-orb */}
       <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
-        <div className="scale-[0.6]">
-          <Orb 
-            palette={currentTheme.orbPalette}
-            size={200}
-            animationSpeedBase={0.8}
-            animationSpeedHue={0.5}
-          />
-        </div>
+        <OrbWrapper 
+          palette={currentTheme.orbPalette}
+          size={200}
+          scale={0.6}
+          animationSpeedBase={0.8}
+          animationSpeedHue={0.5}
+        />
       </div>
 
       <div className="absolute inset-0 z-30">
