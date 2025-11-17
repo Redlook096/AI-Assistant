@@ -9,7 +9,7 @@ import type { ThemeColor } from './types'
 
 function AppContent() {
   const [currentTheme, setCurrentTheme] = useState<ThemeColor>(themes[0])
-  const [showIntro, setShowIntro] = useState(true)
+  const [showIntro, setShowIntro] = useState(false)
 
   return (
     <OrbHost>
