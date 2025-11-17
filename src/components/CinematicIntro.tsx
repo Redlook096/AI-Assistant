@@ -7,7 +7,7 @@ type CinematicIntroProps = {
   theme: ThemeColor
 }
 
-export function CinematicIntro({ onComplete }: CinematicIntroProps) {
+export function CinematicIntro({ onComplete, theme }: CinematicIntroProps) {
   useEffect(() => {
     const timer = setTimeout(() => {
       onComplete()
@@ -16,104 +16,99 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
   }, [onComplete])
 
   const particles = useMemo(() => {
-    return [...Array(80)].map((_, i) => {
-      const angle = (i * Math.PI * 2) / 80
-      const radius = 300 + Math.random() * 400
-      const x = Math.cos(angle) * radius
-      const y = Math.sin(angle) * radius
-      const delay = (i / 80) * 1.5
-      const duration = 2 + Math.random() * 1
+    return [...Array(150)].map(() => {
+      // Random polar coordinates for entry
+      const angle = Math.random() * Math.PI * 2
+      const radius = 500 + Math.random() * 900
+      const startX = Math.cos(angle) * radius
+      const startY = Math.sin(angle) * radius
       
-      return { x, y, delay, duration, size: 2 + Math.random() * 3 }
+      // Staggered timing for emergence (0-1s)
+      const emergenceDelay = Math.random() * 0.6
+      
+      // Burst direction and distance
+      const burstAngle = Math.random() * Math.PI * 2
+      const burstDistance = 100 + Math.random() * 200
+      const burstX = Math.cos(burstAngle) * burstDistance
+      const burstY = Math.sin(burstAngle) * burstDistance
+      
+      return {
+        startX,
+        startY,
+        emergenceDelay,
+        burstX,
+        burstY,
+        size: 12 + Math.random() * 24
+      }
     })
   }, [])
 
   return (
     <div className="relative flex h-full w-full items-center justify-center overflow-hidden">
-      <div className="absolute inset-0">
-        {[...Array(12)].map((_, i) => (
-          <motion.div
-            key={i}
-            className="absolute inset-0"
-            style={{
-              background: `radial-gradient(circle at ${50 + Math.cos((i * Math.PI * 2) / 12) * 30}% ${50 + Math.sin((i * Math.PI * 2) / 12) * 30}%, rgba(139,92,246,0.08) 0%, transparent 40%)`,
-            }}
-            animate={{
-              opacity: [0, 0.6, 0],
-              scale: [0.8, 1.2, 0.8],
-            }}
-            transition={{
-              duration: 4,
-              repeat: Infinity,
-              delay: i * 0.2,
-              ease: 'easeInOut',
-            }}
-          />
-        ))}
-      </div>
-
-      <div className="absolute inset-0">
-        <motion.div
-          className="absolute left-1/2 top-1/2 h-[800px] w-[800px] -translate-x-1/2 -translate-y-1/2"
-          style={{
-            background: 'radial-gradient(circle, rgba(139, 92, 246, 0.2) 0%, rgba(59, 130, 246, 0.1) 40%, transparent 70%)',
-          }}
-          animate={{
-            scale: [0.9, 1.1, 0.9],
-            opacity: [0.5, 0.8, 0.5],
-            rotate: [0, 360],
-          }}
-          transition={{
-            duration: 12,
-            repeat: Infinity,
-            ease: 'linear',
-          }}
-        />
-      </div>
-
+      {/* 4-Phase Particle System */}
       <div className="absolute inset-0 z-10 flex items-center justify-center overflow-hidden">
         {particles.map((particle, i) => (
           <motion.div
             key={`particle-${i}`}
-            className="absolute rounded-full bg-gradient-to-r from-purple-400 to-blue-400"
+            className="absolute rounded-full"
             style={{
               width: particle.size,
               height: particle.size,
-              filter: 'blur(0.5px)',
+              filter: 'blur(4px)',
+              boxShadow: '0 0 30px rgba(139, 92, 246, 1), 0 0 60px rgba(59, 130, 246, 0.8), 0 0 90px rgba(34, 211, 238, 0.5)',
             }}
             initial={{
-              x: particle.x,
-              y: particle.y,
+              x: particle.startX,
+              y: particle.startY,
               opacity: 0,
-              scale: 0,
+              scale: 0.1,
+              background: 'radial-gradient(circle, rgba(34, 211, 238, 1) 0%, rgba(59, 130, 246, 1) 50%, rgba(139, 92, 246, 0.6) 100%)',
             }}
             animate={{
-              x: 0,
-              y: 0,
-              opacity: [0, 1, 0.8, 0],
-              scale: [0, 1.2, 1, 0],
+              x: [particle.startX, 0, particle.burstX, particle.burstX],
+              y: [particle.startY, 0, particle.burstY, particle.burstY],
+              opacity: [0, 1, 1, 0],
+              scale: [0.1, 1.6, 2.2, 0.1],
+              background: [
+                'radial-gradient(circle, rgba(34, 211, 238, 1) 0%, rgba(59, 130, 246, 1) 50%, rgba(139, 92, 246, 0.6) 100%)',
+                'radial-gradient(circle, rgba(139, 92, 246, 1) 0%, rgba(167, 139, 250, 1) 50%, rgba(196, 181, 253, 0.8) 100%)',
+                'radial-gradient(circle, rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 0.95) 40%, rgba(224, 213, 255, 0.7) 100%)',
+                'radial-gradient(circle, rgba(196, 181, 253, 0.6) 0%, rgba(167, 139, 250, 0.3) 100%)',
+              ],
             }}
             transition={{
-              duration: particle.duration,
-              delay: particle.delay,
-              ease: [0.25, 0.1, 0.25, 1],
+              duration: 6,
+              times: [0, 0.583, 0.75, 1],
+              delay: particle.emergenceDelay,
+              ease: [[0.16, 1, 0.3, 1], [0.6, 0.04, 0.98, 0.34], 'easeOut'],
             }}
           />
         ))}
       </div>
 
+      {/* Phase 3: Explosion Flare */}
       <motion.div
-        className="absolute left-0 top-0 z-20 h-full w-px bg-gradient-to-b from-transparent via-white/10 to-transparent"
-        initial={{ scaleY: 0 }}
-        animate={{ scaleY: 1 }}
-        transition={{ delay: 0.3, duration: 0.8 }}
-      />
-      <motion.div
-        className="absolute right-0 top-0 z-20 h-full w-px bg-gradient-to-b from-transparent via-white/10 to-transparent"
-        initial={{ scaleY: 0 }}
-        animate={{ scaleY: 1 }}
-        transition={{ delay: 0.4, duration: 0.8 }}
-      />
+        className="absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2"
+        initial={{ opacity: 0, scale: 0 }}
+        animate={{
+          opacity: [0, 0, 1, 0.4, 0],
+          scale: [0, 0, 3.5, 5.5, 7.0],
+        }}
+        transition={{
+          duration: 6,
+          times: [0, 0.55, 0.67, 0.83, 1],
+          ease: ['easeIn', 'easeOut', 'easeOut', 'easeOut'],
+        }}
+      >
+        <div
+          className="h-96 w-96 rounded-full"
+          style={{
+            filter: 'blur(80px)',
+            background: 'radial-gradient(circle, rgba(255, 255, 255, 1) 0%, rgba(200, 150, 255, 0.9) 20%, rgba(168, 85, 247, 0.6) 40%, rgba(139, 92, 246, 0.3) 60%, transparent 100%)',
+          }}
+        />
+      </motion.div>
+
 
       <motion.div
         className="absolute inset-0 z-30 flex flex-col items-center justify-center"
