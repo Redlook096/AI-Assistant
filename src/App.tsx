@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Orb } from 'react-ai-orb'
+import { CustomOrb } from './components/CustomOrb'
 import { CinematicIntro } from './components/CinematicIntro'
 import { MainApp } from './components/MainApp'
 import { themes } from './lib/themes'
@@ -18,33 +18,33 @@ function App() {
     <div className="relative h-screen w-screen overflow-hidden bg-black">
       <div className={`absolute inset-0 bg-gradient-to-br ${currentTheme.bgGradient}`} />
       
-      <motion.div
-        className="pointer-events-none absolute z-[15]"
-        initial={{ left: '50%', top: '50%', x: '-50%', y: '-50%', scale: 1 }}
-        animate={{
-          left: showIntro ? '50%' : '140px',
-          top: showIntro ? '50%' : '50%',
-          x: showIntro ? '-50%' : '-50%',
-          y: '-50%',
-          scale: showIntro ? 1 : 0.54,
-        }}
-        transition={{
-          duration: 1.4,
-          delay: showIntro ? 0 : 0.8,
-          ease: [0.22, 1, 0.36, 1],
-        }}
-      >
-        <Orb size={2.8} animationSpeedBase={0.4} palette={currentTheme.orbPalette} />
-      </motion.div>
+      <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
+        <motion.div
+          initial={{ scale: 0 }}
+          animate={{
+            scale: showIntro ? 2.5 : 0.54,
+          }}
+          transition={{
+            duration: showIntro ? 1.5 : 1.4,
+            delay: showIntro ? 0.3 : 0.8,
+            ease: [0.22, 1, 0.36, 1],
+          }}
+        >
+          <CustomOrb size={1} palette={currentTheme.orbPalette} />
+        </motion.div>
+      </div>
       
       <AnimatePresence>
         {showIntro && (
           <motion.div
             key="intro"
             className="absolute inset-0 z-20"
-            initial={{ opacity: 1 }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 1.5 }}
+            transition={{ 
+              opacity: { duration: 1.5 },
+            }}
           >
             <CinematicIntro onComplete={handleIntroComplete} theme={currentTheme} />
           </motion.div>
@@ -52,10 +52,11 @@ function App() {
       </AnimatePresence>
 
       <motion.div
-        className="absolute inset-0 z-10"
+        className="absolute inset-0 z-30"
         initial={{ opacity: 0 }}
         animate={{ opacity: showIntro ? 0 : 1 }}
         transition={{ duration: 1.5, delay: showIntro ? 0 : 0.5 }}
+        style={{ pointerEvents: showIntro ? 'none' : 'auto' }}
       >
         <MainApp theme={currentTheme} onThemeChange={setCurrentTheme} />
       </motion.div>

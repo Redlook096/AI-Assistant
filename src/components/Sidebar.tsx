@@ -8,7 +8,7 @@ type SidebarProps = {
   theme: ThemeColor
 }
 
-export function Sidebar({ currentMode, onModeChange, theme }: SidebarProps) {
+export function Sidebar({ currentMode, onModeChange }: SidebarProps) {
   const navItems = [
     { id: 'chat' as AppMode, icon: MessageSquare, label: 'Chat' },
     { id: 'voice' as AppMode, icon: Phone, label: 'Voice' },
