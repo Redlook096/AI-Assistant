@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useCallback } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { CinematicIntro } from './components/CinematicIntro'
 import { MainApp } from './components/MainApp'
@@ -8,6 +8,10 @@ import type { ThemeColor } from './types'
 function App() {
   const [showIntro, setShowIntro] = useState(true)
   const [currentTheme, setCurrentTheme] = useState<ThemeColor>(themes[0])
+
+  const handleIntroComplete = useCallback(() => {
+    setShowIntro(false)
+  }, [])
 
   return (
     <div className="relative h-screen w-screen overflow-hidden bg-black">
@@ -20,9 +24,9 @@ function App() {
             className="absolute inset-0 z-20"
             initial={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.8 }}
+            transition={{ duration: 1.2 }}
           >
-            <CinematicIntro onComplete={() => setShowIntro(false)} theme={currentTheme} />
+            <CinematicIntro onComplete={handleIntroComplete} theme={currentTheme} />
           </motion.div>
         )}
       </AnimatePresence>
@@ -31,7 +35,7 @@ function App() {
         className="absolute inset-0 z-10"
         initial={{ opacity: 0 }}
         animate={{ opacity: showIntro ? 0 : 1 }}
-        transition={{ duration: 0.8, delay: showIntro ? 0 : 0.4 }}
+        transition={{ duration: 1.2, delay: showIntro ? 0 : 0.6 }}
       >
         <MainApp theme={currentTheme} onThemeChange={setCurrentTheme} />
       </motion.div>
