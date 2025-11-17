@@ -32,7 +32,7 @@ export const OrbCanvas = memo(function OrbCanvas({ palette, orbSettings }: OrbCa
 
   return (
     <motion.div 
-      className="fixed inset-0 z-0 pointer-events-none"
+      className="fixed inset-0 z-0 pointer-events-none flex items-center justify-center"
       style={{ 
         opacity: orbSettings.opacity,
         mixBlendMode: 'normal',
@@ -41,10 +41,12 @@ export const OrbCanvas = memo(function OrbCanvas({ palette, orbSettings }: OrbCa
       }}
       transition={{ type: 'spring', stiffness: 100, damping: 20 }}
     >
-      <Orb
-        palette={palette}
-        animationSpeedHue={orbSettings.speed}
-      />
+      <div className="w-[800px] h-[800px] flex items-center justify-center">
+        <Orb
+          palette={palette}
+          animationSpeedHue={orbSettings.speed}
+        />
+      </div>
     </motion.div>
   )
 })

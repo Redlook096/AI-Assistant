@@ -41,7 +41,7 @@ export function VerticalDock({ currentMode, onModeChange }: VerticalDockProps) {
         direction='vertical'
         magnification={72}
         distance={140}
-        panelWidth={64}
+        panelWidth={80}
         className="overflow-visible"
       >
         {dockItems.map((item) => {
@@ -58,7 +58,7 @@ export function VerticalDock({ currentMode, onModeChange }: VerticalDockProps) {
               }`}
               onClick={() => onModeChange(item.id)}
             >
-              <DockLabel className="glass-dark whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium text-white shadow-lg z-50">
+              <DockLabel>
                 {item.title}
               </DockLabel>
               <DockIcon>

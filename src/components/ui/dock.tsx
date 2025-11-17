@@ -120,8 +120,8 @@ function Dock({
           mouseY.set(Infinity);
         }}
         className={cn(
-          'flex gap-3 rounded-2xl bg-white/80 backdrop-blur-xl border border-gray-200 shadow-xl overflow-visible',
-          direction === 'vertical' ? 'flex-col px-3 py-4' : 'flex-row py-3 px-4',
+          'flex gap-3 rounded-2xl bg-white/80 backdrop-blur-xl border border-gray-200 shadow-xl',
+          direction === 'vertical' ? 'flex-col px-4 py-6' : 'flex-row py-4 px-6',
           className
         )}
         style={{ 
@@ -209,7 +209,7 @@ function DockLabel({ children, className, ...rest }: DockLabelProps) {
           exit={{ opacity: 0, x: 0 }}
           transition={{ duration: getDuration(0.2) }}
           className={cn(
-            'absolute left-full ml-2 top-1/2 -translate-y-1/2 w-fit whitespace-pre rounded-md border border-white/20 bg-black/80 backdrop-blur-xl px-2 py-0.5 text-xs text-white z-[9999]',
+            'absolute left-full ml-2 top-1/2 -translate-y-1/2 w-fit whitespace-pre rounded-md glass-light px-2 py-0.5 text-xs text-gray-900 z-[9999]',
             className
           )}
           role='tooltip'
