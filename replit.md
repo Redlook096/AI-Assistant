@@ -195,13 +195,20 @@ Both are configured as workflows and start automatically.
     - Speed slider (0.1-1.0) with real-time value display
     - Opacity slider (0.1-0.8) with real-time value display
     - Enable/disable toggle
-    - Live preview panel
+    - **LIVE orb previews** - Each preset card shows actual animated Orb component
   - **UI Improvements:**
-    - Fixed sidebar label z-index clipping (increased to z-50)
+    - Fixed sidebar label z-index clipping (increased to z-[9999])
+    - Removed overflow clipping from dock containers
     - Improved color contrast throughout (WCAG AA compliant)
     - Indigo-600 active state for dock navigation
     - Gray-900 backgrounds for dock labels
     - High contrast text colors (gray-900/gray-700)
+  - **Input Box Redesign:**
+    - Converted from dark (zinc-900/80) to light (white) backgrounds
+    - Added clear gray borders with indigo focus states
+    - Dark text on light background for excellent readability
+    - Indigo-themed send buttons
+    - Professional, clean appearance
   - **Code Quality:**
     - No TypeScript errors
     - No console errors
@@ -214,6 +221,7 @@ Both are configured as workflows and start automatically.
     - React cache cleared and rebuilt
     - Smooth 60fps animations
     - SSR-safe implementation
+    - Live orb previews optimized for minimal performance impact
 
 ## Architecture Decisions
 
