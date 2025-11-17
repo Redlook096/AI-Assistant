@@ -11,28 +11,28 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
   useEffect(() => {
     const timer = setTimeout(() => {
       onComplete()
-    }, 5000)
+    }, 6000)
     return () => clearTimeout(timer)
   }, [onComplete])
 
   return (
     <div className="relative flex h-full w-full items-center justify-center overflow-hidden">
       <div className="absolute inset-0">
-        {[...Array(8)].map((_, i) => (
+        {[...Array(16)].map((_, i) => (
           <motion.div
             key={i}
             className="absolute inset-0"
             style={{
-              background: `radial-gradient(circle at ${50 + Math.cos((i * Math.PI * 2) / 8) * 30}% ${50 + Math.sin((i * Math.PI * 2) / 8) * 30}%, rgba(255,255,255,0.03) 0%, transparent 50%)`,
+              background: `radial-gradient(circle at ${50 + Math.cos((i * Math.PI * 2) / 16) * 35}% ${50 + Math.sin((i * Math.PI * 2) / 16) * 35}%, rgba(255,255,255,0.04) 0%, transparent 40%)`,
             }}
             animate={{
-              opacity: [0, 0.4, 0],
-              scale: [0.8, 1.2, 0.8],
+              opacity: [0, 0.5, 0],
+              scale: [0.7, 1.3, 0.7],
             }}
             transition={{
-              duration: 4,
+              duration: 5,
               repeat: Infinity,
-              delay: i * 0.5,
+              delay: i * 0.3,
               ease: 'easeInOut',
             }}
           />
@@ -41,49 +41,93 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
 
       <div className="absolute inset-0">
         <motion.div
-          className="absolute left-1/2 top-1/2 h-[800px] w-[800px] -translate-x-1/2 -translate-y-1/2 rounded-full"
+          className="absolute left-1/2 top-1/2 h-[1000px] w-[1000px] -translate-x-1/2 -translate-y-1/2"
           style={{
-            background: 'radial-gradient(circle, rgba(139, 92, 246, 0.1) 0%, transparent 70%)',
+            background: 'radial-gradient(circle, rgba(139, 92, 246, 0.15) 0%, rgba(59, 130, 246, 0.08) 40%, transparent 70%)',
           }}
           animate={{
-            scale: [1, 1.1, 1],
-            opacity: [0.3, 0.5, 0.3],
+            scale: [0.9, 1.15, 0.9],
+            opacity: [0.4, 0.7, 0.4],
+            rotate: [0, 180, 360],
           }}
           transition={{
-            duration: 3,
+            duration: 8,
             repeat: Infinity,
-            ease: 'easeInOut',
+            ease: 'linear',
           }}
         />
       </div>
+
+      <div className="absolute inset-0 overflow-hidden">
+        {[...Array(40)].map((_, i) => (
+          <motion.div
+            key={`particle-${i}`}
+            className="absolute h-0.5 w-0.5 rounded-full bg-white"
+            style={{
+              left: `${Math.random() * 100}%`,
+              top: `${Math.random() * 100}%`,
+            }}
+            animate={{
+              opacity: [0, 1, 0],
+              scale: [0, 1.5, 0],
+              y: [0, -30, -60],
+            }}
+            transition={{
+              duration: 3 + Math.random() * 2,
+              repeat: Infinity,
+              delay: Math.random() * 4,
+              ease: 'easeOut',
+            }}
+          />
+        ))}
+      </div>
+
+      <motion.div
+        className="absolute left-0 top-0 h-full w-px bg-gradient-to-b from-transparent via-white/10 to-transparent"
+        initial={{ scaleY: 0 }}
+        animate={{ scaleY: 1 }}
+        transition={{ delay: 0.3, duration: 0.8 }}
+      />
+      <motion.div
+        className="absolute right-0 top-0 h-full w-px bg-gradient-to-b from-transparent via-white/10 to-transparent"
+        initial={{ scaleY: 0 }}
+        animate={{ scaleY: 1 }}
+        transition={{ delay: 0.4, duration: 0.8 }}
+      />
 
       <motion.div
         className="absolute inset-0 flex flex-col items-center justify-center"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        transition={{ duration: 0.8 }}
+        transition={{ duration: 1 }}
       >
         <motion.div
           className="flex flex-col items-center"
-          initial={{ y: 40, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: 0.8, duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
+          initial={{ scale: 0.8, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ delay: 0.6, duration: 1.5, ease: [0.16, 1, 0.3, 1] }}
         >
           <motion.div className="relative">
-            <h1 className="text-7xl font-extralight tracking-[0.25em] text-white/90 sm:text-8xl">
+            <motion.h1
+              className="text-8xl font-thin tracking-[0.3em] text-white sm:text-9xl"
+              initial={{ letterSpacing: '0.1em', opacity: 0 }}
+              animate={{ letterSpacing: '0.3em', opacity: 0.95 }}
+              transition={{ delay: 1, duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
+            >
               AI
-            </h1>
+            </motion.h1>
             <motion.div
-              className="absolute -inset-4 -z-10 blur-2xl"
+              className="absolute -inset-6 -z-10 blur-3xl"
               style={{
-                background: 'radial-gradient(circle, rgba(139, 92, 246, 0.3) 0%, transparent 70%)',
+                background: 'radial-gradient(circle, rgba(139, 92, 246, 0.4) 0%, rgba(59, 130, 246, 0.2) 50%, transparent 70%)',
               }}
               animate={{
-                opacity: [0.3, 0.6, 0.3],
+                opacity: [0.3, 0.7, 0.3],
+                scale: [0.9, 1.1, 0.9],
               }}
               transition={{
-                duration: 2,
+                duration: 3,
                 repeat: Infinity,
                 ease: 'easeInOut',
               }}
@@ -91,29 +135,62 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
           </motion.div>
 
           <motion.div
-            className="mt-6 h-px w-32 bg-gradient-to-r from-transparent via-white/40 to-transparent"
-            initial={{ scaleX: 0 }}
-            animate={{ scaleX: 1 }}
-            transition={{ delay: 1.8, duration: 1 }}
-          />
+            className="relative mt-8 flex items-center gap-3"
+            initial={{ opacity: 0, width: 0 }}
+            animate={{ opacity: 1, width: 'auto' }}
+            transition={{ delay: 2, duration: 1 }}
+          >
+            <motion.div
+              className="h-px w-16 bg-gradient-to-r from-transparent to-white/30"
+              initial={{ scaleX: 0 }}
+              animate={{ scaleX: 1 }}
+              transition={{ delay: 2, duration: 0.8 }}
+            />
+            <motion.div
+              className="h-1.5 w-1.5 rounded-full bg-white/60"
+              animate={{
+                scale: [1, 1.5, 1],
+                opacity: [0.6, 1, 0.6],
+              }}
+              transition={{
+                duration: 2,
+                repeat: Infinity,
+                ease: 'easeInOut',
+              }}
+            />
+            <motion.div
+              className="h-px w-16 bg-gradient-to-l from-transparent to-white/30"
+              initial={{ scaleX: 0 }}
+              animate={{ scaleX: 1 }}
+              transition={{ delay: 2, duration: 0.8 }}
+            />
+          </motion.div>
 
           <motion.p
-            className="mt-6 text-sm font-light tracking-[0.4em] text-white/50 sm:text-base"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 2.4, duration: 0.8 }}
+            className="mt-8 text-base font-extralight tracking-[0.5em] text-white/60 sm:text-lg"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 3, duration: 1, ease: [0.22, 1, 0.36, 1] }}
           >
             ASSISTANT
           </motion.p>
         </motion.div>
 
         <motion.div
-          className="absolute bottom-12 text-[11px] font-light tracking-[0.3em] text-white/30"
+          className="absolute bottom-16 flex flex-col items-center gap-2"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ delay: 3.2, duration: 0.8 }}
+          transition={{ delay: 4, duration: 1 }}
         >
-          POWERED BY GPT-5
+          <motion.div
+            className="h-px w-24 bg-gradient-to-r from-transparent via-white/20 to-transparent"
+            initial={{ scaleX: 0 }}
+            animate={{ scaleX: 1 }}
+            transition={{ delay: 4.2, duration: 0.6 }}
+          />
+          <motion.div className="text-[10px] font-light tracking-[0.35em] text-white/25">
+            POWERED BY GPT-5
+          </motion.div>
         </motion.div>
       </motion.div>
     </div>

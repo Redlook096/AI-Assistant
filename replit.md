@@ -139,23 +139,24 @@ Both are configured as workflows and start automatically.
   - Removed header for cleaner, more immersive experience
   - Enhanced cinematic intro with 50+ particles and theme support
   - Polished spacing, sizing, and typography for professional desktop feel
-  - **UI Fixes and Intro Redesign (November 17, 2025 evening):**
-    - Fixed rendering bug by stabilizing onComplete callback with useCallback
-    - Removed orb from sidebar (top left) for cleaner navigation
-    - Completely redesigned intro to be more cinematic and serious:
-      - Replaced playful particles with subtle radial gradient pulses
-      - Minimalist typography with font-extralight and large tracking
-      - Dramatic lighting effects with pulsing gradients
-      - Professional, corporate aesthetic
-    - Restructured architecture for orb-always-visible:
-      - Moved orb to App.tsx at z-30 (persistent layer)
-      - Intro text at z-20 (fades out)
-      - Main app at z-10 (fades in)
-      - Orb stays visible throughout entire app lifecycle
-      - No more disappearing/reappearing
-    - Added comprehensive theme color palettes for all 6 themes
-    - Implemented custom OrbPalette type with 17 properties matching library spec
-    - Applied theme colors to all Orb instances throughout the app
+  - **Orb-Always-Visible Architecture (November 17, 2025 late evening):**
+    - Removed orb from sidebar (top left)
+    - Implemented single persistent orb that animates between intro and main app:
+      - Orb starts centered at full size (2.8) during intro
+      - Animates to left position (140px) and scales down to 0.54x when intro completes
+      - Uses smooth 1.4s animation with custom easing
+    - Created enhanced cinematic intro (6 seconds):
+      - 16 animated radial gradient pulses
+      - Large rotating gradient circle
+      - 40 floating particles
+      - Vertical edge lines
+      - "AI" text with letter-spacing animation (text-8xl/9xl, font-thin)
+      - Decorative lines and pulsing dot  
+      - "ASSISTANT" subtitle
+      - "POWERED BY GPT-5" footer
+    - Added CSS overrides to manage react-ai-orb canvas z-indexing
+    - Coordinated timing: 6s intro → 1.5s transitions for seamless fade
+    - **Known Issue**: react-ai-orb library creates a fixed-position canvas that may cover intro content; investigating solutions
 
 ## Architecture Decisions
 

@@ -60,3 +60,15 @@
       sans-serif;
   }
 }
+
+canvas {
+  z-index: 10 !important;
+  pointer-events: none !important;
+}
+
+#react-ai-orb-canvas,
+[id*="orb"] canvas,
+[class*="orb"] canvas {
+  z-index: 10 !important;
+  pointer-events: none !important;
+}
