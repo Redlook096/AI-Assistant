@@ -23,8 +23,8 @@ import { cn } from '@/lib/utils';
 import { useAnimationDuration } from '@/contexts/OrbContext';
 
 const DOCK_WIDTH = 128;
-const DEFAULT_MAGNIFICATION = 40;
-const DEFAULT_DISTANCE = 96;
+const DEFAULT_MAGNIFICATION = 32;
+const DEFAULT_DISTANCE = 80;
 const DEFAULT_PANEL_WIDTH = 64;
 
 type DockProps = {
@@ -79,7 +79,7 @@ function useDock() {
 function Dock({
   children,
   className,
-  spring = { mass: 0.1, stiffness: 300, damping: 25 },
+  spring = { mass: 0.08, stiffness: 400, damping: 28 },
   magnification = DEFAULT_MAGNIFICATION,
   distance = DEFAULT_DISTANCE,
   panelWidth = DEFAULT_PANEL_WIDTH,
