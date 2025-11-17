@@ -101,7 +101,7 @@ export function ChatInterface({ theme }: ChatInterfaceProps) {
       transition={{ duration: 0.3 }}
       className="flex h-full flex-col"
     >
-      <div className="flex-1 overflow-y-auto px-6 py-6">
+      <div className="flex-1 overflow-y-auto px-6 py-6 pb-32">
         <div className="mx-auto max-w-3xl space-y-4">
           {messages.length === 0 && (
             <motion.div
@@ -109,9 +109,7 @@ export function ChatInterface({ theme }: ChatInterfaceProps) {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
             >
-              <div className="animate-float">
-                <OrbWrapper size={150} animationSpeedBase={0.5} palette={theme.orbPalette} />
-              </div>
+              <OrbWrapper size={150} animationSpeedBase={0.5} palette={theme.orbPalette} />
               <h2 className="mt-6 text-2xl font-light text-white">
                 How can I help you today?
               </h2>
@@ -140,7 +138,7 @@ export function ChatInterface({ theme }: ChatInterfaceProps) {
         </div>
       </div>
 
-      <div className="border-t border-white/10 bg-black/20 backdrop-blur-xl">
+      <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-white/10 bg-black/20 backdrop-blur-xl ml-20">
         <div className="mx-auto max-w-3xl">
           <CompactInput
             placeholder="Ask me anything..."

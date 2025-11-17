@@ -107,73 +107,66 @@ export function VibeCoderInterface({ theme }: VibeCoderInterfaceProps) {
   }
 
   return (
-    <motion.div
-      initial={{ opacity: 0, x: 20 }}
-      animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: -20 }}
-      transition={{ duration: 0.3 }}
-      className="flex h-full flex-col gap-3 p-4 lg:flex-row lg:p-4"
-    >
-      <div className="flex w-full flex-col rounded-2xl border border-white/10 bg-white/5 backdrop-blur-xl overflow-hidden shadow-xl lg:w-1/2">
-        <div className="border-b border-white/10 bg-white/5 px-4 py-3">
-          <h2 className="text-base font-light text-white flex items-center gap-2">
-            <Code className="h-4 w-4" />
-            Vibe Coder
-          </h2>
-        </div>
+    <>
+      <motion.div
+        initial={{ opacity: 0, x: 20 }}
+        animate={{ opacity: 1, x: 0 }}
+        exit={{ opacity: 0, x: -20 }}
+        transition={{ duration: 0.3 }}
+        className="flex h-full flex-col gap-3 p-4 pb-32 lg:flex-row lg:p-4 lg:pb-32"
+      >
+        <div className="flex w-full flex-col rounded-2xl border border-white/10 bg-white/5 backdrop-blur-xl overflow-hidden shadow-xl lg:w-1/2">
+          <div className="border-b border-white/10 bg-white/5 px-4 py-3">
+            <h2 className="text-base font-light text-white flex items-center gap-2">
+              <Code className="h-4 w-4" />
+              Vibe Coder
+            </h2>
+          </div>
 
-        <div className="flex-1 overflow-y-auto p-4">
-          <div className="space-y-3">
-            {messages.length === 0 && (
-              <div className="flex h-full min-h-[300px] flex-col items-center justify-center text-center">
-                <FileCode size={48} className="text-purple-400 mb-4" />
-                <h3 className="text-xl font-light text-white">
-                  What would you like to build?
-                </h3>
-                <p className="mt-2 text-xs text-gray-400 max-w-md">
-                  Describe your app, component, or feature
-                </p>
-              </div>
-            )}
-
-            {messages.map((message) => (
-              <motion.div
-                key={message.id}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
-              >
-                <div
-                  className={`max-w-[85%] rounded-xl px-3 py-2 text-xs ${
-                    message.role === 'user'
-                      ? `bg-gradient-to-br ${theme.orbGradient} text-white`
-                      : 'bg-white/5 text-gray-100 border border-white/10'
-                  }`}
-                >
-                  <p className="whitespace-pre-wrap leading-relaxed">{message.content}</p>
+          <div className="flex-1 overflow-y-auto p-4">
+            <div className="space-y-3">
+              {messages.length === 0 && (
+                <div className="flex h-full min-h-[300px] flex-col items-center justify-center text-center">
+                  <FileCode size={48} className="text-purple-400 mb-4" />
+                  <h3 className="text-xl font-light text-white">
+                    What would you like to build?
+                  </h3>
+                  <p className="mt-2 text-xs text-gray-400 max-w-md">
+                    Describe your app, component, or feature
+                  </p>
                 </div>
-              </motion.div>
-            ))}
+              )}
 
-            {isLoading && (
-              <div className="flex items-center gap-2 text-purple-400">
-                <Loader2 className="h-4 w-4 animate-spin" />
-                <span className="text-xs">Generating code...</span>
-              </div>
-            )}
+              {messages.map((message) => (
+                <motion.div
+                  key={message.id}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                >
+                  <div
+                    className={`max-w-[85%] rounded-xl px-3 py-2 text-xs ${
+                      message.role === 'user'
+                        ? `bg-gradient-to-br ${theme.orbGradient} text-white`
+                        : 'bg-white/5 text-gray-100 border border-white/10'
+                    }`}
+                  >
+                    <p className="whitespace-pre-wrap leading-relaxed">{message.content}</p>
+                  </div>
+                </motion.div>
+              ))}
 
-            <div ref={messagesEndRef} />
+              {isLoading && (
+                <div className="flex items-center gap-2 text-purple-400">
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <span className="text-xs">Generating code...</span>
+                </div>
+              )}
+
+              <div ref={messagesEndRef} />
+            </div>
           </div>
         </div>
-
-        <div className="border-t border-white/10 bg-white/5">
-          <CompactInput
-            placeholder="Describe what to build..."
-            onSubmit={handleSend}
-            disabled={isLoading}
-          />
-        </div>
-      </div>
 
       <div className="flex w-full flex-col rounded-2xl border border-white/10 bg-white/5 backdrop-blur-xl overflow-hidden shadow-xl lg:w-1/2">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="flex h-full flex-col">
@@ -244,6 +237,17 @@ export function VibeCoderInterface({ theme }: VibeCoderInterfaceProps) {
           </TabsContent>
         </Tabs>
       </div>
-    </motion.div>
+      </motion.div>
+
+      <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-white/10 bg-black/20 backdrop-blur-xl ml-20">
+        <div className="mx-auto max-w-3xl">
+          <CompactInput
+            placeholder="Describe what to build..."
+            onSubmit={handleSend}
+            disabled={isLoading}
+          />
+        </div>
+      </div>
+    </>
   )
 }
