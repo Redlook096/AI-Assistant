@@ -7,40 +7,49 @@ A professional, iOS-like AI assistant application powered by OpenAI's GPT-5 mode
 
 ### 1. **Chat Interface**
 - Full conversational AI powered by GPT-5
-- Beautiful animated AI orb from react-ai-orb library
-- Markdown support with syntax highlighting for code
-- Smooth animations and transitions
-- Message history tracking
+- Beautiful animated AI orb (compact 1.5x size) from react-ai-orb library
+- Markdown support with refined syntax highlighting for code
+- Smooth animations and refined message bubbles
+- Message history tracking with compact input
 
 ### 2. **Voice Call Mode**
 - Interactive voice call interface with animated orb
-- Orb responds to speech with dynamic size changes
-- iOS-style dock with mute and hang up controls
+- Orb responds to speech with dynamic size changes (1.3-1.7x range)
+- Compact control buttons for mute and hang up
 - Visual feedback during conversation
-- Call events tracked in chat (without full transcripts)
+- Refined status indicators
+
+### 6. **Theme Customization**
+- 6 beautiful color themes: Purple Dream, Ocean Blue, Emerald Forest, Rose Gold, Violet Sunset, Amber Glow
+- Real-time theme switching affects orb gradient and background
+- Seamless theme transitions throughout all interfaces
+- Settings panel with visual theme preview cards
+- Themes persist and affect cinematic intro
 
 ### 3. **Vibe Coder**
-- Responsive split-screen interface (stacks vertically on mobile, side-by-side on desktop)
+- Compact split-screen interface with refined spacing (stacks vertically on mobile)
 - Elite AI code generation with enhanced system prompt for professional, production-ready code
 - AI automatically adds polish, micro-interactions, and details beyond basic requests
 - Multiple file tabs for viewing different generated files
-- Code syntax highlighting with beautiful theming
-- Toggle between preview and code views
+- Compact code syntax highlighting with optimized font sizing
+- Toggle between preview and code views with refined tabs
 
 ### 4. **Cinematic Intro**
-- 4-second animated intro sequence with particle effects
-- Smooth fade-in effects with animated AI orb
-- Aurora gradient backgrounds
-- Professional branding and presentation
+- 4-second animated intro sequence with 50+ particle effects
+- Seamless orb transition - moves into position instead of fading away
+- Dynamic aurora gradient backgrounds matching selected theme
+- Professional branding with smooth animations
+- Orb gracefully transitions from center to sidebar area
 
-### 5. **Professional UI**
-- Authentic iOS-like design language with rounded corners and smooth animations
-- Glassmorphism effects with backdrop blur throughout
-- Bottom navigation dock (iOS-style) replacing traditional sidebar
-- Fully responsive design optimized for mobile, tablet, and desktop
-- Dark mode optimized with beautiful gradients
+### 5. **Professional Desktop UI**
+- Sleek vertical sidebar navigation (80px) with icon-based interface
+- Refined, compact element sizing optimized for desktop applications
+- Glassmorphism effects with subtle backdrop blur throughout
+- Fully responsive design that adapts to all screen sizes
+- Dark mode optimized with customizable gradient themes
 - Professional animations and micro-interactions
-- Consistent design system with tokens for spacing, colors, and effects
+- Consistent design system with refined spacing and colors
+- Compact input component with auto-resize and subtle styling
 
 ## Tech Stack
 
@@ -68,20 +77,22 @@ A professional, iOS-like AI assistant application powered by OpenAI's GPT-5 mode
 ```
 ├── src/
 │   ├── components/
-│   │   ├── ui/          # Reusable UI components (dock, tabs, ai-input)
-│   │   ├── CinematicIntro.tsx
-│   │   ├── MainApp.tsx
-│   │   ├── NavigationDock.tsx
-│   │   ├── ChatInterface.tsx
-│   │   ├── VoiceCallInterface.tsx
-│   │   └── VibeCoderInterface.tsx
+│   │   ├── ui/          # Reusable UI components (dock, tabs, compact-input)
+│   │   ├── CinematicIntro.tsx    # Intro with seamless orb transition
+│   │   ├── MainApp.tsx           # Main layout with sidebar
+│   │   ├── Sidebar.tsx           # Vertical navigation sidebar
+│   │   ├── ChatInterface.tsx     # AI chat with compact input
+│   │   ├── VoiceCallInterface.tsx # Voice call simulation
+│   │   ├── VibeCoderInterface.tsx # Code generation interface
+│   │   └── SettingsInterface.tsx  # Theme customization
 │   ├── lib/
 │   │   ├── utils.ts         # Utility functions
-│   │   └── design-system.ts # Design system tokens
+│   │   ├── design-system.ts # Design system tokens
+│   │   └── themes.ts        # Theme color definitions
 │   ├── types/
-│   │   └── index.ts         # TypeScript type definitions
+│   │   └── index.ts         # TypeScript type definitions (with ThemeColor)
 │   ├── server.ts            # Express backend API
-│   ├── App.tsx              # Main app component
+│   ├── App.tsx              # App root with theme management
 │   ├── main.tsx             # Entry point
 │   └── index.css            # Global styles
 ├── package.json
@@ -120,25 +131,30 @@ The application runs two concurrent processes:
 Both are configured as workflows and start automatically.
 
 ## Recent Changes
-- November 16, 2025: Initial project creation
-- Implemented all three modes: Chat, Voice Call, and Vibe Coder
-- Enhanced cinematic intro with particle effects and aurora gradients
-- Integrated OpenAI GPT-5 API with improved system prompts
-- Created authentic iOS-style UI with bottom navigation dock
-- Implemented fully responsive design for mobile, tablet, and desktop
-- Added design system tokens for consistent styling
-- Enhanced Vibe Coder with elite AI prompt for production-quality code generation
+- November 16, 2025: Initial project creation with all three core modes
+- November 17, 2025: Major desktop application redesign
+  - Replaced bottom dock with vertical sidebar navigation
+  - Created seamless intro-to-app orb transition (moves vs fades)
+  - Added Settings interface with 6 customizable color themes
+  - Redesigned all inputs to compact, refined component
+  - Reduced element sizes throughout for desktop app aesthetic
+  - Removed header for cleaner, more immersive experience
+  - Enhanced cinematic intro with 50+ particles and theme support
+  - Integrated theme system affecting orb and background gradients
+  - Polished spacing, sizing, and typography for professional desktop feel
 
 ## Architecture Decisions
 
 1. **Separate Backend**: Using Express for API calls to keep OpenAI key secure
 2. **GPT-5 Model**: Using the latest model (released August 7, 2025)
-3. **Component Architecture**: Modular components for each feature mode
-4. **Animation Strategy**: Framer Motion for smooth, performant animations
-5. **Styling Approach**: Tailwind CSS with design system tokens for consistency
-6. **Navigation Pattern**: Bottom dock navigation (iOS-style) for intuitive mobile-first UX
-7. **Responsive Strategy**: Mobile-first design with breakpoints at lg (1024px)
-8. **Enhanced AI Prompts**: Elite system prompts for Vibe Coder to generate professional code
+3. **Component Architecture**: Modular components for each feature mode + settings
+4. **Animation Strategy**: Framer Motion for smooth, performant animations and transitions
+5. **Styling Approach**: Tailwind CSS with refined spacing for desktop application feel
+6. **Navigation Pattern**: Vertical sidebar (80px) with icon-based navigation
+7. **Theme Architecture**: Centralized theme management with 6 color options affecting orb and background
+8. **Intro Transition**: Seamless orb movement from center to sidebar using exit animations
+9. **Input Design**: Compact, auto-resize textarea with subtle styling for desktop UX
+10. **Enhanced AI Prompts**: Elite system prompts for Vibe Coder to generate professional code
 
 ## Future Enhancements
 - Implement actual voice call functionality with OpenAI Realtime API
