@@ -35,12 +35,15 @@ A professional, iOS-like AI assistant application powered by OpenAI's GPT-5 mode
 - Toggle between preview and code views with refined tabs
 
 ### 4. **Cinematic Intro**
-- 6-second animated intro sequence with 80 converging particles
-- Particles converge into the center orb from circular formation (radius 300-700px)
-- Staggered particle timing creates organic "forming the orb" effect
+- 6-second animated intro with dramatic particle explosion effect
+- **150 glowing particles** emerge from random positions (500-1400px radius)
+- Particles converge toward center with staggered timing and color shifts (cyan → purple → white)
+- Massive explosion flare (h-96 w-96 with 80px blur) at convergence moment
+- Particles burst outward then dissipate as main orb becomes visible
+- **Only ONE orb** - the persistent main orb scales from 2.5x (intro) → 0.54x (main app)
+- Enhanced particle visibility: 12-36px size, 3-layer glowing box shadows, radial gradients
 - All text elements: "AI" (text-8xl), "ASSISTANT", "POWERED BY GPT-5"
-- Proper z-index layering: particles (z-10) → decorative lines (z-20) → text (z-30)
-- Seamless orb scale transition from 2.5x (intro) to 0.54x (main app)
+- Proper z-index layering: particles/explosion (z-10) → text (z-30)
 - Dynamic aurora gradient backgrounds matching selected theme
 
 ### 5. **Professional Desktop UI**
@@ -148,12 +151,15 @@ Both are configured as workflows and start automatically.
     - Glassmorphism styling: bg-white/10, backdrop-blur-sm, border
     - Active state with purple gradient indicator
     - Positioned left side with z-40 for visibility
-  - **Enhanced Cinematic Intro (Final):**
-    - 80 particles converging into center orb from circular formation
-    - Particles start at radius 300-700px, animate to center with staggered timing
-    - Gradient purple-to-blue particles with blur effects
-    - Proper z-index layering: particles (z-10) → decorative lines (z-20) → text (z-30) → dock (z-40)
-    - All text elements present: "AI", "ASSISTANT", "POWERED BY GPT-5"
+  - **Enhanced Cinematic Intro (November 17, 2025 - Latest):**
+    - Removed all decorative circles - ONLY main persistent orb visible
+    - 150 large glowing particles (12-36px) emerge from random polar coordinates
+    - Particles converge to center with color shifts (cyan → purple → white)
+    - Dramatic explosion flare with 3-layer box shadows and radial gradients
+    - Particles burst outward 100-300px then dissipate
+    - Main orb (from App.tsx) scales 2.5x → 0.54x during intro
+    - Proper z-index layering: particles/explosion (z-10) → text (z-30) → dock (z-40)
+    - All text elements: "AI", "ASSISTANT", "POWERED BY GPT-5"
     - Seamless 6-second intro with smooth orb scale transition
   - **Custom Orb System:**
     - Custom CSS-based 12-layer gradient orb component
