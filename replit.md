@@ -35,16 +35,22 @@ A professional, iOS-like AI assistant application powered by OpenAI's GPT-5 mode
 - Toggle between preview and code views with refined tabs
 
 ### 4. **Cinematic Intro**
-- 4-second animated intro sequence with 50+ particle effects
-- Seamless orb transition - moves into position instead of fading away
+- 6-second animated intro sequence with 80 converging particles
+- Particles converge into the center orb from circular formation (radius 300-700px)
+- Staggered particle timing creates organic "forming the orb" effect
+- All text elements: "AI" (text-8xl), "ASSISTANT", "POWERED BY GPT-5"
+- Proper z-index layering: particles (z-10) → decorative lines (z-20) → text (z-30)
+- Seamless orb scale transition from 2.5x (intro) to 0.54x (main app)
 - Dynamic aurora gradient backgrounds matching selected theme
-- Professional branding with smooth animations
-- Orb gracefully transitions from center to sidebar area
 
 ### 5. **Professional Desktop UI**
-- Sleek vertical sidebar navigation (80px) with icon-based interface
+- **Vertical Dock Navigation** (Apple-style):
+  - Positioned on left side with glassmorphism (bg-white/10, backdrop-blur-sm)
+  - Apple-style magnification on hover (64px → 72px)
+  - 4 navigation icons: MessageSquareText, PhoneCall, Sparkles, Sliders
+  - Active state with purple gradient indicator
+  - z-index 40 ensures visibility above all content
 - Refined, compact element sizing optimized for desktop applications
-- Glassmorphism effects with subtle backdrop blur throughout
 - Fully responsive design that adapts to all screen sizes
 - Dark mode optimized with customizable gradient themes
 - Professional animations and micro-interactions
@@ -79,9 +85,9 @@ A professional, iOS-like AI assistant application powered by OpenAI's GPT-5 mode
 │   ├── components/
 │   │   ├── ui/          # Reusable UI components (dock, tabs, compact-input)
 │   │   ├── CustomOrb.tsx          # Custom 12-layer gradient orb component
-│   │   ├── CinematicIntro.tsx    # 6-second cinematic intro
-│   │   ├── MainApp.tsx           # Main layout with sidebar
-│   │   ├── Sidebar.tsx           # Vertical navigation sidebar
+│   │   ├── CinematicIntro.tsx    # 6-second cinematic intro with converging particles
+│   │   ├── MainApp.tsx           # Main layout with vertical dock
+│   │   ├── VerticalDock.tsx      # Apple-style dock with magnification
 │   │   ├── ChatInterface.tsx     # AI chat with compact input
 │   │   ├── VoiceCallInterface.tsx # Voice call simulation
 │   │   ├── VibeCoderInterface.tsx # Code generation interface
@@ -134,33 +140,30 @@ Both are configured as workflows and start automatically.
 ## Recent Changes
 - November 16, 2025: Initial project creation with all three core modes
 - November 17, 2025: Major desktop application redesign and comprehensive UI fixes
-  - Replaced bottom dock with vertical sidebar navigation
-  - Redesigned all inputs to compact, refined component
-  - Reduced element sizes throughout for desktop app aesthetic
-  - Removed header for cleaner, more immersive experience
-  - Enhanced cinematic intro with 50+ particles and theme support
-  - Polished spacing, sizing, and typography for professional desktop feel
-  - **Custom Orb System (November 17, 2025 final):**
-    - Replaced react-ai-orb library with custom CSS-based orb component
-    - Built CustomOrb.tsx with 12 animated gradient layers:
-      - Uses ALL 17 theme palette colors comprehensively
-      - Multiple blend modes (overlay, screen, lighten) for depth
-      - Varied blur effects (md, lg, xl, 2xl) for richness
-      - Staggered animations (2.7s to 8s) for organic movement
-    - Orb architecture:
-      - Horizontally centered at all times using flexbox (never moves, only scales)
-      - Scales from 0 → 2.5x (intro) → 0.54x (main app)
-      - Smooth transitions with custom easing curves
-    - Enhanced cinematic intro (6 seconds):
-      - 16 animated radial gradient pulses
-      - Large rotating gradient circle
-      - 40 floating particles
-      - Vertical edge lines
-      - "AI" text with letter-spacing animation (text-8xl/9xl, font-thin)
-      - Decorative lines and pulsing dot
-      - "ASSISTANT" subtitle
-      - "POWERED BY GPT-5" footer
-    - Z-index layering: Background (z-0) → Orb (z-10) → Intro (z-20) → Main App (z-30)
+  - **Vertical Dock Navigation (Final):**
+    - Replaced sidebar with Apple-style vertical dock
+    - Created dock.tsx UI component with vertical orientation support
+    - Built VerticalDock.tsx with magnification effect (64px → 72px on hover)
+    - 4 navigation icons: MessageSquareText (Chat), PhoneCall (Voice), Sparkles (Vibe Coder), Sliders (Settings)
+    - Glassmorphism styling: bg-white/10, backdrop-blur-sm, border
+    - Active state with purple gradient indicator
+    - Positioned left side with z-40 for visibility
+  - **Enhanced Cinematic Intro (Final):**
+    - 80 particles converging into center orb from circular formation
+    - Particles start at radius 300-700px, animate to center with staggered timing
+    - Gradient purple-to-blue particles with blur effects
+    - Proper z-index layering: particles (z-10) → decorative lines (z-20) → text (z-30) → dock (z-40)
+    - All text elements present: "AI", "ASSISTANT", "POWERED BY GPT-5"
+    - Seamless 6-second intro with smooth orb scale transition
+  - **Custom Orb System:**
+    - Custom CSS-based 12-layer gradient orb component
+    - Uses all 17 theme palette colors with varied blend modes and blur effects
+    - Horizontally centered at all times using flexbox
+    - Scales from 2.5x (intro) → 0.54x (main app) with smooth transitions
+  - **UI Polish:**
+    - Added overflow-x: hidden to html/body in index.css
+    - No horizontal scroll across all screen sizes
+    - Refined spacing, typography, and desktop aesthetic
     - Production-ready and architect-approved
 
 ## Architecture Decisions
@@ -170,7 +173,7 @@ Both are configured as workflows and start automatically.
 3. **Component Architecture**: Modular components for each feature mode + settings
 4. **Animation Strategy**: Framer Motion for smooth, performant animations and transitions
 5. **Styling Approach**: Tailwind CSS with refined spacing for desktop application feel
-6. **Navigation Pattern**: Vertical sidebar (80px) with icon-based navigation
+6. **Navigation Pattern**: Apple-style vertical dock with magnification effects and glassmorphism
 7. **Theme Architecture**: Centralized theme management with 6 color options affecting orb and background
 8. **Intro Transition**: Seamless orb movement from center to sidebar using exit animations
 9. **Input Design**: Compact, auto-resize textarea with subtle styling for desktop UX
