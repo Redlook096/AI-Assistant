@@ -13,7 +13,7 @@ type ChatInterfaceProps = {
 }
 
 export function ChatInterface({ theme }: ChatInterfaceProps) {
-  const { themeSettings, getGlassStyle } = useOrb()
+  const { themeSettings } = useOrb()
   const [messages, setMessages] = useState<Message[]>([])
   const [isLoading, setIsLoading] = useState(false)
   const messagesEndRef = useRef<HTMLDivElement>(null)

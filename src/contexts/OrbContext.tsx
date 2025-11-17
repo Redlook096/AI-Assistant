@@ -16,7 +16,8 @@ const DEFAULT_ORB_SETTINGS: OrbSettings = {
   enabled: true,
   speed: 0.5,
   opacity: 0.4,
-  preset: 'theme'
+  preset: 'theme',
+  orbType: 'custom'
 }
 
 const DEFAULT_THEME_SETTINGS: AppThemeSettings = {
@@ -89,15 +90,13 @@ export function OrbProvider({ children }: { children: ReactNode }) {
 
   const getGlassStyle = (intensity?: number): React.CSSProperties => {
     const actualIntensity = intensity ?? themeSettings.glassIntensity
-    const backgroundOpacity = 0.3 + (actualIntensity * 0.5)
-    const blur = 10 + (actualIntensity * 30)
-    const borderOpacity = 0.1 + (actualIntensity * 0.2)
     
     return {
-      background: `rgba(255, 255, 255, ${backgroundOpacity})`,
-      backdropFilter: `blur(${blur}px) saturate(180%)`,
-      WebkitBackdropFilter: `blur(${blur}px) saturate(180%)`,
-      border: `1px solid rgba(255, 255, 255, ${borderOpacity})`,
+      backgroundColor: `rgba(255, 255, 255, ${0.4 * actualIntensity})`,
+      backdropFilter: `blur(${20 * actualIntensity}px) saturate(180%)`,
+      WebkitBackdropFilter: `blur(${20 * actualIntensity}px) saturate(180%)`,
+      border: `1px solid rgba(255, 255, 255, ${0.3 * actualIntensity})`,
+      boxShadow: `0 8px 32px 0 rgba(0, 0, 0, ${0.08 * actualIntensity})`
     }
   }
 
