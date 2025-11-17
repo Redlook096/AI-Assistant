@@ -134,7 +134,7 @@ Both are configured as workflows and start automatically.
 - November 16, 2025: Initial project creation with all three core modes
 - November 17, 2025: Major desktop application redesign
   - Replaced bottom dock with vertical sidebar navigation
-  - Created seamless intro-to-app orb transition (moves vs fades)
+  - Created seamless intro-to-app orb transition with proper scale matching
   - Added Settings interface with 6 customizable color themes
   - Redesigned all inputs to compact, refined component
   - Reduced element sizes throughout for desktop app aesthetic
@@ -142,6 +142,10 @@ Both are configured as workflows and start automatically.
   - Enhanced cinematic intro with 50+ particles and theme support
   - Integrated theme system affecting orb and background gradients
   - Polished spacing, sizing, and typography for professional desktop feel
+  - Fixed orb transition: proper scale matching (2.5 * 0.4 = 1.0)
+  - Removed AnimatePresence "wait" mode for overlapping animations
+  - Optimized timing: sidebar orb fades in at 0.3s, intro orb fades out at 0.5s
+  - Enhanced visual handoff with coordinated entrance/exit animations
 
 ## Architecture Decisions
 
@@ -155,6 +159,7 @@ Both are configured as workflows and start automatically.
 8. **Intro Transition**: Seamless orb movement from center to sidebar using exit animations
 9. **Input Design**: Compact, auto-resize textarea with subtle styling for desktop UX
 10. **Enhanced AI Prompts**: Elite system prompts for Vibe Coder to generate professional code
+11. **Orb Transition Logic**: Seamless visual handoff using overlapping fade animations with precise scale and timing coordination
 
 ## Future Enhancements
 - Implement actual voice call functionality with OpenAI Realtime API
