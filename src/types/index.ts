@@ -53,3 +53,10 @@ export type AppTheme = {
   color: ThemeColor
   orbSize: number
 }
+
+export interface OrbSettings {
+  enabled: boolean
+  speed: number
+  opacity: number
+  preset: 'theme' | 'cosmic' | 'ocean' | 'forest' | 'sunset' | 'fire'
+}

@@ -24,6 +24,7 @@
     "lucide-react": "^0.454.0",
     "openai": "^4.104.0",
     "react": "^18.3.1",
+    "react-ai-orb": "github:Steve0929/react-ai-orb",
     "react-dom": "^18.3.1",
     "react-markdown": "^9.0.1",
     "react-syntax-highlighter": "^15.6.1",

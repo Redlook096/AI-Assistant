@@ -32,12 +32,13 @@ export function VerticalDock({ currentMode, onModeChange }: VerticalDockProps) {
   ]
 
   return (
-    <div className='fixed left-4 top-1/2 -translate-y-1/2 z-40'>
+    <div className='fixed left-4 top-1/2 -translate-y-1/2 z-50 overflow-visible'>
       <Dock 
         direction='vertical'
         magnification={72}
         distance={140}
         panelWidth={64}
+        className="overflow-visible"
       >
         {dockItems.map((item) => {
           const Icon = item.icon
@@ -48,20 +49,16 @@ export function VerticalDock({ currentMode, onModeChange }: VerticalDockProps) {
               key={item.id}
               className={`aspect-square rounded-2xl transition-all duration-150 ${
                 isActive
-                  ? 'bg-white text-black shadow-lg shadow-white/30'
-                  : 'bg-white/10 hover:bg-white/20 backdrop-blur-xl border border-white/10'
+                  ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/50'
+                  : 'bg-white/90 hover:bg-white backdrop-blur-xl border border-gray-200 text-gray-700 hover:text-gray-900'
               }`}
               onClick={() => onModeChange(item.id)}
             >
-              <DockLabel className="whitespace-nowrap rounded-lg bg-black/90 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-xl">
+              <DockLabel className="whitespace-nowrap rounded-lg bg-gray-900 px-3 py-1.5 text-xs font-medium text-white shadow-lg z-50">
                 {item.title}
               </DockLabel>
               <DockIcon>
-                <Icon
-                  className={`h-full w-full transition-colors ${
-                    isActive ? 'text-black' : 'text-white'
-                  }`}
-                />
+                <Icon className="h-full w-full transition-colors" />
               </DockIcon>
             </DockItem>
           )

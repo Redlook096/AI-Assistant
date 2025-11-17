@@ -119,7 +119,7 @@ function Dock({
           mouseY.set(Infinity);
         }}
         className={cn(
-          'flex gap-3 rounded-2xl bg-black/40 backdrop-blur-xl border border-white/10',
+          'flex gap-3 rounded-2xl bg-white/80 backdrop-blur-xl border border-gray-200 shadow-xl overflow-visible',
           direction === 'vertical' ? 'flex-col px-3 py-4' : 'flex-row py-3 px-4',
           className
         )}
