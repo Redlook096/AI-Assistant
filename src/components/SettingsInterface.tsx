@@ -3,7 +3,7 @@ import { Palette, Zap, Sparkles, Power, Gauge, Eye } from 'lucide-react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs'
 import { themes } from '../lib/themes'
 import { orbPresets } from '../lib/orb-presets'
-import { useOrb } from '../contexts/OrbContext'
+import { useOrb, useAnimationDuration } from '../contexts/OrbContext'
 import { Orb } from 'react-ai-orb'
 import type { ThemeColor } from '../types'
 
@@ -13,20 +13,22 @@ type SettingsInterfaceProps = {
 }
 
 export function SettingsInterface({ currentTheme, onThemeChange }: SettingsInterfaceProps) {
-  const { orbSettings, setOrbSettings } = useOrb()
+  const { orbSettings, setOrbSettings, themeSettings, setThemeSettings, getGlassStyle } = useOrb()
+  const getDuration = useAnimationDuration()
 
   return (
     <motion.div
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.95 }}
+      transition={{ duration: 0.3 / themeSettings.animationSpeed }}
       className="flex h-full flex-col p-8"
     >
       <div className="mb-6">
         <motion.div
           initial={{ y: -20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: 0.1 }}
+          transition={{ delay: 0.1 / themeSettings.animationSpeed }}
           className="flex items-center gap-3"
         >
           <div className="rounded-2xl bg-gradient-to-br from-indigo-500/20 to-purple-500/20 p-3 backdrop-blur-sm">
@@ -40,7 +42,7 @@ export function SettingsInterface({ currentTheme, onThemeChange }: SettingsInter
       </div>
 
       <Tabs defaultValue="appearance" className="flex-1 flex flex-col">
-        <TabsList className="mb-6 bg-white/90 border border-gray-200 p-1">
+        <TabsList style={getGlassStyle(themeSettings.glassIntensity)} className="mb-6 border border-gray-200 p-1">
           <TabsTrigger 
             value="appearance" 
             className="flex items-center gap-2 data-[state=active]:bg-indigo-600 data-[state=active]:text-white text-gray-700"
@@ -62,7 +64,7 @@ export function SettingsInterface({ currentTheme, onThemeChange }: SettingsInter
             <motion.div
               initial={{ y: 20, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
-              transition={{ delay: 0.2 }}
+              transition={{ delay: 0.2 / themeSettings.animationSpeed }}
             >
               <h3 className="mb-4 flex items-center gap-2 text-sm font-medium uppercase tracking-wider text-gray-700">
                 <Zap className="h-4 w-4" />
@@ -84,7 +86,10 @@ export function SettingsInterface({ currentTheme, onThemeChange }: SettingsInter
                       }`}
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.3 + index * 0.05 }}
+                      transition={{ 
+                        delay: (0.3 + index * 0.05) / themeSettings.animationSpeed,
+                        duration: getDuration(0.2)
+                      }}
                       whileHover={{ scale: 1.02 }}
                       whileTap={{ scale: 0.98 }}
                     >
@@ -111,11 +116,111 @@ export function SettingsInterface({ currentTheme, onThemeChange }: SettingsInter
                 })}
               </div>
 
-              <div className="mt-6 rounded-2xl border border-gray-200 bg-white p-6">
+              <div style={getGlassStyle(themeSettings.glassIntensity)} className="mt-6 rounded-2xl border border-gray-200 p-6">
                 <h4 className="mb-2 text-sm font-medium text-gray-900">Current Theme</h4>
                 <p className="text-xs text-gray-600">
                   {currentTheme.name} - This theme affects the AI orb appearance and background gradients.
                 </p>
+              </div>
+
+              <div style={getGlassStyle(themeSettings.glassIntensity)} className="mt-6 rounded-2xl border border-gray-200 p-6 space-y-6">
+                <h3 className="mb-4 text-sm font-medium text-gray-900">Advanced Customization</h3>
+                
+                <div>
+                  <div className="flex items-center justify-between mb-3">
+                    <label className="text-sm font-medium text-gray-900">Glassmorphism Intensity</label>
+                    <span className="text-xs text-gray-600">{themeSettings.glassIntensity.toFixed(1)}</span>
+                  </div>
+                  <input
+                    type="range"
+                    min="0"
+                    max="1"
+                    step="0.1"
+                    value={themeSettings.glassIntensity}
+                    onChange={(e) => setThemeSettings({ glassIntensity: parseFloat(e.target.value) })}
+                    className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-indigo-600"
+                  />
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between mb-3">
+                    <label className="text-sm font-medium text-gray-900">Animation Speed</label>
+                    <span className="text-xs text-gray-600">{themeSettings.animationSpeed}x</span>
+                  </div>
+                  <input
+                    type="range"
+                    min="0.5"
+                    max="2"
+                    step="0.25"
+                    value={themeSettings.animationSpeed}
+                    onChange={(e) => setThemeSettings({ animationSpeed: parseFloat(e.target.value) })}
+                    className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-indigo-600"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-sm font-medium text-gray-900 block mb-2">Font Family</label>
+                  <div className="grid grid-cols-2 gap-3">
+                    <motion.button
+                      onClick={() => setThemeSettings({ fontFamily: 'inter' })}
+                      className={`px-4 py-2 rounded-lg text-sm transition-all ${
+                        themeSettings.fontFamily === 'inter'
+                          ? 'bg-indigo-600 text-white'
+                          : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                      }`}
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
+                      transition={{ duration: getDuration(0.15) }}
+                    >
+                      Inter
+                    </motion.button>
+                    <motion.button
+                      onClick={() => setThemeSettings({ fontFamily: 'system' })}
+                      className={`px-4 py-2 rounded-lg text-sm transition-all ${
+                        themeSettings.fontFamily === 'system'
+                          ? 'bg-indigo-600 text-white'
+                          : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                      }`}
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
+                      transition={{ duration: getDuration(0.15) }}
+                    >
+                      System
+                    </motion.button>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="text-sm font-medium text-gray-900 block mb-2">Font Size</label>
+                  <div className="grid grid-cols-2 gap-3">
+                    <motion.button
+                      onClick={() => setThemeSettings({ fontSize: 'comfortable' })}
+                      className={`px-4 py-2 rounded-lg text-sm transition-all ${
+                        themeSettings.fontSize === 'comfortable'
+                          ? 'bg-indigo-600 text-white'
+                          : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                      }`}
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
+                      transition={{ duration: getDuration(0.15) }}
+                    >
+                      Comfortable
+                    </motion.button>
+                    <motion.button
+                      onClick={() => setThemeSettings({ fontSize: 'compact' })}
+                      className={`px-4 py-2 rounded-lg text-sm transition-all ${
+                        themeSettings.fontSize === 'compact'
+                          ? 'bg-indigo-600 text-white'
+                          : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                      }`}
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
+                      transition={{ duration: getDuration(0.15) }}
+                    >
+                      Compact
+                    </motion.button>
+                  </div>
+                </div>
               </div>
             </motion.div>
           </TabsContent>
@@ -124,10 +229,10 @@ export function SettingsInterface({ currentTheme, onThemeChange }: SettingsInter
             <motion.div
               initial={{ y: 20, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
-              transition={{ delay: 0.2 }}
+              transition={{ delay: 0.2 / themeSettings.animationSpeed }}
               className="space-y-6"
             >
-              <div className="rounded-2xl border border-gray-200 bg-white p-6">
+              <div style={getGlassStyle(themeSettings.glassIntensity)} className="rounded-2xl border border-gray-200 p-6">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <Power className="h-5 w-5 text-indigo-600" />
@@ -171,7 +276,10 @@ export function SettingsInterface({ currentTheme, onThemeChange }: SettingsInter
                         }`}
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.3 + index * 0.05 }}
+                        transition={{ 
+                          delay: (0.3 + index * 0.05) / themeSettings.animationSpeed,
+                          duration: getDuration(0.2)
+                        }}
                         whileHover={{ scale: 1.02 }}
                         whileTap={{ scale: 0.98 }}
                         disabled={!orbSettings.enabled}
@@ -211,7 +319,7 @@ export function SettingsInterface({ currentTheme, onThemeChange }: SettingsInter
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-gray-200 bg-white p-6 space-y-6">
+              <div style={getGlassStyle(themeSettings.glassIntensity)} className="rounded-2xl border border-gray-200 p-6 space-y-6">
                 <div>
                   <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-2">
@@ -253,7 +361,7 @@ export function SettingsInterface({ currentTheme, onThemeChange }: SettingsInter
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-gray-200 bg-white p-6">
+              <div style={getGlassStyle(themeSettings.glassIntensity)} className="rounded-2xl border border-gray-200 p-6">
                 <h4 className="mb-2 text-sm font-medium text-gray-900 flex items-center gap-2">
                   <Sparkles className="h-4 w-4" />
                   Live Preview

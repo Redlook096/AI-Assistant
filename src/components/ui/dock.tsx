@@ -20,6 +20,7 @@ import {
   useState,
 } from 'react';
 import { cn } from '@/lib/utils';
+import { useAnimationDuration } from '@/contexts/OrbContext';
 
 const DOCK_WIDTH = 128;
 const DEFAULT_MAGNIFICATION = 80;
@@ -188,6 +189,7 @@ function DockItem({ children, className, onClick }: DockItemProps) {
 function DockLabel({ children, className, ...rest }: DockLabelProps) {
   const restProps = rest as Record<string, unknown>;
   const isHovered = restProps['isHovered'] as MotionValue<number>;
+  const getDuration = useAnimationDuration();
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
@@ -205,7 +207,7 @@ function DockLabel({ children, className, ...rest }: DockLabelProps) {
           initial={{ opacity: 0, x: 0 }}
           animate={{ opacity: 1, x: 10 }}
           exit={{ opacity: 0, x: 0 }}
-          transition={{ duration: 0.2 }}
+          transition={{ duration: getDuration(0.2) }}
           className={cn(
             'absolute left-full ml-2 top-1/2 -translate-y-1/2 w-fit whitespace-pre rounded-md border border-white/20 bg-black/80 backdrop-blur-xl px-2 py-0.5 text-xs text-white z-[9999]',
             className

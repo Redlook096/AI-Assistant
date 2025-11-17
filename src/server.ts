@@ -1,12 +1,19 @@
+import 'dotenv/config'
 import express from 'express'
 import cors from 'cors'
 import OpenAI from 'openai'
 
+const apiKey = process.env.OPENAI_API_KEY
+if (!apiKey) {
+  console.error('⚠️  OPENAI_API_KEY environment variable is not set')
+  console.error('Please set your OpenAI API key in the environment variables')
+}
+
 // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
-const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
+const openai = new OpenAI({ apiKey })
 
 const app = express()
-const PORT = 3001
+const PORT = process.env.PORT || 3001
 
 app.use(cors())
 app.use(express.json())
@@ -106,6 +113,6 @@ TAKE INITIATIVE: If user asks for a "button", create an entire component library
   }
 })
 
-app.listen(PORT, '0.0.0.0', () => {
+app.listen(Number(PORT), '0.0.0.0', () => {
   console.log(`🚀 API server running on port ${PORT}`)
 })

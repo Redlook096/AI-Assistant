@@ -60,3 +60,10 @@ export interface OrbSettings {
   opacity: number
   preset: 'theme' | 'cosmic' | 'ocean' | 'forest' | 'sunset' | 'fire'
 }
+
+export interface AppThemeSettings {
+  glassIntensity: number
+  animationSpeed: number
+  fontFamily: 'inter' | 'system'
+  fontSize: 'comfortable' | 'compact'
+}

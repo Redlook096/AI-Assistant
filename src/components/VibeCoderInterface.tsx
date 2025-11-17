@@ -1,10 +1,11 @@
 import { useState, useRef, useEffect } from 'react'
-import { motion } from 'framer-motion'
+import { motion, AnimatePresence } from 'framer-motion'
 import { Code, Eye, Loader2, FileCode } from 'lucide-react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs'
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter'
 import { oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism'
 import { CompactInput } from './ui/compact-input'
+import { useOrb, useAnimationDuration } from '../contexts/OrbContext'
 import type { Message, CodeFile, ThemeColor } from '../types'
 
 type VibeCoderInterfaceProps = {
@@ -12,6 +13,8 @@ type VibeCoderInterfaceProps = {
 }
 
 export function VibeCoderInterface({ theme }: VibeCoderInterfaceProps) {
+  const { themeSettings, getGlassStyle } = useOrb()
+  const getDuration = useAnimationDuration()
   const [messages, setMessages] = useState<Message[]>([])
   const [isLoading, setIsLoading] = useState(false)
   const [codeFiles, setCodeFiles] = useState<CodeFile[]>([])
@@ -111,10 +114,10 @@ export function VibeCoderInterface({ theme }: VibeCoderInterfaceProps) {
         initial={{ opacity: 0, x: 20 }}
         animate={{ opacity: 1, x: 0 }}
         exit={{ opacity: 0, x: -20 }}
-        transition={{ duration: 0.3 }}
+        transition={{ duration: 0.3 / themeSettings.animationSpeed }}
         className="flex h-full flex-col gap-3 p-4 pb-32 lg:flex-row lg:p-4 lg:pb-32"
       >
-        <div className="flex w-full flex-col rounded-2xl border border-gray-200 bg-white/90 backdrop-blur-xl overflow-hidden shadow-xl lg:w-1/2">
+        <div style={getGlassStyle(themeSettings.glassIntensity)} className="flex w-full flex-col rounded-2xl overflow-hidden shadow-xl hover-lift lg:w-1/2">
           <div className="border-b border-gray-200 bg-gray-50 px-4 py-3">
             <h2 className="text-base font-light text-gray-900 flex items-center gap-2">
               <Code className="h-4 w-4" />
@@ -136,22 +139,29 @@ export function VibeCoderInterface({ theme }: VibeCoderInterfaceProps) {
                 </div>
               )}
 
-              {messages.map((message) => (
+              {messages.map((message, index) => (
                 <motion.div
                   key={message.id}
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
+                  transition={{ 
+                    duration: 0.3 / themeSettings.animationSpeed,
+                    delay: (index * 0.05) / themeSettings.animationSpeed 
+                  }}
                   className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
                 >
-                  <div
-                    className={`max-w-[85%] rounded-xl px-3 py-2 text-xs ${
+                  <motion.div
+                    whileHover={{ scale: 1.02 }}
+                    transition={{ duration: getDuration(0.2) }}
+                    style={message.role !== 'user' ? getGlassStyle(themeSettings.glassIntensity) : undefined}
+                    className={`max-w-[85%] rounded-xl px-3 py-2 text-xs hover-lift ${
                       message.role === 'user'
                         ? `bg-gradient-to-br ${theme.orbGradient} text-white`
-                        : 'bg-white text-gray-800 border border-gray-200'
+                        : 'text-gray-800'
                     }`}
                   >
                     <p className="whitespace-pre-wrap leading-relaxed">{message.content}</p>
-                  </div>
+                  </motion.div>
                 </motion.div>
               ))}
 
@@ -167,10 +177,10 @@ export function VibeCoderInterface({ theme }: VibeCoderInterfaceProps) {
           </div>
         </div>
 
-      <div className="flex w-full flex-col rounded-2xl border border-gray-200 bg-white/90 backdrop-blur-xl overflow-hidden shadow-xl lg:w-1/2">
+      <div style={getGlassStyle(themeSettings.glassIntensity)} className="flex w-full flex-col rounded-2xl overflow-hidden shadow-xl hover-lift lg:w-1/2">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="flex h-full flex-col">
           <div className="flex items-center justify-between border-b border-gray-200 bg-gray-50 px-4 py-3">
-            <TabsList className="bg-white border border-gray-200 p-0.5">
+            <TabsList style={getGlassStyle(themeSettings.glassIntensity)} className="border border-gray-200 p-0.5">
               <TabsTrigger value="preview" className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs text-gray-700 data-[state=active]:bg-gray-100">
                 <Eye className="h-3 w-3" />
                 Preview
@@ -197,20 +207,29 @@ export function VibeCoderInterface({ theme }: VibeCoderInterfaceProps) {
           </div>
 
           <TabsContent value="preview" className="flex-1 overflow-auto m-0 p-0">
-            <div className="h-full bg-gradient-to-br from-gray-50 to-gray-100 p-8">
-              {codeFiles.length > 0 ? (
-                <div className="rounded-2xl bg-white p-6 text-gray-900 backdrop-blur-sm border border-gray-200">
-                  <h3 className="text-2xl font-light mb-3">Live Preview</h3>
-                  <p className="text-sm text-gray-600 leading-relaxed">
-                    Preview functionality coming soon! Your code is being generated in the Code tab.
-                  </p>
-                </div>
-              ) : (
-                <div className="flex h-full items-center justify-center">
-                  <p className="text-sm text-gray-500">No preview yet. Start coding!</p>
-                </div>
-              )}
-            </div>
+            <AnimatePresence mode="wait">
+              <motion.div
+                key="preview"
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: 20 }}
+                transition={{ duration: 0.2 / themeSettings.animationSpeed }}
+                className="h-full bg-gradient-to-br from-gray-50 to-gray-100 p-8"
+              >
+                {codeFiles.length > 0 ? (
+                  <div style={getGlassStyle(themeSettings.glassIntensity)} className="rounded-2xl p-6 text-gray-900 hover-lift">
+                    <h3 className="text-2xl font-light mb-3">Live Preview</h3>
+                    <p className="text-sm text-gray-600 leading-relaxed">
+                      Preview functionality coming soon! Your code is being generated in the Code tab.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="flex h-full items-center justify-center">
+                    <p className="text-sm text-gray-500">No preview yet. Start coding!</p>
+                  </div>
+                )}
+              </motion.div>
+            </AnimatePresence>
           </TabsContent>
 
           <TabsContent value="code" className="flex-1 overflow-auto m-0 p-0">
@@ -238,7 +257,7 @@ export function VibeCoderInterface({ theme }: VibeCoderInterfaceProps) {
       </div>
       </motion.div>
 
-      <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-gray-200 bg-white/80 backdrop-blur-xl ml-20">
+      <div style={getGlassStyle(themeSettings.glassIntensity)} className="fixed bottom-0 left-0 right-0 z-40 border-t border-gray-200/50 ml-20">
         <div className="mx-auto max-w-3xl">
           <CompactInput
             placeholder="Describe what to build..."

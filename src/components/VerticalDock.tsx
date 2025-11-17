@@ -1,5 +1,7 @@
 import { MessageSquareText, PhoneCall, Sparkles, Sliders } from 'lucide-react'
+import { motion } from 'framer-motion'
 import { Dock, DockIcon, DockItem, DockLabel } from './ui/dock'
+import { useOrb } from '../contexts/OrbContext'
 import type { AppMode } from '../types'
 
 type VerticalDockProps = {
@@ -8,6 +10,8 @@ type VerticalDockProps = {
 }
 
 export function VerticalDock({ currentMode, onModeChange }: VerticalDockProps) {
+  const { themeSettings } = useOrb()
+  
   const dockItems = [
     {
       id: 'chat' as AppMode,
@@ -47,18 +51,24 @@ export function VerticalDock({ currentMode, onModeChange }: VerticalDockProps) {
           return (
             <DockItem
               key={item.id}
-              className={`aspect-square rounded-2xl transition-all duration-150 ${
+              className={`aspect-square rounded-2xl smooth-transition ${
                 isActive
                   ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/50'
-                  : 'bg-white/90 hover:bg-white backdrop-blur-xl border border-gray-200 text-gray-700 hover:text-gray-900'
+                  : 'hover-lift text-gray-700 hover:text-gray-900'
               }`}
               onClick={() => onModeChange(item.id)}
             >
-              <DockLabel className="whitespace-nowrap rounded-lg bg-gray-900 px-3 py-1.5 text-xs font-medium text-white shadow-lg z-50">
+              <DockLabel className="glass-dark whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium text-white shadow-lg z-50">
                 {item.title}
               </DockLabel>
               <DockIcon>
-                <Icon className="h-full w-full transition-colors" />
+                <motion.div
+                  whileHover={{ scale: 1.1 }}
+                  whileTap={{ scale: 0.95 }}
+                  transition={{ duration: 0.15 / themeSettings.animationSpeed }}
+                >
+                  <Icon className="h-full w-full transition-colors" />
+                </motion.div>
               </DockIcon>
             </DockItem>
           )

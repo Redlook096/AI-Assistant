@@ -5,6 +5,7 @@ import ReactMarkdown from 'react-markdown'
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter'
 import { oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism'
 import { CompactInput } from './ui/compact-input'
+import { useOrb, useAnimationDuration } from '../contexts/OrbContext'
 import type { Message, ThemeColor } from '../types'
 
 type ChatInterfaceProps = {
@@ -12,6 +13,7 @@ type ChatInterfaceProps = {
 }
 
 export function ChatInterface({ theme }: ChatInterfaceProps) {
+  const { themeSettings, getGlassStyle } = useOrb()
   const [messages, setMessages] = useState<Message[]>([])
   const [isLoading, setIsLoading] = useState(false)
   const messagesEndRef = useRef<HTMLDivElement>(null)
@@ -96,7 +98,7 @@ export function ChatInterface({ theme }: ChatInterfaceProps) {
       initial={{ opacity: 0, x: 20 }}
       animate={{ opacity: 1, x: 0 }}
       exit={{ opacity: 0, x: -20 }}
-      transition={{ duration: 0.3 }}
+      transition={{ duration: 0.3 / themeSettings.animationSpeed }}
       className="flex h-full flex-col"
     >
       <div className="flex-1 overflow-y-auto px-6 py-6 pb-32">
@@ -138,7 +140,7 @@ export function ChatInterface({ theme }: ChatInterfaceProps) {
         </div>
       </div>
 
-      <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-gray-200 bg-white/80 backdrop-blur-xl ml-20">
+      <div style={getGlassStyle(themeSettings.glassIntensity)} className="fixed bottom-0 left-0 right-0 z-40 border-t border-gray-200/50 ml-20">
         <div className="mx-auto max-w-3xl">
           <CompactInput
             placeholder="Ask me anything..."
@@ -152,20 +154,28 @@ export function ChatInterface({ theme }: ChatInterfaceProps) {
 }
 
 function MessageBubble({ message, index, theme }: { message: Message; index: number; theme: ThemeColor }) {
+  const { themeSettings, getGlassStyle } = useOrb()
+  const getDuration = useAnimationDuration()
   const isUser = message.role === 'user'
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 10 }}
+      initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.05 }}
+      transition={{ 
+        duration: 0.3 / themeSettings.animationSpeed,
+        delay: (index * 0.05) / themeSettings.animationSpeed 
+      }}
       className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}
     >
-      <div
-        className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm shadow-lg ${
+      <motion.div
+        whileHover={{ scale: 1.02 }}
+        transition={{ duration: getDuration(0.2) }}
+        style={!isUser ? getGlassStyle(themeSettings.glassIntensity) : undefined}
+        className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm shadow-lg hover-lift ${
           isUser
             ? `bg-gradient-to-br ${theme.orbGradient} text-white`
-            : 'bg-white/90 text-gray-800 backdrop-blur-xl border border-gray-200'
+            : 'text-gray-800'
         }`}
       >
         {isUser ? (
@@ -197,7 +207,7 @@ function MessageBubble({ message, index, theme }: { message: Message; index: num
             {message.content}
           </ReactMarkdown>
         )}
-      </div>
+      </motion.div>
     </motion.div>
   )
 }

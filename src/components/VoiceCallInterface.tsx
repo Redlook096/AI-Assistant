@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { Phone, PhoneOff, Mic, MicOff } from 'lucide-react'
+import { useOrb } from '../contexts/OrbContext'
 import type { ThemeColor } from '../types'
 
 type VoiceCallInterfaceProps = {
@@ -8,6 +9,7 @@ type VoiceCallInterfaceProps = {
 }
 
 export function VoiceCallInterface({ theme }: VoiceCallInterfaceProps) {
+  const { themeSettings, getGlassStyle } = useOrb()
   const [isInCall, setIsInCall] = useState(false)
   const [isMuted, setIsMuted] = useState(false)
 
@@ -16,7 +18,7 @@ export function VoiceCallInterface({ theme }: VoiceCallInterfaceProps) {
       initial={{ opacity: 0, x: 20 }}
       animate={{ opacity: 1, x: 0 }}
       exit={{ opacity: 0, x: -20 }}
-      transition={{ duration: 0.3 }}
+      transition={{ duration: 0.3 / themeSettings.animationSpeed }}
       className="relative flex h-full flex-col items-center justify-center"
     >
       {!isInCall ? (
@@ -37,9 +39,10 @@ export function VoiceCallInterface({ theme }: VoiceCallInterfaceProps) {
           <motion.button
             onClick={() => setIsInCall(true)}
             aria-label="Start voice call"
-            className={`mt-8 rounded-full bg-gradient-to-br ${theme.orbGradient} px-8 py-4 text-white shadow-lg transition-all focus:outline-none focus:ring-4 focus:ring-purple-500/50`}
+            className={`mt-8 rounded-full bg-gradient-to-br ${theme.orbGradient} px-8 py-4 text-white shadow-lg smooth-transition hover-lift focus:outline-none focus:ring-4 focus:ring-purple-500/50`}
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
+            transition={{ duration: 0.15 / themeSettings.animationSpeed }}
           >
             <span className="text-sm font-medium">Start Call</span>
           </motion.button>
@@ -60,7 +63,9 @@ export function VoiceCallInterface({ theme }: VoiceCallInterfaceProps) {
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              className="mt-8 rounded-2xl bg-white/90 px-6 py-4 text-center backdrop-blur-xl border border-gray-200"
+              transition={{ duration: 0.3 / themeSettings.animationSpeed }}
+              style={getGlassStyle(themeSettings.glassIntensity)}
+              className="mt-8 rounded-2xl px-6 py-4 text-center"
             >
               <h3 className="text-lg font-light text-gray-900">
                 🎤 AI Assistant Active
@@ -88,9 +93,11 @@ export function VoiceCallInterface({ theme }: VoiceCallInterfaceProps) {
             <motion.button
               onClick={() => setIsMuted(!isMuted)}
               aria-label={isMuted ? 'Unmute microphone' : 'Mute microphone'}
-              className="flex h-14 w-14 items-center justify-center rounded-full bg-white/90 text-gray-700 backdrop-blur-xl border border-gray-200 transition-all hover:bg-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+              style={getGlassStyle(themeSettings.glassIntensity)}
+              className="flex h-14 w-14 items-center justify-center rounded-full text-gray-700 hover-lift focus:outline-none focus:ring-2 focus:ring-purple-500"
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
+              transition={{ duration: 0.15 / themeSettings.animationSpeed }}
             >
               {isMuted ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5" />}
             </motion.button>
@@ -98,9 +105,10 @@ export function VoiceCallInterface({ theme }: VoiceCallInterfaceProps) {
             <motion.button
               onClick={() => setIsInCall(false)}
               aria-label="End call"
-              className="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-red-500 to-red-700 text-white shadow-lg transition-all focus:outline-none focus:ring-2 focus:ring-red-400"
+              className="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-red-500 to-red-700 text-white shadow-lg smooth-transition hover-lift focus:outline-none focus:ring-2 focus:ring-red-400"
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
+              transition={{ duration: 0.15 / themeSettings.animationSpeed }}
             >
               <PhoneOff className="h-5 w-5" />
             </motion.button>
