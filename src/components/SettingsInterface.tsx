@@ -4,6 +4,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs'
 import { themes } from '../lib/themes'
 import { orbPresets } from '../lib/orb-presets'
 import { useOrb } from '../contexts/OrbContext'
+import { Orb } from 'react-ai-orb'
 import type { ThemeColor } from '../types'
 
 type SettingsInterfaceProps = {
@@ -175,15 +176,26 @@ export function SettingsInterface({ currentTheme, onThemeChange }: SettingsInter
                         whileTap={{ scale: 0.98 }}
                         disabled={!orbSettings.enabled}
                       >
-                        <div className={`h-24 bg-gradient-to-br ${preset.gradient} p-4 ${!orbSettings.enabled ? 'opacity-50' : ''}`}>
-                          <div className="flex h-full flex-col items-center justify-center">
-                            <Sparkles className="h-6 w-6 text-white" />
-                            <p className="mt-2 text-xs font-medium text-white">{preset.name}</p>
+                        <div className={`relative h-40 overflow-hidden bg-black ${!orbSettings.enabled ? 'opacity-50' : ''}`}>
+                          {orbSettings.enabled ? (
+                            <div className="absolute inset-0" style={{ opacity: 0.7 }}>
+                              <Orb 
+                                palette={preset.palette} 
+                                animationSpeedHue={0.5}
+                              />
+                            </div>
+                          ) : (
+                            <div className={`absolute inset-0 bg-gradient-to-br ${preset.gradient}`} />
+                          )}
+                          <div className="absolute bottom-3 left-0 right-0 flex justify-center pointer-events-none z-10">
+                            <div className="bg-black/70 backdrop-blur-sm px-3 py-1.5 rounded-lg shadow-lg">
+                              <p className="text-xs font-medium text-white">{preset.name}</p>
+                            </div>
                           </div>
                         </div>
 
                         {isActive && orbSettings.enabled && (
-                          <div className="absolute right-2 top-2 rounded-full bg-indigo-600 p-1">
+                          <div className="absolute right-2 top-2 rounded-full bg-indigo-600 p-1 z-10">
                             <svg className="h-3 w-3 text-white" fill="currentColor" viewBox="0 0 20 20">
                               <path
                                 fillRule="evenodd"

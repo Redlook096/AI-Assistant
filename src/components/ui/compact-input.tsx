@@ -49,7 +49,7 @@ export function CompactInput({
           disabled={disabled}
           rows={1}
           aria-label={placeholder}
-          className="w-full resize-none rounded-2xl border-0 bg-zinc-900/80 px-5 py-3.5 text-sm text-white placeholder-zinc-500 outline-none backdrop-blur-xl transition-all focus:bg-zinc-900/90 focus:ring-2 focus:ring-purple-500/50 focus:ring-offset-0"
+          className="w-full resize-none rounded-2xl border-2 border-gray-300 bg-white px-5 py-3.5 text-sm text-gray-900 placeholder-gray-400 outline-none transition-all focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30"
           style={{ maxHeight: '120px' }}
         />
       </div>
@@ -58,7 +58,7 @@ export function CompactInput({
         onClick={handleSubmit}
         disabled={!value.trim() || disabled}
         aria-label="Send message"
-        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white text-black shadow-lg transition-all hover:bg-zinc-200 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 focus:ring-offset-black disabled:opacity-30 disabled:cursor-not-allowed"
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-indigo-600 text-white shadow-lg transition-all hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
         whileHover={value.trim() && !disabled ? { scale: 1.05 } : {}}
         whileTap={value.trim() && !disabled ? { scale: 0.95 } : {}}
       >

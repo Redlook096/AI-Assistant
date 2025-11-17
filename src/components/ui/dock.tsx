@@ -102,8 +102,8 @@ function Dock({
         scrollbarWidth: 'none',
       }}
       className={cn(
-        'flex items-center',
-        direction === 'vertical' ? 'flex-col overflow-y-auto' : 'flex-row overflow-x-auto',
+        'flex items-center overflow-visible',
+        direction === 'vertical' ? 'flex-col' : 'flex-row',
         'mx-2'
       )}
     >
@@ -207,7 +207,7 @@ function DockLabel({ children, className, ...rest }: DockLabelProps) {
           exit={{ opacity: 0, x: 0 }}
           transition={{ duration: 0.2 }}
           className={cn(
-            'absolute left-full ml-2 top-1/2 -translate-y-1/2 w-fit whitespace-pre rounded-md border border-white/20 bg-black/80 backdrop-blur-xl px-2 py-0.5 text-xs text-white',
+            'absolute left-full ml-2 top-1/2 -translate-y-1/2 w-fit whitespace-pre rounded-md border border-white/20 bg-black/80 backdrop-blur-xl px-2 py-0.5 text-xs text-white z-[9999]',
             className
           )}
           role='tooltip'
