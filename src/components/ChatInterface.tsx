@@ -1,21 +1,20 @@
-import { useState, useRef, useEffect } from 'react'
+import { useRef, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { Loader2, Sparkles } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter'
 import { oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism'
-import { AIChatInput } from './ui/ai-chat-input'
 import { useOrb, useAnimationDuration } from '../contexts/OrbContext'
 import type { Message, ThemeColor } from '../types'
 
 type ChatInterfaceProps = {
   theme: ThemeColor
+  messages: Message[]
+  isLoading: boolean
 }
 
-export function ChatInterface({ theme }: ChatInterfaceProps) {
+export function ChatInterface({ theme, messages, isLoading }: ChatInterfaceProps) {
   const { themeSettings } = useOrb()
-  const [messages, setMessages] = useState<Message[]>([])
-  const [isLoading, setIsLoading] = useState(false)
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
   const scrollToBottom = () => {
@@ -25,73 +24,6 @@ export function ChatInterface({ theme }: ChatInterfaceProps) {
   useEffect(() => {
     scrollToBottom()
   }, [messages])
-
-  const handleSend = async (input: string) => {
-    if (!input.trim() || isLoading) return
-
-    const userMessage: Message = {
-      id: Date.now().toString(),
-      role: 'user',
-      content: input,
-      timestamp: new Date(),
-    }
-
-    setMessages((prev) => [...prev, userMessage])
-    setIsLoading(true)
-
-    try {
-      const response = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          messages: [...messages, userMessage].map(m => ({
-            role: m.role,
-            content: m.content
-          }))
-        }),
-      })
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}))
-        throw new Error(errorData.error || `Server error: ${response.status}`)
-      }
-
-      const data = await response.json()
-      
-      const assistantMessage: Message = {
-        id: (Date.now() + 1).toString(),
-        role: 'assistant',
-        content: data.message,
-        timestamp: new Date(),
-      }
-
-      setMessages((prev) => [...prev, assistantMessage])
-    } catch (error) {
-      let errorContent = '⚠️ Unable to connect to the AI service. '
-      
-      if (error instanceof Error) {
-        if (error.message.includes('Failed to fetch') || error.message.includes('NetworkError')) {
-          errorContent += 'Please check that the backend server is running.'
-        } else if (error.message.includes('401') || error.message.includes('API key')) {
-          errorContent += 'Please configure your OpenAI API key in the integration settings.'
-        } else {
-          errorContent += error.message
-        }
-      } else {
-        errorContent += 'An unexpected error occurred. Please try again.'
-      }
-      
-      const errorMessage: Message = {
-        id: (Date.now() + 1).toString(),
-        role: 'assistant',
-        content: errorContent,
-        timestamp: new Date(),
-      }
-      setMessages((prev) => [...prev, errorMessage])
-    } finally {
-      setIsLoading(false)
-    }
-  }
 
   return (
     <motion.div
@@ -138,10 +70,6 @@ export function ChatInterface({ theme }: ChatInterfaceProps) {
 
           <div ref={messagesEndRef} />
         </div>
-      </div>
-
-      <div className="fixed bottom-6 left-0 right-0 z-40 ml-20 px-6">
-        <AIChatInput onSend={handleSend} />
       </div>
     </motion.div>
   )

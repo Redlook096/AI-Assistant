@@ -4,20 +4,19 @@ import { Code, Eye, Loader2, FileCode } from 'lucide-react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs'
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter'
 import { oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism'
-import { CompactInput } from './ui/compact-input'
 import { useOrb, useAnimationDuration } from '../contexts/OrbContext'
 import type { Message, CodeFile, ThemeColor } from '../types'
 
 type VibeCoderInterfaceProps = {
   theme: ThemeColor
+  messages: Message[]
+  isLoading: boolean
+  codeFiles: CodeFile[]
 }
 
-export function VibeCoderInterface({ theme }: VibeCoderInterfaceProps) {
+export function VibeCoderInterface({ theme, messages, isLoading, codeFiles }: VibeCoderInterfaceProps) {
   const { themeSettings, getGlassStyle } = useOrb()
   const getDuration = useAnimationDuration()
-  const [messages, setMessages] = useState<Message[]>([])
-  const [isLoading, setIsLoading] = useState(false)
-  const [codeFiles, setCodeFiles] = useState<CodeFile[]>([])
   const [activeTab, setActiveTab] = useState<string>('preview')
   const [activeFileIndex, setActiveFileIndex] = useState(0)
   const messagesEndRef = useRef<HTMLDivElement>(null)
@@ -29,84 +28,6 @@ export function VibeCoderInterface({ theme }: VibeCoderInterfaceProps) {
   useEffect(() => {
     scrollToBottom()
   }, [messages])
-
-  const handleSend = async (input: string) => {
-    if (!input.trim() || isLoading) return
-
-    const userMessage: Message = {
-      id: Date.now().toString(),
-      role: 'user',
-      content: input,
-      timestamp: new Date(),
-    }
-
-    setMessages((prev) => [...prev, userMessage])
-    setIsLoading(true)
-
-    try {
-      const response = await fetch('/api/vibe-coder', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          messages: [...messages, userMessage].map(m => ({
-            role: m.role,
-            content: m.content
-          }))
-        }),
-      })
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}))
-        throw new Error(errorData.error || `Server error: ${response.status}`)
-      }
-
-      const data = await response.json()
-      
-      const assistantMessage: Message = {
-        id: (Date.now() + 1).toString(),
-        role: 'assistant',
-        content: data.message,
-        timestamp: new Date(),
-      }
-
-      setMessages((prev) => [...prev, assistantMessage])
-
-      if (data.code) {
-        const newFile: CodeFile = {
-          name: data.fileName || `file-${codeFiles.length + 1}.tsx`,
-          content: data.code,
-          language: data.language || 'tsx',
-        }
-        setCodeFiles((prev) => [...prev, newFile])
-        setActiveFileIndex(codeFiles.length)
-        setActiveTab('code')
-      }
-    } catch (error) {
-      let errorContent = '⚠️ Unable to connect to the code generation service. '
-      
-      if (error instanceof Error) {
-        if (error.message.includes('Failed to fetch') || error.message.includes('NetworkError')) {
-          errorContent += 'Please check that the backend server is running.'
-        } else if (error.message.includes('401') || error.message.includes('API key')) {
-          errorContent += 'Please configure your OpenAI API key in the integration settings.'
-        } else {
-          errorContent += error.message
-        }
-      } else {
-        errorContent += 'An unexpected error occurred. Please try again.'
-      }
-      
-      const errorMessage: Message = {
-        id: (Date.now() + 1).toString(),
-        role: 'assistant',
-        content: errorContent,
-        timestamp: new Date(),
-      }
-      setMessages((prev) => [...prev, errorMessage])
-    } finally {
-      setIsLoading(false)
-    }
-  }
 
   return (
     <>
@@ -256,16 +177,6 @@ export function VibeCoderInterface({ theme }: VibeCoderInterfaceProps) {
         </Tabs>
       </div>
       </motion.div>
-
-      <div style={getGlassStyle(themeSettings.glassIntensity)} className="fixed bottom-0 left-0 right-0 z-40 border-t border-gray-200/50 ml-20">
-        <div className="mx-auto max-w-3xl">
-          <CompactInput
-            placeholder="Describe what to build..."
-            onSubmit={handleSend}
-            disabled={isLoading}
-          />
-        </div>
-      </div>
     </>
   )
 }

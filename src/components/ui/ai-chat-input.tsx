@@ -5,15 +5,26 @@ import { useState, useEffect, useRef } from "react";
 import { Lightbulb, Mic, Globe, Paperclip, Send } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
  
-const PLACEHOLDERS = [
+const DEFAULT_PLACEHOLDERS = [
   "Ask me anything...",
   "What can I help you with?",
   "Generate code, write content, analyze data...",
   "How can I assist you today?",
   "Need help with something?",
 ];
+
+type AIChatInputProps = {
+  onSend?: (message: string) => void
+  placeholder?: string | string[]
+  disabled?: boolean
+}
  
-const AIChatInput = ({ onSend }: { onSend?: (message: string) => void }) => {
+const AIChatInput = ({ onSend, placeholder, disabled = false }: AIChatInputProps) => {
+  const PLACEHOLDERS = Array.isArray(placeholder) 
+    ? placeholder 
+    : placeholder 
+    ? [placeholder] 
+    : DEFAULT_PLACEHOLDERS
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
   const [showPlaceholder, setShowPlaceholder] = useState(true);
   const [isActive, setIsActive] = useState(false);
@@ -53,7 +64,7 @@ const AIChatInput = ({ onSend }: { onSend?: (message: string) => void }) => {
   const handleActivate = () => setIsActive(true);
 
   const handleSend = () => {
-    if (inputValue.trim() && onSend) {
+    if (inputValue.trim() && onSend && !disabled) {
       onSend(inputValue.trim());
       setInputValue("");
       setIsActive(false);
@@ -117,20 +128,27 @@ const AIChatInput = ({ onSend }: { onSend?: (message: string) => void }) => {
   return (
     <motion.div
       ref={wrapperRef}
-      className="w-full max-w-3xl mx-auto"
+      className="w-full max-w-3xl mx-auto tap-highlight-transparent focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
       variants={containerVariants}
       animate={isActive || inputValue ? "expanded" : "collapsed"}
       initial="collapsed"
-      style={{ overflow: "hidden", borderRadius: 32, background: "rgba(255,255,255,0.8)", backdropFilter: "blur(20px)" }}
-      onClick={handleActivate}
+      style={{ 
+        overflow: "hidden", 
+        borderRadius: 32, 
+        background: disabled ? "rgba(255,255,255,0.5)" : "rgba(255,255,255,0.8)", 
+        backdropFilter: "blur(20px)",
+        WebkitTapHighlightColor: "transparent"
+      }}
+      onClick={disabled ? undefined : handleActivate}
     >
       <div className="flex flex-col items-stretch w-full h-full">
         <div className="flex items-center gap-2 p-3 rounded-full max-w-3xl w-full">
           <button
-            className="p-3 rounded-full hover:bg-gray-100 transition"
+            className="p-3 rounded-full hover:bg-gray-100 transition disabled:opacity-50 disabled:cursor-not-allowed"
             title="Attach file"
             type="button"
             tabIndex={-1}
+            disabled={disabled}
           >
             <Paperclip size={20} />
           </button>
@@ -141,8 +159,9 @@ const AIChatInput = ({ onSend }: { onSend?: (message: string) => void }) => {
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
               onKeyDown={handleKeyDown}
-              className="flex-1 border-0 outline-0 rounded-md py-2 text-base bg-transparent w-full font-normal"
-              style={{ position: "relative", zIndex: 1 }}
+              disabled={disabled}
+              className="flex-1 border-0 outline-0 rounded-md py-2 text-base bg-transparent w-full font-normal disabled:cursor-not-allowed disabled:opacity-50"
+              style={{ position: "relative", zIndex: 1, WebkitTapHighlightColor: "transparent" }}
               onFocus={handleActivate}
             />
             <div className="absolute left-0 top-0 w-full h-full pointer-events-none flex items-center px-3 py-2">
@@ -180,19 +199,21 @@ const AIChatInput = ({ onSend }: { onSend?: (message: string) => void }) => {
           </div>
  
           <button
-            className="p-3 rounded-full hover:bg-gray-100 transition"
+            className="p-3 rounded-full hover:bg-gray-100 transition disabled:opacity-50 disabled:cursor-not-allowed"
             title="Voice input"
             type="button"
             tabIndex={-1}
+            disabled={disabled}
           >
             <Mic size={20} />
           </button>
           <button
-            className="flex items-center gap-1 bg-black hover:bg-zinc-700 text-white p-3 rounded-full font-medium justify-center transition"
+            className="flex items-center gap-1 bg-black hover:bg-zinc-700 text-white p-3 rounded-full font-medium justify-center transition disabled:opacity-50 disabled:cursor-not-allowed"
             title="Send"
             type="button"
             tabIndex={-1}
             onClick={handleSend}
+            disabled={disabled}
           >
             <Send size={18} />
           </button>

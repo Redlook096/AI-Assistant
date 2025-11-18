@@ -19,7 +19,7 @@ export function VoiceCallInterface({ theme }: VoiceCallInterfaceProps) {
       animate={{ opacity: 1, x: 0 }}
       exit={{ opacity: 0, x: -20 }}
       transition={{ duration: 0.3 / themeSettings.animationSpeed }}
-      className="relative flex h-full flex-col items-center justify-center"
+      className="relative flex h-full flex-col items-center justify-center pb-32"
     >
       {!isInCall ? (
         <motion.div

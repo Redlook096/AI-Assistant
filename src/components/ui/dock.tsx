@@ -23,8 +23,8 @@ import { cn } from '@/lib/utils';
 import { useAnimationDuration } from '@/contexts/OrbContext';
 
 const DOCK_WIDTH = 128;
-const DEFAULT_MAGNIFICATION = 32;
-const DEFAULT_DISTANCE = 80;
+const DEFAULT_MAGNIFICATION = 24;
+const DEFAULT_DISTANCE = 60;
 const DEFAULT_PANEL_WIDTH = 64;
 
 type DockProps = {
@@ -35,6 +35,7 @@ type DockProps = {
   magnification?: number;
   spring?: SpringOptions;
   direction?: 'horizontal' | 'vertical';
+  collapsed?: boolean;
 };
 type DockItemProps = {
   className?: string;
@@ -56,6 +57,7 @@ type DocContextType = {
   magnification: number;
   distance: number;
   direction: 'horizontal' | 'vertical';
+  collapsed: boolean;
 };
 type DockProviderProps = {
   children: React.ReactNode;
@@ -79,11 +81,12 @@ function useDock() {
 function Dock({
   children,
   className,
-  spring = { mass: 0.08, stiffness: 400, damping: 28 },
+  spring = { mass: 0.1, stiffness: 200, damping: 20 },
   magnification = DEFAULT_MAGNIFICATION,
   distance = DEFAULT_DISTANCE,
   panelWidth = DEFAULT_PANEL_WIDTH,
   direction = 'vertical',
+  collapsed = false,
 }: DockProps) {
   const mouseY = useMotionValue(Infinity);
   const isHovered = useMotionValue(0);
@@ -131,7 +134,7 @@ function Dock({
         role='toolbar'
         aria-label='Application dock'
       >
-        <DockProvider value={{ mouseY, spring, distance, magnification, direction }}>
+        <DockProvider value={{ mouseY, spring, distance, magnification, direction, collapsed }}>
           {children}
         </DockProvider>
       </motion.div>

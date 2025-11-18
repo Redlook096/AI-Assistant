@@ -1,15 +1,18 @@
 import { MessageSquareText, PhoneCall, Sparkles, Sliders } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { Dock, DockIcon, DockItem, DockLabel } from './ui/dock'
+import { SidebarToggle } from './ui/sidebar-toggle'
 import { useOrb } from '../contexts/OrbContext'
 import type { AppMode } from '../types'
 
 type VerticalDockProps = {
   currentMode: AppMode
   onModeChange: (mode: AppMode) => void
+  collapsed: boolean
+  onToggleCollapsed: () => void
 }
 
-export function VerticalDock({ currentMode, onModeChange }: VerticalDockProps) {
+export function VerticalDock({ currentMode, onModeChange, collapsed, onToggleCollapsed }: VerticalDockProps) {
   const { themeSettings } = useOrb()
   
   const dockItems = [
@@ -36,13 +39,15 @@ export function VerticalDock({ currentMode, onModeChange }: VerticalDockProps) {
   ]
 
   return (
-    <div className='fixed left-4 top-1/2 -translate-y-1/2 z-50 overflow-visible'>
+    <div className='fixed left-4 top-1/2 -translate-y-1/2 z-50 overflow-visible flex flex-col items-center gap-4'>
       <Dock 
         direction='vertical'
-        magnification={72}
-        distance={140}
-        panelWidth={80}
+        magnification={collapsed ? 44 : 56}
+        distance={60}
+        panelWidth={collapsed ? 20 : 80}
+        spring={{ stiffness: 200, damping: 20, mass: 0.1 }}
         className="overflow-visible"
+        collapsed={collapsed}
       >
         {dockItems.map((item) => {
           const Icon = item.icon
@@ -74,6 +79,8 @@ export function VerticalDock({ currentMode, onModeChange }: VerticalDockProps) {
           )
         })}
       </Dock>
+      
+      <SidebarToggle collapsed={collapsed} onToggle={onToggleCollapsed} />
     </div>
   )
 }

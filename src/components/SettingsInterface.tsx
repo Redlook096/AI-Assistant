@@ -22,7 +22,7 @@ export function SettingsInterface({ currentTheme, onThemeChange }: SettingsInter
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.95 }}
       transition={{ duration: 0.3 / themeSettings.animationSpeed }}
-      className="flex h-full flex-col p-10"
+      className="flex h-full flex-col p-10 pb-32"
     >
       <div className="mb-8">
         <motion.div
