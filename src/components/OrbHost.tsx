@@ -1,5 +1,5 @@
-import { motion, useMotionValue, useSpring, AnimatePresence } from 'framer-motion'
-import { createContext, useContext, ReactNode, useState, useCallback } from 'react'
+import { motion, useMotionValue, useSpring } from 'framer-motion'
+import { createContext, useContext, ReactNode, useState, useCallback, useEffect } from 'react'
 import { CustomOrb } from './CustomOrb'
 import { Orb } from 'react-ai-orb'
 import { useOrb } from '../contexts/OrbContext'
@@ -38,11 +38,11 @@ export function OrbHost({ children }: { children: ReactNode }) {
   const completeIntro = useCallback(() => {
     setOrbState('handoff')
     
-    // Position orb in top-center hero slot (where static icon was)
+    // Position orb in top-center hero slot
     setTimeout(() => {
-      x.set(0) // Keep centered horizontally
-      y.set(-window.innerHeight * 0.25) // Move to top quarter
-      scale.set(0.15) // Scale to 150px (smaller, more appropriate for header)
+      x.set(0)
+      y.set(-window.innerHeight * 0.35) // Higher up (was -0.25)
+      scale.set(0.07) // Scale to 70px (1000px × 0.07)
     }, 100)
     
     // Transition to docked state
@@ -50,6 +50,17 @@ export function OrbHost({ children }: { children: ReactNode }) {
       setOrbState('docked')
     }, 1200)
   }, [x, y, scale])
+
+  // Auto-transition to docked if intro is skipped
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (orbState === 'intro') {
+        completeIntro()
+      }
+    }, 4000) // Longer than intro duration to act as fallback only
+    
+    return () => clearTimeout(timer)
+  }, [orbState, completeIntro])
 
   // Helper function to get orb palette based on current preset
   const getOrbPaletteForCurrentPreset = () => {
@@ -66,57 +77,28 @@ export function OrbHost({ children }: { children: ReactNode }) {
     <OrbHostContext.Provider value={{ orbState, setOrbState, completeIntro }}>
       {children}
       
-      {/* Conditionally render orb based on orbType */}
-      <AnimatePresence mode="wait">
-        {orbSettings.orbType === 'custom' ? (
-          <motion.div
-            key="custom-orb"
-            className="fixed inset-0 pointer-events-none z-30"
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <motion.div
-              style={{
-                x: xSpring,
-                y: ySpring,
-                scale: scaleSpring,
-                opacity: opacity,
-              }}
-            >
-              <CustomOrb 
-                size={1000} 
-                palette={palette}
-                enableParallax={orbState === 'docked'}
-              />
-            </motion.div>
-          </motion.div>
-        ) : (
-          <motion.div
-            key="react-ai-orb"
-            className="pointer-events-none fixed z-30"
-            style={{
-              x: xSpring,
-              y: ySpring,
-              scale: scaleSpring,
-              opacity,
-              width: 1000,
-              height: 1000,
-              left: '50%',
-              top: '50%',
-              marginLeft: -500,
-              marginTop: -500,
-            }}
-          >
-            <Orb
-              palette={getOrbPaletteForCurrentPreset()}
-              animationSpeedHue={orbSettings.speed}
-            />
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* Orb stays mounted across all state transitions */}
+      <motion.div 
+        className="fixed inset-0 pointer-events-none z-30"
+        style={{display: 'flex', alignItems: 'center', justifyContent: 'center'}}
+      >
+        <motion.div
+          style={{
+            x: xSpring,
+            y: ySpring,
+            scale: scaleSpring,
+            opacity: opacity,
+          }}
+        >
+          {orbSettings.orbType === 'custom' ? (
+            <CustomOrb size={1000} palette={palette} enableParallax={orbState === 'docked'} />
+          ) : (
+            <div style={{width: 1000, height: 1000}}>
+              <Orb palette={getOrbPaletteForCurrentPreset()} animationSpeedHue={orbSettings.speed} />
+            </div>
+          )}
+        </motion.div>
+      </motion.div>
     </OrbHostContext.Provider>
   )
 }

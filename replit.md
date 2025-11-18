@@ -42,6 +42,27 @@ The application utilizes a React 18 frontend with TypeScript, Vite for bundling,
 - **Customizable Orbs:** `react-ai-orb` integration (v1.0.13) with 6 presets, adjustable speed and opacity (minimum 20%), horizontal 3-orb layout, and live previews. Orbs use flat OrbPalette structure matching library API expectations.
 - **Theme Customization:** Comprehensive settings for appearance, orb characteristics, and advanced UI elements (glass intensity, animation speed, font family/size). Includes opacity safeguards to maintain orb visibility.
 
+## Recent Changes (November 18, 2025)
+### Major UI Overhaul & iOS/AI Polish
+- **Removed Intro Text:** Intro animation now shows only animated orb (no "AI Assistant" text) per user feedback
+- **Orb Sizing Fix:** Reduced docked orb scale from 0.15 to 0.07 (70px instead of 150px) for more appropriate size
+- **New AI Chat Input:** Integrated modern iOS-style expandable input with animated placeholders, Think/Deep Search toggles
+- **Settings Redesign:** Complete visual overhaul with lighter iOS liquid glass aesthetic - increased transparency, softer colors, gradient active states
+- **Orb Type Selector:** Added UI toggle between Custom CSS Orb and React AI Orb (react-ai-orb library) in settings
+- **Dock Improvements:** Reduced hover magnification (40→32) and distance (96→80) for subtler, more responsive interactions
+- **Package Updates:** Installed `motion` package for advanced input animations
+
+### Technical Fixes
+- Fixed OrbHost auto-transition logic for when intro is skipped
+- Improved spring physics configuration for smoother animations
+- Updated getGlassStyle() for lighter, more iOS-like frosted glass effects
+- Fixed TypeScript errors in new components (motion package type assertions)
+
+### Known Issues (In Progress)
+- Orb scaling animation from intro→docked state needs tuning
+- Intro completion timing occasionally inconsistent during HMR (hot module replacement)
+- Need to verify full orb transition flow works correctly
+
 ## Recent Changes (November 17, 2025)
 ### Horizontal Orb Implementation
 - **OrbCanvas.tsx:** Refactored to horizontal 3-orb layout - center orb (1000px) flanked by side orbs (600px) with edge overflow for dramatic effect. Enhanced parallax with differentiated intensities and mouse tracking (30px range). Removed enabled check to ensure orbs always render.
