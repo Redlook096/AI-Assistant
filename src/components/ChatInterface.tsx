@@ -37,16 +37,27 @@ export function ChatInterface({ theme, messages, isLoading }: ChatInterfaceProps
         <div className="mx-auto max-w-3xl space-y-4">
           {messages.length === 0 && (
             <motion.div
-              className="flex h-full min-h-[400px] flex-col items-center justify-center text-center"
-              initial={{ opacity: 0, y: 20 }}
+              className="flex h-full min-h-[500px] flex-col items-center justify-center text-center px-6"
+              initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
             >
-              <h2 className={`text-2xl font-light ${themeSettings.darkMode ? 'text-white' : 'text-gray-900'}`}>
+              <motion.h2 
+                className={`text-5xl md:text-6xl font-light tracking-tight ${themeSettings.darkMode ? 'text-white' : 'text-gray-900'}`}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.2, duration: 0.5 }}
+              >
                 How can I help you today?
-              </h2>
-              <p className={`mt-2 text-sm ${themeSettings.darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
+              </motion.h2>
+              <motion.p 
+                className={`mt-6 text-lg md:text-xl max-w-2xl ${themeSettings.darkMode ? 'text-gray-400' : 'text-gray-600'}`}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.3, duration: 0.5 }}
+              >
                 Ask me anything, and I'll do my best to assist you.
-              </p>
+              </motion.p>
             </motion.div>
           )}
 

@@ -24,11 +24,20 @@ export function useOrbHost() {
 export function OrbHost({ children }: { children: ReactNode }) {
   const { orbSettings } = useOrb()
   const [orbState, setOrbState] = useState<OrbState>('intro')
+  const [currentMode, setCurrentMode] = useState<string>('chat')
   
   const x = useMotionValue(0)
   const y = useMotionValue(0)
   const scale = useMotionValue(1)
   const opacity = useMotionValue(1)
+  
+  useEffect(() => {
+    const handleModeChange = (e: CustomEvent) => {
+      setCurrentMode(e.detail.mode)
+    }
+    window.addEventListener('modeChange' as any, handleModeChange)
+    return () => window.removeEventListener('modeChange' as any, handleModeChange)
+  }, [])
 
   const springConfig = { stiffness: 100, damping: 20 }
   const xSpring = useSpring(x, springConfig)
@@ -77,36 +86,42 @@ export function OrbHost({ children }: { children: ReactNode }) {
     <OrbHostContext.Provider value={{ orbState, setOrbState, completeIntro }}>
       {children}
       
-      {/* Orb stays mounted across all state transitions */}
-      <motion.div 
-        className="fixed inset-0 pointer-events-none z-30"
-        style={{display: 'flex', alignItems: 'center', justifyContent: 'center'}}
-      >
-        <motion.div
-          style={{
-            x: xSpring,
-            y: ySpring,
-            scale: scaleSpring,
-            opacity: opacity,
-          }}
+      {/* Orb stays mounted across all state transitions - hide on non-chat modes */}
+      {currentMode === 'chat' && (
+        <motion.div 
+          className="fixed inset-0 pointer-events-none z-30"
+          style={{display: 'flex', alignItems: 'center', justifyContent: 'center'}}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.4 }}
         >
-          {orbSettings.orbType === 'custom' ? (
-            <CustomOrb 
-              size={1000} 
-              palette={getOrbPaletteForCurrentPreset ? {
-                primary: getOrbPaletteForCurrentPreset().shapeAStart,
-                secondary: getOrbPaletteForCurrentPreset().shapeBStart,
-                accent: getOrbPaletteForCurrentPreset().shapeCStart
-              } : palette}
-              enableParallax={orbState === 'docked'} 
-            />
-          ) : (
-            <div style={{width: 1000, height: 1000}}>
-              <Orb palette={getOrbPaletteForCurrentPreset()} animationSpeedHue={orbSettings.speed} />
-            </div>
-          )}
+          <motion.div
+            style={{
+              x: xSpring,
+              y: ySpring,
+              scale: scaleSpring,
+              opacity: opacity,
+            }}
+          >
+            {orbSettings.orbType === 'custom' ? (
+              <CustomOrb 
+                size={1000} 
+                palette={getOrbPaletteForCurrentPreset ? {
+                  primary: getOrbPaletteForCurrentPreset().shapeAStart,
+                  secondary: getOrbPaletteForCurrentPreset().shapeBStart,
+                  accent: getOrbPaletteForCurrentPreset().shapeCStart
+                } : palette}
+                enableParallax={orbState === 'docked'} 
+              />
+            ) : (
+              <div style={{width: 1000, height: 1000}}>
+                <Orb palette={getOrbPaletteForCurrentPreset()} animationSpeedHue={orbSettings.speed} />
+              </div>
+            )}
+          </motion.div>
         </motion.div>
-      </motion.div>
+      )}
     </OrbHostContext.Provider>
   )
 }

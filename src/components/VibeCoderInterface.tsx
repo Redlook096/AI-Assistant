@@ -17,8 +17,9 @@ type VibeCoderInterfaceProps = {
 export function VibeCoderInterface({ theme, messages, isLoading, codeFiles }: VibeCoderInterfaceProps) {
   const { themeSettings, getGlassStyle } = useOrb()
   const getDuration = useAnimationDuration()
-  const [activeTab, setActiveTab] = useState<string>('preview')
+  const [activeTab, setActiveTab] = useState<string>('code')
   const [activeFileIndex, setActiveFileIndex] = useState(0)
+  const [openFileTabs, setOpenFileTabs] = useState<number[]>([])
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
   const scrollToBottom = () => {
@@ -28,6 +29,26 @@ export function VibeCoderInterface({ theme, messages, isLoading, codeFiles }: Vi
   useEffect(() => {
     scrollToBottom()
   }, [messages])
+  
+  useEffect(() => {
+    if (codeFiles.length > 0 && !openFileTabs.includes(codeFiles.length - 1)) {
+      setOpenFileTabs(prev => [...prev, codeFiles.length - 1])
+      setActiveFileIndex(codeFiles.length - 1)
+      setActiveTab('code')
+    }
+  }, [codeFiles.length])
+  
+  const handleFileTabClick = (index: number) => {
+    setActiveFileIndex(index)
+  }
+  
+  const handleCloseFileTab = (index: number) => {
+    const newTabs = openFileTabs.filter(i => i !== index)
+    setOpenFileTabs(newTabs)
+    if (activeFileIndex === index && newTabs.length > 0) {
+      setActiveFileIndex(newTabs[newTabs.length - 1])
+    }
+  }
 
   return (
     <>
@@ -100,30 +121,53 @@ export function VibeCoderInterface({ theme, messages, isLoading, codeFiles }: Vi
 
       <div style={getGlassStyle(themeSettings.glassIntensity)} className="flex w-full flex-col rounded-2xl overflow-hidden shadow-xl hover-lift lg:w-1/2">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="flex h-full flex-col">
-          <div className="flex items-center justify-between border-b border-gray-200 bg-gray-50 px-4 py-3">
-            <TabsList style={getGlassStyle(themeSettings.glassIntensity)} className="border border-gray-200 p-0.5">
-              <TabsTrigger value="preview" className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs text-gray-700 data-[state=active]:bg-gray-100">
-                <Eye className="h-3 w-3" />
-                Preview
-              </TabsTrigger>
-              <TabsTrigger value="code" className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs text-gray-700 data-[state=active]:bg-gray-100">
-                <Code className="h-3 w-3" />
-                Code
-              </TabsTrigger>
-            </TabsList>
-
+          <div className="flex flex-col border-b border-gray-200 bg-gray-50">
+            <div className="flex items-center justify-between px-4 py-2">
+              <TabsList style={getGlassStyle(themeSettings.glassIntensity)} className="border border-gray-200 p-0.5">
+                <TabsTrigger value="code" className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs text-gray-700 data-[state=active]:bg-gray-100">
+                  <Code className="h-3 w-3" />
+                  Code
+                </TabsTrigger>
+                <TabsTrigger value="preview" className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs text-gray-700 data-[state=active]:bg-gray-100">
+                  <Eye className="h-3 w-3" />
+                  Preview
+                </TabsTrigger>
+              </TabsList>
+            </div>
+            
+            {/* IDE-like file tabs */}
             {codeFiles.length > 0 && activeTab === 'code' && (
-              <select
-                value={activeFileIndex}
-                onChange={(e) => setActiveFileIndex(Number(e.target.value))}
-                className="rounded-xl bg-white border border-gray-200 px-3 py-1.5 text-xs text-gray-900 backdrop-blur-sm focus:outline-none focus:ring-1 focus:ring-purple-500"
-              >
-                {codeFiles.map((file, idx) => (
-                  <option key={idx} value={idx} className="bg-white">
-                    {file.name}
-                  </option>
+              <div className="flex overflow-x-auto px-2 pb-1 gap-1 scrollbar-thin scrollbar-thumb-gray-300">
+                {openFileTabs.map((fileIdx) => (
+                  <motion.button
+                    key={fileIdx}
+                    onClick={() => handleFileTabClick(fileIdx)}
+                    className={`flex items-center gap-2 px-3 py-1.5 rounded-t-lg text-xs whitespace-nowrap transition-colors ${
+                      activeFileIndex === fileIdx
+                        ? 'bg-gray-800 text-white'
+                        : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                    }`}
+                    initial={{ opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                    whileHover={{ y: -2 }}
+                  >
+                    <FileCode className="h-3 w-3" />
+                    <span className="font-mono">{codeFiles[fileIdx]?.name}</span>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        handleCloseFileTab(fileIdx)
+                      }}
+                      className="ml-1 hover:bg-white/20 rounded p-0.5"
+                    >
+                      <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                      </svg>
+                    </button>
+                  </motion.button>
                 ))}
-              </select>
+              </div>
             )}
           </div>
 

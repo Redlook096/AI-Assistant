@@ -39,28 +39,25 @@ export function VerticalDock({ currentMode, onModeChange, collapsed, onToggleCol
   ]
 
   return (
-    <>
-      <motion.div 
-        className='fixed left-4 top-1/2 -translate-y-1/2 z-40 overflow-visible'
-        initial={false}
-        animate={{
-          x: collapsed ? -120 : 0,
-          opacity: collapsed ? 0 : 1,
-        }}
-        transition={{
-          type: 'spring',
-          stiffness: 300,
-          damping: 30,
-        }}
-        style={{
-          pointerEvents: collapsed ? 'none' : 'auto',
-        }}
-      >
+    <motion.div 
+      className='fixed left-4 top-1/2 -translate-y-1/2 z-40 overflow-visible'
+      initial={false}
+      animate={{
+        x: collapsed ? -100 : 0,
+      }}
+      transition={{
+        type: 'spring',
+        stiffness: 260,
+        damping: 26,
+        mass: 0.8,
+      }}
+    >
+      <div className="relative">
         <Dock 
           direction='vertical'
-          magnification={collapsed ? 44 : 56}
+          magnification={56}
           distance={60}
-          panelWidth={collapsed ? 48 : 80}
+          panelWidth={80}
           spring={{ stiffness: 200, damping: 20, mass: 0.1 }}
           className="overflow-visible"
           collapsed={collapsed}
@@ -95,11 +92,23 @@ export function VerticalDock({ currentMode, onModeChange, collapsed, onToggleCol
             )
           })}
         </Dock>
-      </motion.div>
-      
-      <div className='fixed left-4 bottom-16 z-50'>
-        <SidebarToggle collapsed={collapsed} onToggle={onToggleCollapsed} />
+        
+        <motion.div 
+          className='absolute -right-12 bottom-0'
+          initial={false}
+          animate={{
+            x: collapsed ? -100 : 0,
+          }}
+          transition={{
+            type: 'spring',
+            stiffness: 260,
+            damping: 26,
+            mass: 0.8,
+          }}
+        >
+          <SidebarToggle collapsed={collapsed} onToggle={onToggleCollapsed} />
+        </motion.div>
       </div>
-    </>
+    </motion.div>
   )
 }

@@ -167,7 +167,7 @@ export function SettingsInterface() {
                     <div className="absolute inset-0 flex items-center justify-center scale-150" style={{ opacity: 0.85 }}>
                       <Orb 
                         palette={preset.palette} 
-                        animationSpeedHue={0.5}
+                        animationSpeedHue={0}
                       />
                     </div>
                     <div className="absolute bottom-0 left-0 right-0 flex justify-center pb-2 pointer-events-none z-10">
