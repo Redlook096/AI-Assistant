@@ -3,6 +3,7 @@ import { Moon, Sun, ChevronLeft, ChevronRight } from 'lucide-react'
 import { orbPresets } from '../lib/orb-presets'
 import { useOrb, useAnimationDuration } from '../contexts/OrbContext'
 import { Orb } from 'react-ai-orb'
+import { CustomOrb } from './CustomOrb'
 import { useState, useRef, useEffect } from 'react'
 
 export function SettingsInterface() {
@@ -96,7 +97,7 @@ export function SettingsInterface() {
           </div>
         </motion.div>
 
-        {/* Orb Type Selection - iOS Style Cards */}
+        {/* Orb Type Selection - iOS Style Cards with Live Preview */}
         <motion.div
           initial={{ y: 20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
@@ -105,49 +106,86 @@ export function SettingsInterface() {
           <h3 className={`mb-4 text-sm font-semibold uppercase tracking-wider ${themeSettings.darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
             Orb Type
           </h3>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {[
-              { id: 'custom', name: 'Custom', desc: 'Hand-crafted CSS orb' },
-              { id: 'react-ai', name: 'React AI', desc: 'Dynamic AI orb' }
-            ].map((type) => (
-              <motion.button
-                key={type.id}
-                onClick={() => setOrbSettings({ orbType: type.id as 'custom' | 'react-ai' })}
-                style={getGlassStyle(0.8)}
-                className={`relative overflow-hidden rounded-3xl p-6 text-left transition-all ${
-                  orbSettings.orbType === type.id
-                    ? 'ring-2 ring-indigo-500 shadow-lg shadow-indigo-500/20'
-                    : 'hover:shadow-lg'
-                }`}
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                transition={{ duration: getDuration(0.15) }}
-              >
-                <div className="flex flex-col">
-                  <h4 className={`text-lg font-semibold ${themeSettings.darkMode ? 'text-white' : 'text-gray-900'}`}>
-                    {type.name}
-                  </h4>
-                  <p className={`mt-1 text-xs ${themeSettings.darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
-                    {type.desc}
-                  </p>
-                </div>
-                {orbSettings.orbType === type.id && (
-                  <motion.div
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    className="absolute right-4 top-4 rounded-full bg-indigo-500 p-1.5"
-                  >
-                    <svg className="h-4 w-4 text-white" fill="currentColor" viewBox="0 0 20 20">
-                      <path
-                        fillRule="evenodd"
-                        d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                        clipRule="evenodd"
-                      />
-                    </svg>
-                  </motion.div>
-                )}
-              </motion.button>
-            ))}
+              { id: 'custom', name: 'Custom CSS', desc: 'Hand-crafted glassmorphic orb' },
+              { id: 'react-ai', name: 'React AI', desc: 'Dynamic animated orb' }
+            ].map((type) => {
+              const currentPreset = orbPresets[orbSettings.preset] || orbPresets.theme
+              const isActive = orbSettings.orbType === type.id
+              
+              return (
+                <motion.button
+                  key={type.id}
+                  onClick={() => setOrbSettings({ orbType: type.id as 'custom' | 'react-ai' })}
+                  style={getGlassStyle(0.8)}
+                  className={`group relative overflow-hidden rounded-3xl p-6 transition-all ${
+                    isActive
+                      ? 'ring-2 ring-indigo-500 shadow-2xl shadow-indigo-500/20'
+                      : 'hover:shadow-xl hover:ring-1 hover:ring-white/20'
+                  }`}
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ delay: 0.3 + (type.id === 'custom' ? 0 : 0.1) }}
+                  whileHover={{ scale: 1.02, y: -4 }}
+                  whileTap={{ scale: 0.98 }}
+                >
+                  {/* Live Orb Preview */}
+                  <div className="relative w-full h-40 mb-4 rounded-2xl overflow-hidden flex items-center justify-center bg-gradient-to-br from-gray-900/50 to-gray-800/50">
+                    <div className="scale-[0.35] pointer-events-none">
+                      {type.id === 'custom' ? (
+                        <CustomOrb 
+                          size={200} 
+                          palette={{
+                            primary: currentPreset.palette.shapeAStart,
+                            secondary: currentPreset.palette.shapeBStart,
+                            accent: currentPreset.palette.shapeCStart
+                          }}
+                          enableParallax={false}
+                        />
+                      ) : (
+                        <div style={{ width: '200px', height: '200px' }}>
+                          <Orb 
+                            palette={currentPreset.palette} 
+                            animationSpeedHue={orbSettings.speed}
+                          />
+                        </div>
+                      )}
+                    </div>
+                    
+                    {/* Overlay gradient on hover */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                  </div>
+                  
+                  <div className="flex flex-col">
+                    <div className="flex items-start justify-between">
+                      <h4 className={`text-xl font-semibold ${themeSettings.darkMode ? 'text-white' : 'text-gray-900'}`}>
+                        {type.name}
+                      </h4>
+                      {isActive && (
+                        <motion.div
+                          initial={{ scale: 0, rotate: -180 }}
+                          animate={{ scale: 1, rotate: 0 }}
+                          className="rounded-full bg-indigo-500 p-1.5 shadow-lg"
+                          transition={{ type: 'spring', stiffness: 400, damping: 20 }}
+                        >
+                          <svg className="h-4 w-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+                            <path
+                              fillRule="evenodd"
+                              d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                              clipRule="evenodd"
+                            />
+                          </svg>
+                        </motion.div>
+                      )}
+                    </div>
+                    <p className={`mt-2 text-sm ${themeSettings.darkMode ? 'text-gray-400 group-hover:text-gray-300' : 'text-gray-600 group-hover:text-gray-700'} transition-colors`}>
+                      {type.desc}
+                    </p>
+                  </div>
+                </motion.button>
+              )
+            })}
           </div>
         </motion.div>
 

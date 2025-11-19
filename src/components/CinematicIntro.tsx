@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion'
+import { motion, useMotionValue, useTransform, animate } from 'framer-motion'
 import { useEffect, useState } from 'react'
 import { useOrb } from '../contexts/OrbContext'
 import { useOrbHost } from './OrbHost'
@@ -10,178 +10,226 @@ type CinematicIntroProps = {
 export function CinematicIntro({ onComplete }: CinematicIntroProps) {
   const { themeSettings } = useOrb()
   const { completeIntro } = useOrbHost()
-  const [phase, setPhase] = useState<'initial' | 'particles' | 'orbGrow' | 'orbPosition' | 'complete'>('initial')
+  const [phase, setPhase] = useState<'initial' | 'orbAppear' | 'orbFloat' | 'complete'>('initial')
+  
+  const hue = useMotionValue(0)
+  const rotate = useTransform(hue, [0, 360], ['0deg', '360deg'])
   
   useEffect(() => {
-    // Phase 1: Initial fade in (300ms)
+    // Animate hue rotation for color shift
+    const controls = animate(hue, 360, {
+      duration: 8,
+      repeat: Infinity,
+      ease: 'linear'
+    })
+    
+    return controls.stop
+  }, [hue])
+  
+  useEffect(() => {
+    // Phase 1: Initial fade in (200ms)
     const initialTimer = setTimeout(() => {
-      setPhase('particles')
-    }, 300)
+      setPhase('orbAppear')
+    }, 200)
 
-    // Phase 2: Particle convergence (1000ms)
-    const particlesTimer = setTimeout(() => {
-      setPhase('orbGrow')
-    }, 1300)
-
-    // Phase 3: Orb grows from small (800ms)
-    const orbGrowTimer = setTimeout(() => {
-      setPhase('orbPosition')
+    // Phase 2: Orb appears with scale + bounce (900ms)
+    const orbAppearTimer = setTimeout(() => {
+      setPhase('orbFloat')
       completeIntro()
-    }, 2100)
+    }, 1100)
 
-    // Phase 4: Orb moves to final position (1200ms)
-    const positionTimer = setTimeout(() => {
+    // Phase 3: Orb floats briefly (500ms)
+    const floatTimer = setTimeout(() => {
       setPhase('complete')
-    }, 3300)
+    }, 1600)
 
-    // Phase 5: Complete transition (400ms)
+    // Phase 4: Complete transition (300ms fade out)
     const completeTimer = setTimeout(() => {
       onComplete()
-    }, 3700)
+    }, 1900)
     
     return () => {
       clearTimeout(initialTimer)
-      clearTimeout(particlesTimer)
-      clearTimeout(orbGrowTimer)
-      clearTimeout(positionTimer)
+      clearTimeout(orbAppearTimer)
+      clearTimeout(floatTimer)
       clearTimeout(completeTimer)
     }
   }, [completeIntro, onComplete])
   
   return (
     <motion.div 
-      className={`fixed inset-0 z-20 flex items-center justify-center overflow-hidden ${
+      className={`fixed inset-0 z-50 flex items-center justify-center overflow-hidden ${
         themeSettings.darkMode 
-          ? 'bg-gradient-to-br from-gray-900 via-indigo-950 to-purple-950' 
-          : 'bg-gradient-to-br from-white via-indigo-50 to-purple-50'
+          ? 'bg-black/95' 
+          : 'bg-white/95'
       }`}
       initial={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.6 / themeSettings.animationSpeed }}
+      exit={{ opacity: 0, scale: 0.96 }}
+      transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
     >
-      {/* Radial gradient glow */}
-      {(phase === 'orbGrow' || phase === 'orbPosition' || phase === 'complete') && (
+      {/* Premium ambient glow - subtle and iOS-like */}
+      {(phase === 'orbAppear' || phase === 'orbFloat' || phase === 'complete') && (
         <motion.div
-          className="absolute inset-0"
-          initial={{ opacity: 0, scale: 0.3 }}
-          animate={{ opacity: 0.4, scale: 2 }}
-          transition={{ duration: 1.5 / themeSettings.animationSpeed, ease: [0.16, 1, 0.3, 1] }}
+          className="absolute inset-0 flex items-center justify-center"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 0.6 }}
+          transition={{ duration: 0.6, ease: 'easeOut' }}
         >
-          <div className={`absolute inset-0 bg-gradient-radial ${
+          <div className={`absolute w-[500px] h-[500px] rounded-full blur-[120px] ${
             themeSettings.darkMode 
-              ? 'from-indigo-500/40 via-purple-500/15 to-transparent'
-              : 'from-indigo-400/30 via-purple-400/15 to-transparent'
+              ? 'bg-gradient-to-br from-purple-600/30 via-indigo-600/20 to-violet-600/30'
+              : 'bg-gradient-to-br from-purple-400/25 via-indigo-400/15 to-violet-400/25'
           }`} />
         </motion.div>
       )}
 
-      {/* Animated particles converging to center */}
-      {(phase === 'particles' || phase === 'orbGrow') && (
-        <div className="absolute inset-0">
-          {[...Array(24)].map((_, i) => {
-            const angle = (i / 24) * Math.PI * 2
-            const radius = 300
-            const startX = 50 + Math.cos(angle) * (radius / window.innerWidth * 100)
-            const startY = 50 + Math.sin(angle) * (radius / window.innerHeight * 100)
-            
-            return (
-              <motion.div
-                key={i}
-                className={`absolute w-2 h-2 rounded-full ${
-                  themeSettings.darkMode ? 'bg-indigo-400/80' : 'bg-indigo-500/60'
-                }`}
-                style={{
-                  left: `${startX}%`,
-                  top: `${startY}%`,
-                }}
-                initial={{ scale: 0, opacity: 0 }}
-                animate={{
-                  scale: [0, 1, 0.5],
-                  opacity: [0, 1, 0],
-                  x: [(0), (50 - startX) + '%'],
-                  y: [(0), (50 - startY) + '%'],
-                }}
-                transition={{
-                  duration: 1.2 / themeSettings.animationSpeed,
-                  delay: (i * 0.03) / themeSettings.animationSpeed,
-                  ease: [0.16, 1, 0.3, 1],
-                }}
-              />
-            )
-          })}
-        </div>
-      )}
-
-      {/* Center orb that grows from tiny */}
-      {(phase === 'orbGrow' || phase === 'orbPosition' || phase === 'complete') && (
+      {/* Single premium purple CSS orb */}
+      {(phase === 'orbAppear' || phase === 'orbFloat' || phase === 'complete') && (
         <motion.div
-          className="relative"
-          initial={{ scale: 0, opacity: 0 }}
+          className="relative z-10"
+          initial={{ scale: 0, opacity: 0, y: 20 }}
           animate={{ 
-            scale: phase === 'orbGrow' ? [0, 0.3, 1] : 1,
-            opacity: 1
+            scale: phase === 'orbAppear' ? [0, 1.15, 1] : 1,
+            opacity: 1,
+            y: phase === 'orbFloat' || phase === 'complete' ? [20, 0, -5, 0] : 20
           }}
           transition={{ 
-            duration: 0.8 / themeSettings.animationSpeed,
-            ease: [0.34, 1.56, 0.64, 1]
+            scale: {
+              duration: 0.9,
+              ease: [0.34, 1.56, 0.64, 1],
+              times: [0, 0.6, 1]
+            },
+            opacity: {
+              duration: 0.4,
+              ease: 'easeOut'
+            },
+            y: {
+              duration: 1.5,
+              ease: 'easeInOut',
+              repeat: phase === 'orbFloat' || phase === 'complete' ? Infinity : 0,
+              repeatType: 'reverse'
+            }
           }}
         >
-          {/* Outer glow ring */}
+          {/* Outer glow rings - iOS style */}
           <motion.div
-            className={`absolute -inset-12 rounded-full blur-3xl ${
-              themeSettings.darkMode 
-                ? 'bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500'
-                : 'bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400'
-            }`}
+            className="absolute -inset-16 rounded-full"
+            style={{
+              background: themeSettings.darkMode 
+                ? 'radial-gradient(circle, rgba(139, 92, 246, 0.4) 0%, rgba(99, 102, 241, 0.2) 40%, transparent 70%)'
+                : 'radial-gradient(circle, rgba(139, 92, 246, 0.3) 0%, rgba(99, 102, 241, 0.15) 40%, transparent 70%)',
+              filter: 'blur(30px)',
+              rotate
+            }}
             animate={{
-              scale: [1, 1.2, 1],
-              opacity: [0.5, 0.8, 0.5],
-              rotate: 360,
+              scale: [1, 1.1, 1],
+              opacity: [0.6, 0.8, 0.6],
             }}
             transition={{
-              duration: 3 / themeSettings.animationSpeed,
+              duration: 3,
               repeat: Infinity,
-              ease: 'linear',
+              ease: 'easeInOut',
             }}
           />
           
-          {/* Core orb */}
+          {/* Main orb container */}
           <motion.div
-            className={`relative rounded-full backdrop-blur-sm ${
-              themeSettings.darkMode 
-                ? 'bg-gradient-to-br from-indigo-500/40 via-purple-500/40 to-pink-500/40'
-                : 'bg-gradient-to-br from-indigo-400/30 via-purple-400/30 to-pink-400/30'
-            } shadow-2xl`}
-            style={{ width: 200, height: 200 }}
-            animate={{
-              rotate: 360,
-            }}
-            transition={{
-              duration: 15 / themeSettings.animationSpeed,
-              repeat: Infinity,
-              ease: 'linear',
-            }}
+            className="relative rounded-full backdrop-blur-sm shadow-2xl"
+            style={{ width: 180, height: 180 }}
           >
-            <div className={`absolute inset-6 rounded-full bg-gradient-to-br ${
-              themeSettings.darkMode 
-                ? 'from-indigo-400 via-purple-400 to-pink-400'
-                : 'from-indigo-500 via-purple-500 to-pink-500'
-            } opacity-90`} />
-            
-            {/* Shimmer */}
+            {/* Gradient orb core - Purple theme */}
             <motion.div
-              className="absolute inset-8 rounded-full bg-gradient-to-br from-white/40 to-transparent"
+              className={`absolute inset-0 rounded-full ${
+                themeSettings.darkMode 
+                  ? 'bg-gradient-to-br from-purple-500 via-violet-500 to-indigo-600'
+                  : 'bg-gradient-to-br from-purple-400 via-violet-400 to-indigo-500'
+              }`}
+              style={{ rotate }}
               animate={{
-                opacity: [0.3, 0.6, 0.3],
-                scale: [0.95, 1.05, 0.95],
+                scale: [1, 1.02, 1],
               }}
               transition={{
-                duration: 2 / themeSettings.animationSpeed,
+                duration: 4,
                 repeat: Infinity,
                 ease: 'easeInOut',
               }}
             />
+            
+            {/* Inner gradient layer */}
+            <motion.div
+              className="absolute inset-3 rounded-full bg-gradient-to-br from-purple-300/40 via-transparent to-transparent"
+              animate={{
+                opacity: [0.4, 0.7, 0.4],
+                rotate: 360,
+              }}
+              transition={{
+                opacity: {
+                  duration: 2,
+                  repeat: Infinity,
+                  ease: 'easeInOut',
+                },
+                rotate: {
+                  duration: 10,
+                  repeat: Infinity,
+                  ease: 'linear',
+                }
+              }}
+            />
+            
+            {/* Shimmer highlight - iOS glassmorphism */}
+            <motion.div
+              className="absolute inset-6 rounded-full bg-gradient-to-br from-white/60 via-white/30 to-transparent"
+              animate={{
+                opacity: [0.5, 0.8, 0.5],
+                scale: [0.95, 1.05, 0.95],
+              }}
+              transition={{
+                duration: 2.5,
+                repeat: Infinity,
+                ease: 'easeInOut',
+              }}
+            />
+
+            {/* Subtle edge glow */}
+            <div className={`absolute inset-0 rounded-full ${
+              themeSettings.darkMode 
+                ? 'shadow-[0_0_60px_rgba(139,92,246,0.5),inset_0_0_30px_rgba(255,255,255,0.1)]'
+                : 'shadow-[0_0_60px_rgba(139,92,246,0.4),inset_0_0_30px_rgba(255,255,255,0.3)]'
+            }`} />
           </motion.div>
+
+          {/* Floating sparkle particles */}
+          {[...Array(12)].map((_, i) => {
+            const angle = (i / 12) * Math.PI * 2
+            const radius = 140
+            const x = Math.cos(angle) * radius
+            const y = Math.sin(angle) * radius
+            
+            return (
+              <motion.div
+                key={i}
+                className={`absolute w-1.5 h-1.5 rounded-full ${
+                  themeSettings.darkMode ? 'bg-purple-300' : 'bg-purple-400'
+                }`}
+                style={{
+                  left: '50%',
+                  top: '50%',
+                }}
+                initial={{ scale: 0, opacity: 0, x: 0, y: 0 }}
+                animate={{
+                  scale: [0, 1, 0],
+                  opacity: [0, 0.8, 0],
+                  x: [0, x],
+                  y: [0, y],
+                }}
+                transition={{
+                  duration: 1.5,
+                  delay: 0.4 + (i * 0.05),
+                  ease: 'easeOut',
+                }}
+              />
+            )
+          })}
         </motion.div>
       )}
     </motion.div>

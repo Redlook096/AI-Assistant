@@ -40,18 +40,20 @@ export function VerticalDock({ currentMode, onModeChange, collapsed, onToggleCol
 
   return (
     <>
-      {/* Sidebar with Dock */}
+      {/* Sidebar with Dock - Centered Vertically with Premium Animation */}
       <motion.div 
         className='fixed left-4 top-1/2 -translate-y-1/2 z-40 overflow-visible'
         initial={false}
         animate={{
-          x: collapsed ? -100 : 0,
+          x: collapsed ? -110 : 0,
+          opacity: collapsed ? 0 : 1,
+          scale: collapsed ? 0.9 : 1,
         }}
         transition={{
           type: 'spring',
-          stiffness: 260,
-          damping: 26,
-          mass: 0.8,
+          stiffness: 300,
+          damping: 30,
+          mass: 1,
         }}
       >
         <Dock 
@@ -95,18 +97,18 @@ export function VerticalDock({ currentMode, onModeChange, collapsed, onToggleCol
         </Dock>
       </motion.div>
       
-      {/* Toggle button - always visible */}
+      {/* Toggle button - Attached to sidebar edge with premium iOS animation */}
       <motion.div 
-        className='fixed bottom-16 z-50'
+        className='fixed top-1/2 -translate-y-1/2 z-50'
         initial={false}
         animate={{
-          left: collapsed ? 16 : 92,
+          left: collapsed ? 8 : 96,
         }}
         transition={{
           type: 'spring',
-          stiffness: 260,
-          damping: 26,
-          mass: 0.8,
+          stiffness: 300,
+          damping: 30,
+          mass: 1,
         }}
       >
         <SidebarToggle collapsed={collapsed} onToggle={onToggleCollapsed} />
