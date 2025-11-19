@@ -12,7 +12,7 @@ export type VoiceCallEvent = {
   duration?: number
 }
 
-export type AppMode = 'chat' | 'voice' | 'vibe-coder' | 'settings'
+export type AppMode = 'chat' | 'voice' | 'vibe-coder' | 'browser' | 'settings'
 
 export type CodeFile = {
   name: string

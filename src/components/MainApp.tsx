@@ -4,6 +4,7 @@ import { VerticalDock } from './VerticalDock'
 import { ChatInterface } from './ChatInterface'
 import { VoiceCallInterface } from './VoiceCallInterface'
 import { VibeCoderInterface } from './VibeCoderInterface'
+import { BrowserInterface } from './BrowserInterface'
 import { SettingsInterface } from './SettingsInterface'
 import { AIChatInput } from './ui/ai-chat-input'
 import { useOrb } from '../contexts/OrbContext'
@@ -201,6 +202,8 @@ export function MainApp({ theme, onThemeChange: _onThemeChange }: MainAppProps) 
       case 'vibe-coder':
         await handleVibeCoderMessage(input)
         break
+      case 'browser':
+        break
       case 'settings':
         break
     }
@@ -214,6 +217,8 @@ export function MainApp({ theme, onThemeChange: _onThemeChange }: MainAppProps) 
         return 'Describe what you\'d like to discuss...'
       case 'vibe-coder':
         return 'Describe the code you want to generate...'
+      case 'browser':
+        return 'Search or enter URL...'
       case 'settings':
         return 'Search settings...'
       default:
@@ -254,6 +259,12 @@ export function MainApp({ theme, onThemeChange: _onThemeChange }: MainAppProps) 
               messages={vibeCoderMessages}
               isLoading={vibeCoderIsLoading}
               codeFiles={codeFiles}
+            />
+          )}
+          {mode === 'browser' && (
+            <BrowserInterface
+              key="browser"
+              theme={theme}
             />
           )}
           {mode === 'settings' && (

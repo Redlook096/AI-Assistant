@@ -1,4 +1,4 @@
-import { MessageSquareText, PhoneCall, Code2, Sliders } from 'lucide-react'
+import { MessageSquareText, PhoneCall, Code2, Globe, Sliders } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { Dock, DockIcon, DockItem, DockLabel } from './ui/dock'
 import { SidebarToggle } from './ui/sidebar-toggle'
@@ -30,6 +30,11 @@ export function VerticalDock({ currentMode, onModeChange, collapsed, onToggleCol
       id: 'vibe-coder' as AppMode,
       title: 'Coder',
       icon: Code2,
+    },
+    {
+      id: 'browser' as AppMode,
+      title: 'Browser',
+      icon: Globe,
     },
     {
       id: 'settings' as AppMode,
