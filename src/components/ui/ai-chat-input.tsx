@@ -220,7 +220,7 @@ const AIChatInput = ({ onSend, placeholder, disabled = false }: AIChatInputProps
         </div>
  
         <motion.div
-          className="w-full flex justify-start px-4 items-center text-sm"
+          className="w-full flex justify-start px-4 items-center text-xs"
           variants={{
             hidden: {
               opacity: 0,
@@ -237,14 +237,14 @@ const AIChatInput = ({ onSend, placeholder, disabled = false }: AIChatInputProps
           }}
           initial="hidden"
           animate={isActive || inputValue ? "visible" : "hidden"}
-          style={{ marginTop: 8 }}
+          style={{ marginTop: 12, marginBottom: 4 }}
         >
-          <div className="flex gap-3 items-center">
+          <div className="flex gap-2 items-center">
             <button
-              className={`flex items-center gap-1 px-4 py-2 rounded-full transition-all font-medium group ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-all text-xs font-medium group shadow-sm ${
                 thinkActive
-                  ? "bg-blue-600/10 outline outline-blue-600/60 text-blue-950"
-                  : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                  ? "bg-blue-500 text-white shadow-md"
+                  : "bg-white/90 text-gray-700 hover:bg-white border border-gray-200/80"
               }`}
               title="Think"
               type="button"
@@ -254,17 +254,17 @@ const AIChatInput = ({ onSend, placeholder, disabled = false }: AIChatInputProps
               }}
             >
               <Lightbulb
-                className="group-hover:fill-yellow-300 transition-all"
-                size={18}
+                className={`transition-all ${thinkActive ? "fill-yellow-200" : "group-hover:fill-yellow-300"}`}
+                size={14}
               />
-              Think
+              <span>Think</span>
             </button>
  
             <motion.button
-              className={`flex items-center px-4 gap-1 py-2 rounded-full transition font-medium whitespace-nowrap overflow-hidden justify-start  ${
+              className={`flex items-center gap-1.5 py-1.5 rounded-full transition text-xs font-medium whitespace-nowrap overflow-hidden justify-start shadow-sm ${
                 deepSearchActive
-                  ? "bg-blue-600/10 outline outline-blue-600/60 text-blue-950"
-                  : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                  ? "bg-blue-500 text-white shadow-md"
+                  : "bg-white/90 text-gray-700 hover:bg-white border border-gray-200/80"
               }`}
               title="Deep Search"
               type="button"
@@ -274,18 +274,17 @@ const AIChatInput = ({ onSend, placeholder, disabled = false }: AIChatInputProps
               }}
               initial={false}
               animate={{
-                width: deepSearchActive ? 125 : 36,
-                paddingLeft: deepSearchActive ? 8 : 9,
+                width: deepSearchActive ? 115 : 32,
+                paddingLeft: deepSearchActive ? 12 : 8,
+                paddingRight: deepSearchActive ? 12 : 8,
               }}
             >
-              <div className="flex-1">
-                <Globe size={18} />
-              </div>
+              <Globe size={14} className="flex-shrink-0" />
               <motion.span
-                className="pb-[2px]"
                 initial={false}
                 animate={{
                   opacity: deepSearchActive ? 1 : 0,
+                  width: deepSearchActive ? "auto" : 0,
                 }}
               >
                 Deep Search
