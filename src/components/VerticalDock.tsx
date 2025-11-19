@@ -39,20 +39,21 @@ export function VerticalDock({ currentMode, onModeChange, collapsed, onToggleCol
   ]
 
   return (
-    <motion.div 
-      className='fixed left-4 top-1/2 -translate-y-1/2 z-40 overflow-visible'
-      initial={false}
-      animate={{
-        x: collapsed ? -100 : 0,
-      }}
-      transition={{
-        type: 'spring',
-        stiffness: 260,
-        damping: 26,
-        mass: 0.8,
-      }}
-    >
-      <div className="relative">
+    <>
+      {/* Sidebar with Dock */}
+      <motion.div 
+        className='fixed left-4 top-1/2 -translate-y-1/2 z-40 overflow-visible'
+        initial={false}
+        animate={{
+          x: collapsed ? -100 : 0,
+        }}
+        transition={{
+          type: 'spring',
+          stiffness: 260,
+          damping: 26,
+          mass: 0.8,
+        }}
+      >
         <Dock 
           direction='vertical'
           magnification={56}
@@ -92,23 +93,24 @@ export function VerticalDock({ currentMode, onModeChange, collapsed, onToggleCol
             )
           })}
         </Dock>
-        
-        <motion.div 
-          className='absolute -right-12 bottom-0'
-          initial={false}
-          animate={{
-            x: collapsed ? -100 : 0,
-          }}
-          transition={{
-            type: 'spring',
-            stiffness: 260,
-            damping: 26,
-            mass: 0.8,
-          }}
-        >
-          <SidebarToggle collapsed={collapsed} onToggle={onToggleCollapsed} />
-        </motion.div>
-      </div>
-    </motion.div>
+      </motion.div>
+      
+      {/* Toggle button - always visible */}
+      <motion.div 
+        className='fixed bottom-16 z-50'
+        initial={false}
+        animate={{
+          left: collapsed ? 16 : 92,
+        }}
+        transition={{
+          type: 'spring',
+          stiffness: 260,
+          damping: 26,
+          mass: 0.8,
+        }}
+      >
+        <SidebarToggle collapsed={collapsed} onToggle={onToggleCollapsed} />
+      </motion.div>
+    </>
   )
 }

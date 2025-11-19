@@ -115,8 +115,10 @@ export function OrbHost({ children }: { children: ReactNode }) {
                 enableParallax={orbState === 'docked'} 
               />
             ) : (
-              <div style={{width: 1000, height: 1000}}>
-                <Orb palette={getOrbPaletteForCurrentPreset()} animationSpeedHue={orbSettings.speed} />
+              <div style={{width: 1000, height: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+                <div style={{width: '100%', height: '100%'}}>
+                  <Orb palette={getOrbPaletteForCurrentPreset()} animationSpeedHue={orbSettings.speed} />
+                </div>
               </div>
             )}
           </motion.div>
