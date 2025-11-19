@@ -143,7 +143,7 @@ export function SettingsInterface() {
           <h3 className={`mb-4 text-sm font-semibold uppercase tracking-wider ${themeSettings.darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
             Orb Style
           </h3>
-          <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
+          <div className="grid grid-cols-3 gap-3">
             {Object.entries(orbPresets).map(([key, preset], index) => {
               const isActive = orbSettings.preset === key
 
@@ -151,10 +151,10 @@ export function SettingsInterface() {
                 <motion.button
                   key={key}
                   onClick={() => setOrbSettings({ preset: key as any })}
-                  className={`group relative overflow-hidden rounded-3xl transition-all ${
+                  className={`group relative overflow-hidden rounded-2xl transition-all ${
                     isActive
                       ? 'ring-2 ring-indigo-500 shadow-lg shadow-indigo-500/20'
-                      : 'hover:shadow-lg'
+                      : 'hover:shadow-md'
                   }`}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -162,19 +162,23 @@ export function SettingsInterface() {
                     delay: (0.35 + index * 0.05) / themeSettings.animationSpeed,
                     duration: getDuration(0.2)
                   }}
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
+                  whileHover={{ scale: 1.03 }}
+                  whileTap={{ scale: 0.97 }}
                 >
-                  <div className="relative h-44 overflow-hidden bg-black">
-                    <div className="absolute inset-0" style={{ opacity: 0.9 }}>
+                  <div className={`relative h-32 overflow-hidden flex items-center justify-center ${
+                    themeSettings.darkMode 
+                      ? 'bg-gradient-to-br from-gray-800 to-gray-900'
+                      : 'bg-gradient-to-br from-gray-50 to-gray-100'
+                  }`}>
+                    <div className="absolute inset-0 flex items-center justify-center scale-150" style={{ opacity: 0.85 }}>
                       <Orb 
                         palette={preset.palette} 
                         animationSpeedHue={0.5}
                       />
                     </div>
-                    <div className="absolute bottom-0 left-0 right-0 flex justify-center pb-4 pointer-events-none z-10">
-                      <div className={`backdrop-blur-xl px-4 py-2 rounded-2xl shadow-lg ${themeSettings.darkMode ? 'bg-black/70' : 'bg-white/80'}`}>
-                        <p className={`text-sm font-semibold ${themeSettings.darkMode ? 'text-white' : 'text-gray-900'}`}>{preset.name}</p>
+                    <div className="absolute bottom-0 left-0 right-0 flex justify-center pb-2 pointer-events-none z-10">
+                      <div className={`backdrop-blur-xl px-3 py-1 rounded-xl shadow-md ${themeSettings.darkMode ? 'bg-black/60' : 'bg-white/70'}`}>
+                        <p className={`text-xs font-semibold ${themeSettings.darkMode ? 'text-white' : 'text-gray-900'}`}>{preset.name}</p>
                       </div>
                     </div>
                   </div>
@@ -183,9 +187,9 @@ export function SettingsInterface() {
                     <motion.div
                       initial={{ scale: 0 }}
                       animate={{ scale: 1 }}
-                      className="absolute right-3 top-3 rounded-full bg-indigo-500 p-1.5 z-10 shadow-lg"
+                      className="absolute right-2 top-2 rounded-full bg-indigo-500 p-1 z-10 shadow-lg"
                     >
-                      <svg className="h-4 w-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+                      <svg className="h-3 w-3 text-white" fill="currentColor" viewBox="0 0 20 20">
                         <path
                           fillRule="evenodd"
                           d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"

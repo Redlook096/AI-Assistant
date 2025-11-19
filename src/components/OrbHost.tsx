@@ -41,8 +41,8 @@ export function OrbHost({ children }: { children: ReactNode }) {
     // Position orb in top-center hero slot
     setTimeout(() => {
       x.set(0)
-      y.set(-window.innerHeight * 0.35)
-      scale.set(0.08) // Scale to 80px (1000px × 0.08)
+      y.set(-window.innerHeight * 0.32)
+      scale.set(0.22) // Scale to 220px (1000px × 0.22) - bigger and more prominent
     }, 100)
     
     // Transition to docked state

@@ -259,8 +259,8 @@ export function MainApp({ theme, onThemeChange: _onThemeChange }: MainAppProps) 
         </AnimatePresence>
       </main>
 
-      <div className="fixed bottom-6 left-0 right-0 z-40 px-6">
-        <div className="max-w-[800px] mx-auto" style={{ marginLeft: sidebarCollapsed ? '80px' : '80px' }}>
+      <div className="fixed bottom-6 left-0 right-0 z-40 px-6 flex justify-center">
+        <div className="w-full max-w-[800px]">
           <AIChatInput 
             onSend={handleUniversalInput}
             placeholder={getPlaceholder()}
