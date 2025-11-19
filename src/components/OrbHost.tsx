@@ -41,8 +41,8 @@ export function OrbHost({ children }: { children: ReactNode }) {
     // Position orb in top-center hero slot
     setTimeout(() => {
       x.set(0)
-      y.set(-window.innerHeight * 0.35) // Higher up (was -0.25)
-      scale.set(0.07) // Scale to 70px (1000px × 0.07)
+      y.set(-window.innerHeight * 0.35)
+      scale.set(0.08) // Scale to 80px (1000px × 0.08)
     }, 100)
     
     // Transition to docked state
@@ -91,7 +91,15 @@ export function OrbHost({ children }: { children: ReactNode }) {
           }}
         >
           {orbSettings.orbType === 'custom' ? (
-            <CustomOrb size={1000} palette={palette} enableParallax={orbState === 'docked'} />
+            <CustomOrb 
+              size={1000} 
+              palette={getOrbPaletteForCurrentPreset ? {
+                primary: getOrbPaletteForCurrentPreset().shapeAStart,
+                secondary: getOrbPaletteForCurrentPreset().shapeBStart,
+                accent: getOrbPaletteForCurrentPreset().shapeCStart
+              } : palette}
+              enableParallax={orbState === 'docked'} 
+            />
           ) : (
             <div style={{width: 1000, height: 1000}}>
               <Orb palette={getOrbPaletteForCurrentPreset()} animationSpeedHue={orbSettings.speed} />

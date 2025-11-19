@@ -7,6 +7,8 @@ type SidebarToggleProps = {
 }
 
 export function SidebarToggle({ collapsed, onToggle }: SidebarToggleProps) {
+  const isDarkMode = document.documentElement.classList.contains('dark')
+  
   return (
     <motion.button
       onClick={onToggle}
@@ -16,7 +18,7 @@ export function SidebarToggle({ collapsed, onToggle }: SidebarToggleProps) {
           onToggle()
         }
       }}
-      className="relative flex items-center justify-center rounded-full glass-light border border-white/20 shadow-lg cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+      className={`relative flex items-center justify-center rounded-full ${isDarkMode ? 'glass-dark' : 'glass-light'} border ${isDarkMode ? 'border-white/10' : 'border-white/20'} shadow-lg cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-500/50`}
       style={{
         width: '40px',
         height: '40px',
@@ -36,9 +38,9 @@ export function SidebarToggle({ collapsed, onToggle }: SidebarToggleProps) {
         transition={{ duration: 0.3, ease: 'easeInOut' }}
       >
         {collapsed ? (
-          <ChevronRight className="w-4 h-4 text-gray-700" />
+          <ChevronRight className={`w-4 h-4 ${isDarkMode ? 'text-gray-300' : 'text-gray-700'}`} />
         ) : (
-          <ChevronLeft className="w-4 h-4 text-gray-700" />
+          <ChevronLeft className={`w-4 h-4 ${isDarkMode ? 'text-gray-300' : 'text-gray-700'}`} />
         )}
       </motion.div>
     </motion.button>

@@ -44,10 +44,10 @@ export function ChatInterface({ theme, messages, isLoading }: ChatInterfaceProps
               <div className={`rounded-full bg-gradient-to-br ${theme.orbGradient} p-6 shadow-lg`}>
                 <Sparkles className="h-12 w-12 text-white" />
               </div>
-              <h2 className="mt-6 text-2xl font-light text-gray-900">
+              <h2 className={`mt-6 text-2xl font-light ${themeSettings.darkMode ? 'text-white' : 'text-gray-900'}`}>
                 How can I help you today?
               </h2>
-              <p className="mt-2 text-sm text-gray-600">
+              <p className={`mt-2 text-sm ${themeSettings.darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
                 Ask me anything, and I'll do my best to assist you.
               </p>
             </motion.div>
@@ -61,7 +61,7 @@ export function ChatInterface({ theme, messages, isLoading }: ChatInterfaceProps
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="flex items-center gap-2 text-gray-600"
+              className={`flex items-center gap-2 ${themeSettings.darkMode ? 'text-gray-400' : 'text-gray-600'}`}
             >
               <Loader2 className="h-4 w-4 animate-spin" />
               <span className="text-sm">Thinking...</span>
@@ -97,7 +97,7 @@ function MessageBubble({ message, index, theme }: { message: Message; index: num
         className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm shadow-lg hover-lift ${
           isUser
             ? `bg-gradient-to-br ${theme.orbGradient} text-white`
-            : 'text-gray-800'
+            : themeSettings.darkMode ? 'text-white' : 'text-gray-800'
         }`}
       >
         {isUser ? (

@@ -24,7 +24,8 @@ const DEFAULT_THEME_SETTINGS: AppThemeSettings = {
   glassIntensity: 0.7,
   animationSpeed: 1.0,
   fontFamily: 'inter',
-  fontSize: 'comfortable'
+  fontSize: 'comfortable',
+  darkMode: false
 }
 
 const loadSettings = (): OrbSettings => {
@@ -69,6 +70,7 @@ export function OrbProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (typeof window !== 'undefined') {
       localStorage.setItem('themeSettings', JSON.stringify(themeSettings))
+      document.documentElement.classList.toggle('dark', themeSettings.darkMode)
     }
   }, [themeSettings])
 
@@ -90,6 +92,17 @@ export function OrbProvider({ children }: { children: ReactNode }) {
 
   const getGlassStyle = (intensity?: number): React.CSSProperties => {
     const actualIntensity = intensity ?? themeSettings.glassIntensity
+    const isDark = themeSettings.darkMode
+    
+    if (isDark) {
+      return {
+        backgroundColor: `rgba(30, 30, 46, ${0.7 * actualIntensity})`,
+        backdropFilter: `blur(${20 * actualIntensity}px) saturate(180%)`,
+        WebkitBackdropFilter: `blur(${20 * actualIntensity}px) saturate(180%)`,
+        border: `1px solid rgba(255, 255, 255, ${0.15 * actualIntensity})`,
+        boxShadow: `0 8px 32px 0 rgba(0, 0, 0, ${0.4 * actualIntensity})`
+      }
+    }
     
     return {
       backgroundColor: `rgba(255, 255, 255, ${0.4 * actualIntensity})`,

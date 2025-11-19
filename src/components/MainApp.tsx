@@ -14,7 +14,7 @@ type MainAppProps = {
   onThemeChange: (theme: ThemeColor) => void
 }
 
-export function MainApp({ theme, onThemeChange }: MainAppProps) {
+export function MainApp({ theme, onThemeChange: _onThemeChange }: MainAppProps) {
   const { themeSettings } = useOrb()
   const [mode, setMode] = useState<AppMode>('chat')
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
@@ -218,7 +218,11 @@ export function MainApp({ theme, onThemeChange }: MainAppProps) {
 
   return (
     <div 
-      className={`relative flex h-full w-full overflow-hidden bg-gradient-to-br ${theme.bgGradient} smooth-transition`}
+      className={`relative flex h-full w-full overflow-hidden smooth-transition ${
+        themeSettings.darkMode 
+          ? 'bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900' 
+          : `bg-gradient-to-br ${theme.bgGradient}`
+      }`}
     >
       <VerticalDock 
         currentMode={mode} 
@@ -250,8 +254,6 @@ export function MainApp({ theme, onThemeChange }: MainAppProps) {
           {mode === 'settings' && (
             <SettingsInterface
               key="settings"
-              currentTheme={theme}
-              onThemeChange={onThemeChange}
             />
           )}
         </AnimatePresence>

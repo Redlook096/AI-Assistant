@@ -67,4 +67,5 @@ export interface AppThemeSettings {
   animationSpeed: number
   fontFamily: 'inter' | 'system'
   fontSize: 'comfortable' | 'compact'
+  darkMode: boolean
 }

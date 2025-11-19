@@ -9,11 +9,11 @@ import type { ThemeColor } from './types'
 
 function AppContent() {
   const [currentTheme, setCurrentTheme] = useState<ThemeColor>(themes[0])
-  const [showIntro, setShowIntro] = useState(false) // Temporarily disabled for testing
+  const [showIntro, setShowIntro] = useState(true)
 
   return (
     <OrbHost>
-      <div className="relative h-screen w-screen overflow-hidden bg-gray-50">
+      <div className="relative h-screen w-screen overflow-hidden">
         <AnimatePresence mode="wait">
           {showIntro ? (
             <CinematicIntro

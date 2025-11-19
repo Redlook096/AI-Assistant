@@ -44,7 +44,7 @@ export function VerticalDock({ currentMode, onModeChange, collapsed, onToggleCol
         direction='vertical'
         magnification={collapsed ? 44 : 56}
         distance={60}
-        panelWidth={collapsed ? 20 : 80}
+        panelWidth={collapsed ? 48 : 80}
         spring={{ stiffness: 200, damping: 20, mass: 0.1 }}
         className="overflow-visible"
         collapsed={collapsed}
@@ -59,7 +59,7 @@ export function VerticalDock({ currentMode, onModeChange, collapsed, onToggleCol
               className={`aspect-square rounded-2xl smooth-transition ${
                 isActive
                   ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/50'
-                  : 'hover-lift text-gray-700 hover:text-gray-900'
+                  : `hover-lift ${themeSettings.darkMode ? 'text-gray-300 hover:text-white' : 'text-gray-700 hover:text-gray-900'}`
               }`}
               onClick={() => onModeChange(item.id)}
             >
