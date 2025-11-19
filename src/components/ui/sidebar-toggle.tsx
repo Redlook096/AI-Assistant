@@ -4,10 +4,11 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 type SidebarToggleProps = {
   collapsed: boolean
   onToggle: () => void
+  darkMode?: boolean
 }
 
-export function SidebarToggle({ collapsed, onToggle }: SidebarToggleProps) {
-  const isDarkMode = document.documentElement.classList.contains('dark')
+export function SidebarToggle({ collapsed, onToggle, darkMode }: SidebarToggleProps) {
+  const isDarkMode = darkMode ?? document.documentElement.classList.contains('dark')
   
   return (
     <motion.button
@@ -24,8 +25,8 @@ export function SidebarToggle({ collapsed, onToggle }: SidebarToggleProps) {
           : 'bg-white/90 border-gray-200/50'
       } border backdrop-blur-md shadow-xl cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-500/50 transition-all duration-200`}
       style={{
-        width: '44px',
-        height: '44px',
+        width: '40px',
+        height: '40px',
       }}
       initial={false}
       whileHover={{ 
@@ -56,9 +57,9 @@ export function SidebarToggle({ collapsed, onToggle }: SidebarToggleProps) {
         }}
       >
         {collapsed ? (
-          <ChevronRight className={`w-5 h-5 ${isDarkMode ? 'text-indigo-400' : 'text-indigo-600'}`} />
+          <ChevronRight className={`w-4 h-4 ${isDarkMode ? 'text-indigo-400' : 'text-indigo-600'}`} />
         ) : (
-          <ChevronLeft className={`w-5 h-5 ${isDarkMode ? 'text-indigo-400' : 'text-indigo-600'}`} />
+          <ChevronLeft className={`w-4 h-4 ${isDarkMode ? 'text-indigo-400' : 'text-indigo-600'}`} />
         )}
       </motion.div>
     </motion.button>

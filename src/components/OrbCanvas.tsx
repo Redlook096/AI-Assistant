@@ -25,6 +25,12 @@ export const OrbCanvas = memo(function OrbCanvas({ palette, orbSettings }: OrbCa
 
   // Always render orbs - they're core to the design
 
+  const sizeMultiplier = orbSettings.orbSize || 1.0
+  const leftOrbSize = 600 * sizeMultiplier
+  const centerOrbSize = 1000 * sizeMultiplier
+  const rightOrbSize = 600 * sizeMultiplier
+  const sideOrbOffset = 200 * sizeMultiplier
+
   return (
     <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
       {/* Left Orb */}
@@ -37,7 +43,7 @@ export const OrbCanvas = memo(function OrbCanvas({ palette, orbSettings }: OrbCa
         }}
         transition={{ type: 'spring', stiffness: 100, damping: 20 }}
       >
-        <div className="w-[600px] h-[600px] -ml-[200px]">
+        <div style={{ width: `${leftOrbSize}px`, height: `${leftOrbSize}px`, marginLeft: `-${sideOrbOffset}px` }}>
           <Orb
             palette={palette}
             animationSpeedHue={orbSettings.speed * 0.8}
@@ -55,7 +61,7 @@ export const OrbCanvas = memo(function OrbCanvas({ palette, orbSettings }: OrbCa
         }}
         transition={{ type: 'spring', stiffness: 100, damping: 20 }}
       >
-        <div className="w-[1000px] h-[1000px]">
+        <div style={{ width: `${centerOrbSize}px`, height: `${centerOrbSize}px` }}>
           <Orb
             palette={palette}
             animationSpeedHue={orbSettings.speed}
@@ -73,7 +79,7 @@ export const OrbCanvas = memo(function OrbCanvas({ palette, orbSettings }: OrbCa
         }}
         transition={{ type: 'spring', stiffness: 100, damping: 20 }}
       >
-        <div className="w-[600px] h-[600px] -mr-[200px]">
+        <div style={{ width: `${rightOrbSize}px`, height: `${rightOrbSize}px`, marginRight: `-${sideOrbOffset}px` }}>
           <Orb
             palette={palette}
             animationSpeedHue={orbSettings.speed * 0.8}

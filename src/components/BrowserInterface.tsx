@@ -103,16 +103,40 @@ export function BrowserInterface({ theme }: BrowserInterfaceProps) {
     setAiInput('')
     setIsAiLoading(true)
 
-    setTimeout(() => {
+    try {
+      const response = await fetch('http://localhost:3001/api/browser-search', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          query: aiInput,
+          url: activeTab?.url || undefined
+        }),
+      })
+
+      const data = await response.json()
+      
       const aiResponse: Message = {
         id: (Date.now() + 1).toString(),
         role: 'assistant',
-        content: `I can help you browse and understand web content! Currently viewing: ${activeTab?.url || 'No page loaded'}.\n\nFor full AI-powered browsing capabilities, this feature would integrate with the backend API to:\n\n• Analyze webpage content\n• Answer questions about what you're viewing\n• Suggest related pages\n• Summarize long articles\n• Extract key information\n\nWould you like to learn more about any specific aspect?`,
+        content: data.answer || data.summary || 'Sorry, I couldn\'t process that request.',
         timestamp: new Date()
       }
+      
       setAiMessages(prev => [...prev, aiResponse])
+    } catch (error) {
+      console.error('Browser search error:', error)
+      const errorResponse: Message = {
+        id: (Date.now() + 1).toString(),
+        role: 'assistant',
+        content: 'Sorry, I encountered an error while processing your request. Please try again.',
+        timestamp: new Date()
+      }
+      setAiMessages(prev => [...prev, errorResponse])
+    } finally {
       setIsAiLoading(false)
-    }, 1500)
+    }
   }
 
   return (

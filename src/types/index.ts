@@ -58,6 +58,7 @@ export interface OrbSettings {
   enabled: boolean
   speed: number
   opacity: number
+  orbSize: number
   preset: 'theme' | 'cosmic' | 'ocean' | 'forest' | 'sunset' | 'fire'
   orbType: 'custom' | 'react-ai'
 }

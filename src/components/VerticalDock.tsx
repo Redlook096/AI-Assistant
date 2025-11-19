@@ -80,7 +80,7 @@ export function VerticalDock({ currentMode, onModeChange, collapsed, onToggleCol
                 className={`aspect-square rounded-2xl smooth-transition ${
                   isActive
                     ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/50'
-                    : `hover-lift ${themeSettings.darkMode ? 'text-gray-300 hover:text-white' : 'text-gray-700 hover:text-gray-900'}`
+                    : `hover-lift ${themeSettings.darkMode ? 'bg-white/5 text-gray-300 hover:bg-white/10 hover:text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200 hover:text-gray-900'}`
                 }`}
                 onClick={() => onModeChange(item.id)}
               >
@@ -107,7 +107,7 @@ export function VerticalDock({ currentMode, onModeChange, collapsed, onToggleCol
         className='fixed top-1/2 -translate-y-1/2 z-50'
         initial={false}
         animate={{
-          left: collapsed ? 8 : 96,
+          left: collapsed ? 8 : 92,
         }}
         transition={{
           type: 'spring',
@@ -116,7 +116,7 @@ export function VerticalDock({ currentMode, onModeChange, collapsed, onToggleCol
           mass: 1,
         }}
       >
-        <SidebarToggle collapsed={collapsed} onToggle={onToggleCollapsed} />
+        <SidebarToggle collapsed={collapsed} onToggle={onToggleCollapsed} darkMode={themeSettings.darkMode} />
       </motion.div>
     </>
   )

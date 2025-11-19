@@ -2,6 +2,8 @@ import 'dotenv/config'
 import express from 'express'
 import cors from 'cors'
 import OpenAI from 'openai'
+import axios from 'axios'
+import * as cheerio from 'cheerio'
 
 const apiKey = process.env.OPENAI_API_KEY
 if (!apiKey) {
@@ -33,6 +35,75 @@ app.post('/api/chat', async (req, res) => {
     })
   } catch (error: any) {
     console.error('Chat error:', error)
+    res.status(500).json({ error: error.message })
+  }
+})
+
+app.post('/api/browser-search', async (req, res) => {
+  try {
+    const { query, url } = req.body
+
+    // If URL is provided, scrape it directly
+    if (url) {
+      
+      try {
+        const { data } = await axios.get(url, { timeout: 10000 })
+        const $ = cheerio.load(data)
+        
+        // Extract title and main content
+        const title = $('title').text() || $('h1').first().text()
+        const bodyText = $('body').text().replace(/\s+/g, ' ').trim().slice(0, 3000)
+        
+        // Use AI to summarize the content
+        const completion = await openai.chat.completions.create({
+          model: 'gpt-5',
+          messages: [
+            { 
+              role: 'system', 
+              content: 'You are a helpful browser assistant. Summarize and explain web content clearly and concisely.'
+            },
+            { 
+              role: 'user', 
+              content: `Analyze and summarize this webpage:\n\nTitle: ${title}\n\nContent: ${bodyText}\n\nProvide a clear summary and key points.`
+            }
+          ],
+          max_completion_tokens: 1000,
+        })
+
+        res.json({
+          title,
+          summary: completion.choices[0].message.content,
+          url
+        })
+      } catch (scrapeError: any) {
+        res.status(500).json({ error: `Failed to scrape URL: ${scrapeError.message}` })
+      }
+    } else if (query) {
+      // If query is provided, use AI to answer it (simulating web search)
+      const completion = await openai.chat.completions.create({
+        model: 'gpt-5',
+        messages: [
+          { 
+            role: 'system', 
+            content: 'You are an AI-powered search assistant. Provide helpful, accurate, and well-structured answers to user queries. Include relevant information and cite general knowledge sources when applicable.'
+          },
+          { 
+            role: 'user', 
+            content: query
+          }
+        ],
+        max_completion_tokens: 1500,
+      })
+
+      res.json({
+        query,
+        answer: completion.choices[0].message.content
+      })
+    } else {
+      res.status(400).json({ error: 'Please provide either a URL or search query' })
+    }
+  } catch (error: any) {
+    console.error('Browser search error:', error)
     res.status(500).json({ error: error.message })
   }
 })

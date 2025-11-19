@@ -1,14 +1,13 @@
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { Moon, Sun, ChevronLeft, ChevronRight } from 'lucide-react'
 import { orbPresets } from '../lib/orb-presets'
-import { useOrb, useAnimationDuration } from '../contexts/OrbContext'
+import { useOrb } from '../contexts/OrbContext'
 import { Orb } from 'react-ai-orb'
 import { CustomOrb } from './CustomOrb'
 import { useState, useRef, useEffect } from 'react'
 
 export function SettingsInterface() {
   const { orbSettings, setOrbSettings, themeSettings, setThemeSettings, getGlassStyle } = useOrb()
-  const getDuration = useAnimationDuration()
   const [carouselIndex, setCarouselIndex] = useState(0)
   const presetKeys = Object.keys(orbPresets)
   const scrollContainerRef = useRef<HTMLDivElement>(null)
@@ -18,7 +17,7 @@ export function SettingsInterface() {
     if (currentIndex !== -1) {
       setCarouselIndex(currentIndex)
     }
-  }, [orbSettings.preset])
+  }, [orbSettings.preset, presetKeys])
   
   const handleNext = () => {
     const nextIndex = (carouselIndex + 1) % presetKeys.length
@@ -189,149 +188,114 @@ export function SettingsInterface() {
           </div>
         </motion.div>
 
-        {/* Orb Styles - iOS Style Carousel */}
+        {/* Orb Styles - Modern Horizontal Strip */}
         <motion.div
           initial={{ y: 20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ delay: 0.3 / themeSettings.animationSpeed }}
         >
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center justify-between mb-3">
             <h3 className={`text-sm font-semibold uppercase tracking-wider ${themeSettings.darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
-              Orb Style
+              Orb Styles
             </h3>
             <div className="flex items-center gap-2">
               <motion.button
                 onClick={handlePrev}
-                className={`p-2 rounded-full ${themeSettings.darkMode ? 'bg-gray-700 hover:bg-gray-600' : 'bg-gray-200 hover:bg-gray-300'} transition-colors`}
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.9 }}
+                className={`p-1.5 rounded-lg ${themeSettings.darkMode ? 'bg-gray-700/50 hover:bg-gray-600' : 'bg-gray-200 hover:bg-gray-300'} transition-colors`}
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
               >
-                <ChevronLeft className={`h-4 w-4 ${themeSettings.darkMode ? 'text-white' : 'text-gray-900'}`} />
+                <ChevronLeft className={`h-3.5 w-3.5 ${themeSettings.darkMode ? 'text-white' : 'text-gray-900'}`} />
               </motion.button>
-              <span className={`text-xs ${themeSettings.darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
-                {carouselIndex + 1} / {presetKeys.length}
-              </span>
               <motion.button
                 onClick={handleNext}
-                className={`p-2 rounded-full ${themeSettings.darkMode ? 'bg-gray-700 hover:bg-gray-600' : 'bg-gray-200 hover:bg-gray-300'} transition-colors`}
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.9 }}
+                className={`p-1.5 rounded-lg ${themeSettings.darkMode ? 'bg-gray-700/50 hover:bg-gray-600' : 'bg-gray-200 hover:bg-gray-300'} transition-colors`}
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
               >
-                <ChevronRight className={`h-4 w-4 ${themeSettings.darkMode ? 'text-white' : 'text-gray-900'}`} />
+                <ChevronRight className={`h-3.5 w-3.5 ${themeSettings.darkMode ? 'text-white' : 'text-gray-900'}`} />
               </motion.button>
             </div>
           </div>
           
-          {/* Main Carousel */}
-          <div className="relative overflow-hidden rounded-3xl" style={getGlassStyle(0.8)}>
-            <div className="relative h-80">
-              <AnimatePresence mode="wait">
-                {presetKeys.map((key, index) => {
-                  if (index !== carouselIndex) return null
-                  const preset = orbPresets[key]
-                  
-                  return (
-                    <motion.div
-                      key={key}
-                      initial={{ opacity: 0, x: 100 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: -100 }}
-                      transition={{ 
-                        type: 'spring',
-                        stiffness: 260,
-                        damping: 20
-                      }}
-                      className="absolute inset-0"
-                    >
-                      <div className={`relative h-full flex flex-col items-center justify-center ${
-                        themeSettings.darkMode 
-                          ? 'bg-gradient-to-br from-gray-800 to-gray-900'
-                          : 'bg-gradient-to-br from-gray-50 to-gray-100'
-                      }`}>
-                        {/* Large Orb Preview */}
-                        <div className="relative w-64 h-64 flex items-center justify-center">
-                          <Orb 
-                            palette={preset.palette} 
-                            animationSpeedHue={0}
-                          />
-                        </div>
-                        
-                        {/* Orb Name */}
-                        <motion.div 
-                          className={`mt-6 px-6 py-3 rounded-2xl backdrop-blur-xl shadow-lg ${themeSettings.darkMode ? 'bg-black/60' : 'bg-white/80'}`}
-                          initial={{ opacity: 0, y: 20 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ delay: 0.1 }}
-                        >
-                          <h4 className={`text-2xl font-semibold ${themeSettings.darkMode ? 'text-white' : 'text-gray-900'}`}>
-                            {preset.name}
-                          </h4>
-                        </motion.div>
+          {/* Horizontal Scrollable Orb Strip */}
+          <div className="relative overflow-hidden rounded-2xl p-3" style={getGlassStyle(0.6)}>
+            <div 
+              ref={scrollContainerRef}
+              className="flex gap-3 overflow-x-auto pb-2 scrollbar-thin scrollbar-thumb-gray-300"
+            >
+              {presetKeys.map((key, index) => {
+                const preset = orbPresets[key]
+                const isActive = orbSettings.preset === key
+                
+                return (
+                  <motion.button
+                    key={key}
+                    onClick={() => {
+                      setCarouselIndex(index)
+                      setOrbSettings({ preset: key as any })
+                    }}
+                    className={`relative flex-shrink-0 flex flex-col items-center gap-2 p-3 rounded-xl transition-all ${
+                      isActive
+                        ? themeSettings.darkMode 
+                          ? 'bg-white/10 ring-2 ring-indigo-500 shadow-lg' 
+                          : 'bg-white ring-2 ring-indigo-500 shadow-lg'
+                        : themeSettings.darkMode
+                          ? 'bg-white/5 hover:bg-white/8'
+                          : 'bg-gray-50 hover:bg-gray-100'
+                    }`}
+                    whileHover={{ y: -2 }}
+                    whileTap={{ scale: 0.98 }}
+                  >
+                    <div className="w-16 h-16 flex items-center justify-center">
+                      <div className="scale-150">
+                        <Orb 
+                          palette={preset.palette} 
+                          animationSpeedHue={0}
+                        />
                       </div>
-                    </motion.div>
-                  )
-                })}
-              </AnimatePresence>
-            </div>
-            
-            {/* Carousel Indicators */}
-            <div className="absolute bottom-4 left-0 right-0 flex justify-center gap-2">
-              {presetKeys.map((key, index) => (
-                <motion.button
-                  key={key}
-                  onClick={() => {
-                    setCarouselIndex(index)
-                    setOrbSettings({ preset: key as any })
-                  }}
-                  className={`h-2 rounded-full transition-all ${
-                    index === carouselIndex 
-                      ? 'w-8 bg-indigo-500' 
-                      : 'w-2 bg-gray-400/50 hover:bg-gray-400'
-                  }`}
-                  whileHover={{ scale: 1.2 }}
-                  whileTap={{ scale: 0.9 }}
-                />
-              ))}
+                    </div>
+                    <span className={`text-xs font-medium ${themeSettings.darkMode ? 'text-white' : 'text-gray-900'}`}>
+                      {preset.name}
+                    </span>
+                  </motion.button>
+                )
+              })}
             </div>
           </div>
-          
-          {/* Thumbnail Strip */}
-          <div className="mt-4 flex gap-2 overflow-x-auto pb-2 scrollbar-thin scrollbar-thumb-gray-300" ref={scrollContainerRef}>
-            {presetKeys.map((key, index) => {
-              const preset = orbPresets[key]
-              const isActive = index === carouselIndex
-              
-              return (
-                <motion.button
-                  key={key}
-                  onClick={() => {
-                    setCarouselIndex(index)
-                    setOrbSettings({ preset: key as any })
-                  }}
-                  className={`relative flex-shrink-0 w-20 h-20 rounded-xl overflow-hidden transition-all ${
-                    isActive
-                      ? 'ring-2 ring-indigo-500 shadow-lg scale-110'
-                      : 'opacity-60 hover:opacity-100 hover:scale-105'
-                  }`}
-                  style={getGlassStyle(0.6)}
-                  whileHover={{ y: -4 }}
-                  whileTap={{ scale: 0.95 }}
-                >
-                  <div className={`relative h-full flex items-center justify-center ${
-                    themeSettings.darkMode 
-                      ? 'bg-gradient-to-br from-gray-800 to-gray-900'
-                      : 'bg-gradient-to-br from-gray-50 to-gray-100'
-                  }`}>
-                    <div className="scale-125">
-                      <Orb 
-                        palette={preset.palette} 
-                        animationSpeedHue={0}
-                      />
-                    </div>
-                  </div>
-                </motion.button>
-              )
-            })}
+        </motion.div>
+
+        {/* Orb Size Slider */}
+        <motion.div
+          initial={{ y: 20, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ delay: 0.35 / themeSettings.animationSpeed }}
+          style={getGlassStyle(0.8)}
+          className="rounded-3xl p-6 shadow-lg"
+        >
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h3 className={`text-lg font-semibold ${themeSettings.darkMode ? 'text-white' : 'text-gray-900'}`}>Orb Size</h3>
+              <p className={`text-sm ${themeSettings.darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
+                Adjust the size of the background orbs
+              </p>
+            </div>
+            <span className={`text-sm font-mono ${themeSettings.darkMode ? 'text-indigo-400' : 'text-indigo-600'}`}>
+              {Math.round((orbSettings.orbSize || 1.0) * 100)}%
+            </span>
+          </div>
+          <input
+            type="range"
+            min="0.5"
+            max="1.5"
+            step="0.1"
+            value={orbSettings.orbSize || 1.0}
+            onChange={(e) => setOrbSettings({ orbSize: parseFloat(e.target.value) })}
+            className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer dark:bg-gray-700 accent-indigo-500"
+          />
+          <div className="flex justify-between mt-2">
+            <span className={`text-xs ${themeSettings.darkMode ? 'text-gray-500' : 'text-gray-400'}`}>Small</span>
+            <span className={`text-xs ${themeSettings.darkMode ? 'text-gray-500' : 'text-gray-400'}`}>Large</span>
           </div>
         </motion.div>
 

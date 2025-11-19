@@ -16,6 +16,7 @@ const DEFAULT_ORB_SETTINGS: OrbSettings = {
   enabled: true,
   speed: 0.5,
   opacity: 0.4,
+  orbSize: 1.0,
   preset: 'theme',
   orbType: 'custom'
 }
