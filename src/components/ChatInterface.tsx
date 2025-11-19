@@ -1,6 +1,6 @@
 import { useRef, useEffect } from 'react'
 import { motion } from 'framer-motion'
-import { Loader2, Sparkles } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter'
 import { oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism'
@@ -41,10 +41,7 @@ export function ChatInterface({ theme, messages, isLoading }: ChatInterfaceProps
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
             >
-              <div className={`rounded-full bg-gradient-to-br ${theme.orbGradient} p-6 shadow-lg`}>
-                <Sparkles className="h-12 w-12 text-white" />
-              </div>
-              <h2 className={`mt-6 text-2xl font-light ${themeSettings.darkMode ? 'text-white' : 'text-gray-900'}`}>
+              <h2 className={`text-2xl font-light ${themeSettings.darkMode ? 'text-white' : 'text-gray-900'}`}>
                 How can I help you today?
               </h2>
               <p className={`mt-2 text-sm ${themeSettings.darkMode ? 'text-gray-400' : 'text-gray-600'}`}>

@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { Sparkles, Moon, Sun } from 'lucide-react'
+import { Moon, Sun } from 'lucide-react'
 import { orbPresets } from '../lib/orb-presets'
 import { useOrb, useAnimationDuration } from '../contexts/OrbContext'
 import { Orb } from 'react-ai-orb'
@@ -22,15 +22,9 @@ export function SettingsInterface() {
           initial={{ y: -20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ delay: 0.1 / themeSettings.animationSpeed }}
-          className="flex items-center gap-4"
         >
-          <div className={`rounded-3xl p-4 ${themeSettings.darkMode ? 'bg-indigo-500/20' : 'bg-gradient-to-br from-indigo-400/10 to-purple-400/10'} backdrop-blur-sm`}>
-            <Sparkles className={`h-8 w-8 ${themeSettings.darkMode ? 'text-indigo-400' : 'text-indigo-600'}`} />
-          </div>
-          <div>
-            <h2 className={`text-3xl font-semibold ${themeSettings.darkMode ? 'text-white' : 'text-gray-900'}`}>Settings</h2>
-            <p className={`text-sm ${themeSettings.darkMode ? 'text-gray-400' : 'text-gray-600'}`}>Customize your AI experience</p>
-          </div>
+          <h2 className={`text-3xl font-semibold ${themeSettings.darkMode ? 'text-white' : 'text-gray-900'}`}>Settings</h2>
+          <p className={`text-sm ${themeSettings.darkMode ? 'text-gray-400' : 'text-gray-600'}`}>Customize your AI experience</p>
         </motion.div>
       </div>
 
