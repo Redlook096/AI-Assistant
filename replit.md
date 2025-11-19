@@ -42,6 +42,41 @@ The application utilizes a React 18 frontend with TypeScript, Vite for bundling,
 - **Customizable Orbs:** `react-ai-orb` integration (v1.0.13) with 6 presets, adjustable speed and opacity (minimum 20%), horizontal 3-orb layout, and live previews. Orbs use flat OrbPalette structure matching library API expectations.
 - **Theme Customization:** Comprehensive settings for appearance, orb characteristics, and advanced UI elements (glass intensity, animation speed, font family/size). Includes opacity safeguards to maintain orb visibility.
 
+## Recent Changes (November 19, 2025)
+### Professional Production-Ready Release
+- **OpenAI Integration:** Fully integrated OpenAI API throughout all features (Chat, Vibe Coder) with proper error handling and streaming responses
+- **Dark/Light Mode System:** Complete dark mode implementation with:
+  - Context-based theme management (`isDarkMode` in OrbContext)
+  - HTML class toggling for global dark mode state
+  - Adaptive glassmorphism (lighter in dark mode, darker in light mode)
+  - All components updated for full dark/light support
+- **Simplified Settings UI:** Redesigned to minimalist iOS style with only essential controls:
+  - Theme Mode toggle (Dark/Light with smooth transitions)
+  - Orb Type selector (Custom CSS vs React AI Orb)
+  - Orb Style presets with live visual previews
+  - Removed clutter and advanced settings for cleaner UX
+- **Professional Intro Animation:** Completely redesigned 3.3s sequence:
+  - Blank screen start (0-0.8s) for dramatic impact
+  - Smooth "AI" text fade-in with elegant animation (0.8-2.5s)
+  - Seamless transition to docked state (2.5-3.3s)
+  - Fixed orb sizing to consistent 80px for both Custom and React AI orbs
+- **Sidebar Functionality:** Verified collapse/expand works perfectly (48px collapsed, 80px expanded with smooth transitions)
+- **Production Polish:** All AI features tested and working, glassmorphic UI throughout, smooth animations, professional aesthetic
+
+### Technical Implementation
+- Updated OrbContext with `isDarkMode` state and `toggleTheme()` method
+- Enhanced `getGlassStyle()` to adapt dynamically to dark/light modes
+- Fixed all component dark mode styling (Chat, Settings, Dock, VoiceCall, VibeCoder)
+- Standardized orb rendering at 80px for visual consistency
+- Backend Express server properly configured with CORS and OpenAI integration
+- Environment variable management with .env file (NOTE: .env in .gitignore but previously committed - see Security Alert below)
+
+### Security Alert
+**CRITICAL:** The .env file containing the OpenAI API key was previously committed to the repository. While it's now in .gitignore (preventing future commits), the key in git history is exposed. **Action Required:**
+1. Rotate the OpenAI API key immediately at platform.openai.com
+2. Update the new key in your .env file
+3. Consider using git filter-branch or BFG Repo-Cleaner to remove .env from git history if sharing this repository
+
 ## Recent Changes (November 18, 2025)
 ### Major UI Overhaul & iOS/AI Polish
 - **Removed Intro Text:** Intro animation now shows only animated orb (no "AI Assistant" text) per user feedback
@@ -57,11 +92,6 @@ The application utilizes a React 18 frontend with TypeScript, Vite for bundling,
 - Improved spring physics configuration for smoother animations
 - Updated getGlassStyle() for lighter, more iOS-like frosted glass effects
 - Fixed TypeScript errors in new components (motion package type assertions)
-
-### Known Issues (In Progress)
-- Orb scaling animation from intro→docked state needs tuning
-- Intro completion timing occasionally inconsistent during HMR (hot module replacement)
-- Need to verify full orb transition flow works correctly
 
 ## Recent Changes (November 17, 2025)
 ### Horizontal Orb Implementation
