@@ -20,14 +20,14 @@ This project is a professional, cinematic desktop AI assistant application lever
 The application utilizes a React 18 frontend with TypeScript, Vite for bundling, and Tailwind CSS for styling. Animations are handled by Framer Motion, complemented by `react-ai-orb` for background effects and Radix UI for accessible components. The UI features a vertical dock navigation inspired by Apple's design, iOS-like bottom-docked input bars, and a high-contrast light theme with pervasive glassmorphism. All UI elements respond dynamically to theme and animation speed settings, providing a consistent and customizable user experience. A separate Express.js backend handles secure OpenAI API interactions. Architectural decisions prioritize modularity, performance, and portability, ensuring the application is production-ready and easily deployable.
 
 ### UI/UX Decisions
-- **Horizontal 3-Orb Layout:** Cinematic orb display with center orb (320px base) and side orbs (220px base) arranged horizontally with 0.85 multiplier, creating an ambient background effect that enhances rather than dominates the interface. Enhanced parallax effects with mouse tracking. Orbs always render with minimum 20% opacity.
-- **Cinematic Intro:** A 5-stage animation sequence transitions orbs and text smoothly into the main app.
+- **Horizontal 3-Orb Layout:** Professional orb display with reduced sizes for better balance - center orb (160px base) and side orbs (110px base) arranged horizontally with 0.85 multiplier, creating a subtle ambient background effect. Hero orb optimized at 300px. Enhanced parallax effects with mouse tracking (±12px). Orbs always render with minimum 20% opacity.
+- **Cinematic Intro:** Simple, elegant fade-in animation (<1s) with "AI Assistant" title. Orb remains visible throughout, no complex phases or particle effects. Clean, professional first impression.
 - **Navigation:** Apple-style vertical dock with magnification, glassmorphism, and icon-based navigation. Independent sidebar toggle button remains visible at fixed positions (16px collapsed, 92px expanded) with enhanced glow effects, ambient pulsing ring, and premium 52px sizing.
 - **Input Design:** Bottom-docked, iOS-like input bars with auto-resize textareas and glassmorphic styling.
 - **Theming:** Centralized `OrbContext` providing 6 light themes, comprehensive orb customization, and advanced settings with opacity clamping.
 - **Aesthetics:** High contrast, WCAG AA compliant light theme with `gray-900` text, dynamically styled glassmorphic elements, and theme-aware gradients.
 - **Animations:** Extensive use of Framer Motion for transitions, micro-interactions, message reveals, and tab switches, all scalable via a global animation speed setting. Enhanced parallax orb effects with mouse tracking.
-- **Chat Welcome Text:** Positioned with pt-[20vh] and min-h-[75vh] to provide proper vertical spacing without centering, creating a balanced, professional layout.
+- **Chat Welcome Text:** Positioned with pt-[32vh] and min-h-[75vh] to provide enhanced vertical spacing, creating a more balanced and professional layout with better use of screen real estate.
 - **Sidebar Collapse Button:** Premium 52px button positioned independently from dock animation, featuring iOS animations, gradient borders, ambient glow ring, pulsing effects, and enhanced rotation on interaction.
 - **Home Page Layout:** Optimized for responsive design, preventing orb overlap and featuring redesigned card buttons with dark theme aesthetic and hover animations.
 - **Browser Features:** Includes persistent browsing history, an offline Dinosaur game, and a comprehensive settings panel with mutual exclusivity for active panels.
@@ -43,9 +43,9 @@ The application utilizes a React 18 frontend with TypeScript, Vite for bundling,
 - **Security:** `.env` file for environment variables, with a critical note on API key exposure in git history requiring rotation.
 
 ### Feature Specifications
-- **Chat Interface:** Full conversational AI with GPT-5, Markdown support, message history, and error handling.
+- **Chat Interface:** Full conversational AI with GPT-5, Markdown support, message history, and comprehensive error handling.
 - **Voice Call Mode:** UI-only implementation with interactive visuals and status indicators.
-- **Vibe Coder:** Elite AI code generation with enhanced system prompts, split-screen interface, multiple file tabs, and syntax highlighting.
+- **Vibe Coder:** Elite AI code generation with lovable.dev-inspired split-screen layout - chat/messages on left, code editor with file browser and live preview on right. Fully responsive with vertical stacking on mobile (<1024px). Auto-shows preview when code is generated, with toggle control for user preference.
 - **Customizable Orbs:** `react-ai-orb` integration with 6 presets, adjustable speed and opacity, horizontal 3-orb layout, and live previews.
 - **Theme Customization:** Comprehensive settings for appearance, orb characteristics, and advanced UI elements.
 - **Browser Interface:** Implemented with full history tracking, browser settings, and an integrated Dinosaur Game.
