@@ -179,53 +179,59 @@ export function BrowserInterface({ theme }: BrowserInterfaceProps) {
 
   return (
     <motion.div
-      initial={{ opacity: 0, x: 20 }}
-      animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: -20 }}
-      transition={{ duration: 0.3 / themeSettings.animationSpeed }}
-      className="flex h-full flex-col gap-3 p-4 pb-32"
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -10 }}
+      transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+      className="flex h-full flex-col gap-4 p-6 pb-32"
     >
-      <div style={getGlassStyle(themeSettings.glassIntensity)} className="flex w-full flex-col rounded-2xl overflow-hidden shadow-xl hover-lift">
-        {/* Tabs Bar - Enhanced Browser-like UI */}
-        <div className={`border-b px-2 py-2 ${themeSettings.darkMode ? 'border-gray-700 bg-gray-900/95' : 'border-gray-200/80 bg-gray-100/50'}`}>
-          <div className="flex items-center gap-1 overflow-x-auto scrollbar-thin scrollbar-thumb-gray-300">
+      <div 
+        style={getGlassStyle(themeSettings.glassIntensity)} 
+        className={`flex w-full flex-col rounded-3xl overflow-hidden shadow-2xl border ${
+          themeSettings.darkMode ? 'border-gray-700/50' : 'border-gray-200/50'
+        }`}
+      >
+        {/* iOS-style Tabs Bar */}
+        <div className={`px-3 py-2.5 ${themeSettings.darkMode ? 'bg-gray-900/60 backdrop-blur-2xl' : 'bg-white/60 backdrop-blur-2xl'}`}>
+          <div className="flex items-center gap-2 overflow-x-auto scrollbar-thin scrollbar-thumb-gray-300">
             {tabs.map((tab, index) => (
               <motion.button
                 key={tab.id}
                 onClick={() => setActiveTabId(tab.id)}
-                className={`group relative flex items-center gap-2 px-4 py-2 rounded-t-xl text-xs whitespace-nowrap transition-all min-w-[140px] max-w-[200px] ${
+                className={`group relative flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-xs font-medium whitespace-nowrap transition-all min-w-[150px] max-w-[220px] ${
                   activeTabId === tab.id
                     ? themeSettings.darkMode 
-                      ? 'bg-gray-800 text-white shadow-sm border-t-2 border-indigo-500' 
-                      : 'bg-white text-gray-900 shadow-sm border-t-2 border-indigo-500'
+                      ? 'bg-gray-800/90 text-white shadow-lg border border-indigo-500/50' 
+                      : 'bg-white/90 text-gray-900 shadow-lg border border-indigo-400/50'
                     : themeSettings.darkMode 
-                      ? 'bg-transparent text-gray-400 hover:bg-gray-800/60 hover:text-gray-300' 
-                      : 'bg-transparent text-gray-600 hover:bg-white/60 hover:text-gray-800'
+                      ? 'bg-gray-800/40 text-gray-400 hover:bg-gray-800/70 hover:text-gray-200' 
+                      : 'bg-gray-100/40 text-gray-600 hover:bg-white/70 hover:text-gray-900'
                 }`}
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.05, type: 'spring', stiffness: 300, damping: 25 }}
-                whileHover={{ y: -1 }}
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: index * 0.04, type: 'spring', stiffness: 400, damping: 28 }}
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
               >
                 {tab.isLoading ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin flex-shrink-0" />
                 ) : (
                   <Globe className="h-3.5 w-3.5 flex-shrink-0" />
                 )}
-                <span className="flex-1 truncate font-normal">{tab.title}</span>
+                <span className="flex-1 truncate">{tab.title}</span>
                 {tabs.length > 1 && (
                   <motion.button
                     onClick={(e) => {
                       e.stopPropagation()
                       closeTab(tab.id)
                     }}
-                    className={`ml-1 rounded-full p-0.5 transition-all ${
+                    className={`ml-1 rounded-full p-1 transition-all ${
                       themeSettings.darkMode 
-                        ? 'hover:bg-red-500/20 hover:text-red-400' 
-                        : 'hover:bg-red-100 hover:text-red-600'
+                        ? 'hover:bg-red-500/30 hover:text-red-400' 
+                        : 'hover:bg-red-50 hover:text-red-600'
                     } opacity-0 group-hover:opacity-100`}
-                    whileHover={{ scale: 1.15 }}
-                    whileTap={{ scale: 0.9 }}
+                    whileHover={{ scale: 1.2 }}
+                    whileTap={{ scale: 0.85 }}
                   >
                     <X className="h-3 w-3" />
                   </motion.button>
@@ -234,71 +240,92 @@ export function BrowserInterface({ theme }: BrowserInterfaceProps) {
             ))}
             <motion.button
               onClick={createNewTab}
-              className={`flex items-center justify-center p-2 rounded-lg transition-all ${
+              className={`flex items-center justify-center p-2.5 rounded-2xl transition-all ${
                 themeSettings.darkMode 
-                  ? 'bg-gray-800/60 hover:bg-gray-700 text-gray-400 hover:text-white' 
-                  : 'bg-white/60 hover:bg-white text-gray-500 hover:text-gray-900'
+                  ? 'bg-gray-800/60 hover:bg-gray-700/80 text-gray-400 hover:text-white shadow-lg' 
+                  : 'bg-white/60 hover:bg-white/90 text-gray-500 hover:text-gray-900 shadow-lg'
               }`}
-              whileHover={{ scale: 1.08 }}
-              whileTap={{ scale: 0.92 }}
+              whileHover={{ scale: 1.1 }}
+              whileTap={{ scale: 0.9 }}
+              title="New Tab"
             >
-              <Plus className="h-3.5 w-3.5" />
+              <Plus className="h-4 w-4" />
             </motion.button>
           </div>
         </div>
 
-        {/* Navigation Bar - Browser-like UI */}
-        <div className={`flex items-center gap-2 px-4 py-3 border-b ${themeSettings.darkMode ? 'border-gray-700' : 'border-gray-200'}`}>
+        {/* iOS-style Navigation Bar */}
+        <div className={`flex items-center gap-3 px-4 py-3.5 border-b ${
+          themeSettings.darkMode 
+            ? 'border-gray-700/50 bg-gray-900/40 backdrop-blur-xl' 
+            : 'border-gray-200/50 bg-white/40 backdrop-blur-xl'
+        }`}>
           {/* Left: Navigation Controls */}
-          <div className="flex gap-1">
+          <div className="flex gap-1.5">
             <motion.button
-              className={`p-2 rounded-lg ${themeSettings.darkMode ? 'hover:bg-gray-700' : 'hover:bg-gray-100'}`}
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
+              className={`p-2.5 rounded-xl transition-all ${
+                themeSettings.darkMode 
+                  ? 'hover:bg-gray-700/80 text-gray-400 hover:text-white' 
+                  : 'hover:bg-gray-100/80 text-gray-500 hover:text-gray-900'
+              }`}
+              whileHover={{ scale: 1.08 }}
+              whileTap={{ scale: 0.92 }}
               title="Back"
             >
-              <ChevronLeft className="h-4 w-4" />
+              <ChevronLeft className="h-4 w-4" strokeWidth={2.5} />
             </motion.button>
             <motion.button
-              className={`p-2 rounded-lg ${themeSettings.darkMode ? 'hover:bg-gray-700' : 'hover:bg-gray-100'}`}
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
+              className={`p-2.5 rounded-xl transition-all ${
+                themeSettings.darkMode 
+                  ? 'hover:bg-gray-700/80 text-gray-400 hover:text-white' 
+                  : 'hover:bg-gray-100/80 text-gray-500 hover:text-gray-900'
+              }`}
+              whileHover={{ scale: 1.08 }}
+              whileTap={{ scale: 0.92 }}
               title="Forward"
             >
-              <ChevronRight className="h-4 w-4" />
+              <ChevronRight className="h-4 w-4" strokeWidth={2.5} />
             </motion.button>
             <motion.button
               onClick={() => activeTab && navigateToUrl(activeTab.url)}
-              className={`p-2 rounded-lg ${themeSettings.darkMode ? 'hover:bg-gray-700' : 'hover:bg-gray-100'}`}
-              whileHover={{ scale: 1.1, rotate: 180 }}
-              whileTap={{ scale: 0.9 }}
+              className={`p-2.5 rounded-xl transition-all ${
+                themeSettings.darkMode 
+                  ? 'hover:bg-gray-700/80 text-gray-400 hover:text-white' 
+                  : 'hover:bg-gray-100/80 text-gray-500 hover:text-gray-900'
+              }`}
+              whileHover={{ scale: 1.08, rotate: 90 }}
+              whileTap={{ scale: 0.92 }}
               title="Refresh"
             >
-              <RefreshCw className="h-4 w-4" />
+              <RefreshCw className="h-4 w-4" strokeWidth={2.5} />
             </motion.button>
           </div>
 
-          {/* Center: URL Bar */}
+          {/* Center: iOS-style Search Bar */}
           <div className="flex-1 flex items-center gap-2">
-            <div className={`flex-1 flex items-center gap-2 px-4 py-2 rounded-xl ${
-              themeSettings.darkMode ? 'bg-gray-700' : 'bg-gray-100'
+            <div className={`flex-1 flex items-center gap-3 px-4 py-2.5 rounded-2xl transition-all ${
+              themeSettings.darkMode 
+                ? 'bg-gray-800/60 hover:bg-gray-800/80 border border-gray-700/50' 
+                : 'bg-gray-100/60 hover:bg-gray-100/90 border border-gray-200/50'
             }`}>
-              <Search className="h-4 w-4 text-gray-500" />
+              <Search className={`h-4 w-4 ${themeSettings.darkMode ? 'text-gray-500' : 'text-gray-400'}`} strokeWidth={2.5} />
               <input
                 type="text"
                 value={urlInput || activeTab?.url || ''}
                 onChange={(e) => setUrlInput(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && navigateToUrl(urlInput)}
-                placeholder="Search or enter URL..."
-                className={`flex-1 bg-transparent text-xs outline-none ${
-                  themeSettings.darkMode ? 'text-white placeholder-gray-400' : 'text-gray-900 placeholder-gray-500'
+                placeholder="Search or enter website name..."
+                className={`flex-1 bg-transparent text-sm outline-none ${
+                  themeSettings.darkMode 
+                    ? 'text-white placeholder-gray-500' 
+                    : 'text-gray-900 placeholder-gray-500'
                 }`}
               />
             </div>
           </div>
 
           {/* Right: Utility Controls */}
-          <div className="flex gap-1">
+          <div className="flex gap-1.5">
             <motion.button
               onClick={() => {
                 setShowHistoryPanel(!showHistoryPanel)
@@ -307,16 +334,18 @@ export function BrowserInterface({ theme }: BrowserInterfaceProps) {
                   setShowSettingsPanel(false)
                 }
               }}
-              className={`p-2 rounded-lg ${
+              className={`p-2.5 rounded-xl transition-all ${
                 showHistoryPanel 
-                  ? `bg-gradient-to-br ${theme.orbGradient} text-white` 
-                  : themeSettings.darkMode ? 'hover:bg-gray-700' : 'hover:bg-gray-100'
+                  ? `bg-gradient-to-br ${theme.orbGradient} text-white shadow-lg` 
+                  : themeSettings.darkMode 
+                    ? 'hover:bg-gray-700/80 text-gray-400 hover:text-white' 
+                    : 'hover:bg-gray-100/80 text-gray-500 hover:text-gray-900'
               }`}
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
+              whileHover={{ scale: 1.08 }}
+              whileTap={{ scale: 0.92 }}
               title="History"
             >
-              <History className="h-4 w-4" />
+              <History className="h-4 w-4" strokeWidth={2.5} />
             </motion.button>
             <motion.button
               onClick={() => {
@@ -326,16 +355,18 @@ export function BrowserInterface({ theme }: BrowserInterfaceProps) {
                   setShowHistoryPanel(false)
                 }
               }}
-              className={`p-2 rounded-lg ${
+              className={`p-2.5 rounded-xl transition-all ${
                 showSettingsPanel 
-                  ? `bg-gradient-to-br ${theme.orbGradient} text-white` 
-                  : themeSettings.darkMode ? 'hover:bg-gray-700' : 'hover:bg-gray-100'
+                  ? `bg-gradient-to-br ${theme.orbGradient} text-white shadow-lg` 
+                  : themeSettings.darkMode 
+                    ? 'hover:bg-gray-700/80 text-gray-400 hover:text-white' 
+                    : 'hover:bg-gray-100/80 text-gray-500 hover:text-gray-900'
               }`}
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
+              whileHover={{ scale: 1.08 }}
+              whileTap={{ scale: 0.92 }}
               title="Settings"
             >
-              <Settings className="h-4 w-4" />
+              <Settings className="h-4 w-4" strokeWidth={2.5} />
             </motion.button>
             <motion.button
               onClick={() => {
@@ -345,16 +376,18 @@ export function BrowserInterface({ theme }: BrowserInterfaceProps) {
                   setShowSettingsPanel(false)
                 }
               }}
-              className={`p-2 rounded-lg ${
+              className={`p-2.5 rounded-xl transition-all ${
                 showAiPanel 
-                  ? `bg-gradient-to-br ${theme.orbGradient} text-white` 
-                  : themeSettings.darkMode ? 'hover:bg-gray-700' : 'hover:bg-gray-100'
+                  ? `bg-gradient-to-br ${theme.orbGradient} text-white shadow-lg` 
+                  : themeSettings.darkMode 
+                    ? 'hover:bg-gray-700/80 text-gray-400 hover:text-white' 
+                    : 'hover:bg-gray-100/80 text-gray-500 hover:text-gray-900'
               }`}
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
+              whileHover={{ scale: 1.08 }}
+              whileTap={{ scale: 0.92 }}
               title="AI Assistant"
             >
-              <Sparkles className="h-4 w-4" />
+              <Sparkles className="h-4 w-4" strokeWidth={2.5} />
             </motion.button>
           </div>
         </div>
