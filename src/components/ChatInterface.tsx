@@ -37,18 +37,18 @@ export function ChatInterface({ theme, messages, isLoading }: ChatInterfaceProps
         <div className="mx-auto max-w-3xl space-y-4">
           {messages.length === 0 && (
             <motion.div
-              className="flex h-full flex-col items-center justify-center text-center px-6 pt-48 pb-24"
+              className="flex h-full flex-col items-center text-center px-6 pt-20 pb-24"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
             >
               {/* Main content - Positioned with responsive spacing below orb */}
-              <div className="relative z-10 max-w-4xl mx-auto">
+              <div className="relative z-10 max-w-4xl mx-auto w-full">
                 <motion.div
                   initial={{ opacity: 0, y: 40 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.2, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-                  className="text-center mb-10"
+                  className="text-center mb-6"
                 >
                   <h2 
                     className={`text-3xl md:text-4xl font-semibold tracking-tight mb-3 ${
@@ -77,9 +77,9 @@ export function ChatInterface({ theme, messages, isLoading }: ChatInterfaceProps
                   </motion.p>
                 </motion.div>
 
-                {/* Redesigned Dark Theme Cards - Matching provided image */}
+                {/* Redesigned Rounded-Full Buttons - Light Theme Adaptation */}
                 <motion.div
-                  className="grid grid-cols-2 md:grid-cols-4 gap-3 max-w-4xl mx-auto"
+                  className="flex flex-wrap items-center justify-center gap-2 max-w-3xl mx-auto mb-8"
                   initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.5, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
@@ -87,62 +87,44 @@ export function ChatInterface({ theme, messages, isLoading }: ChatInterfaceProps
                   {[
                     { 
                       icon: Camera, 
-                      title: 'Clone a Screenshot',
+                      label: 'Clone a Screenshot',
                     },
                     { 
                       icon: Figma, 
-                      title: 'Import from Figma',
+                      label: 'Import from Figma',
                     },
                     { 
                       icon: Upload, 
-                      title: 'Upload a Project',
+                      label: 'Upload a Project',
                     },
                     { 
                       icon: Layout, 
-                      title: 'Landing Page',
+                      label: 'Landing Page',
                     }
-                  ].map((card, i) => (
+                  ].map((button, i) => (
                     <motion.button
-                      key={card.title}
-                      className={`group relative overflow-hidden rounded-xl px-3 py-4 text-left transition-all duration-300 ${
+                      key={button.label}
+                      type="button"
+                      className={`flex items-center gap-2 px-4 py-2.5 rounded-full border text-xs font-medium transition-all ${
                         themeSettings.darkMode
-                          ? 'bg-gray-800/80 hover:bg-gray-700/90 border border-gray-700/50 hover:border-gray-600'
-                          : 'bg-gray-900/90 hover:bg-gray-800/95 border border-gray-800/50 hover:border-gray-700'
-                      } backdrop-blur-md shadow-lg hover:shadow-xl`}
-                      initial={{ opacity: 0, y: 20, scale: 0.95 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                          ? 'bg-neutral-800 hover:bg-neutral-700 border-neutral-700 text-neutral-300 hover:text-white'
+                          : 'bg-neutral-100 hover:bg-neutral-200 border-neutral-300 text-neutral-700 hover:text-neutral-900'
+                      } shadow-sm hover:shadow-md`}
+                      initial={{ opacity: 0, scale: 0.9 }}
+                      animate={{ opacity: 1, scale: 1 }}
                       transition={{ 
                         delay: 0.6 + (i * 0.08),
-                        duration: 0.5,
+                        duration: 0.4,
                         ease: [0.16, 1, 0.3, 1]
                       }}
                       whileHover={{ 
                         scale: 1.05,
-                        y: -4,
-                        transition: { duration: 0.2, ease: 'easeOut' }
+                        transition: { duration: 0.15 }
                       }}
                       whileTap={{ scale: 0.95 }}
                     >
-                      {/* Subtle gradient overlay on hover */}
-                      <motion.div
-                        className="absolute inset-0 bg-gradient-to-br from-indigo-500/10 via-purple-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                      />
-                      
-                      <div className="relative z-10 flex flex-col gap-3">
-                        <div className={`flex items-center justify-center w-9 h-9 rounded-lg ${
-                          themeSettings.darkMode 
-                            ? 'bg-white/10 group-hover:bg-white/15' 
-                            : 'bg-white/10 group-hover:bg-white/20'
-                        } transition-colors duration-300`}>
-                          <card.icon className="w-5 h-5 text-gray-100" strokeWidth={1.5} />
-                        </div>
-                        
-                        <h3 className={`text-xs font-medium leading-tight ${
-                          themeSettings.darkMode ? 'text-gray-100' : 'text-gray-50'
-                        }`}>
-                          {card.title}
-                        </h3>
-                      </div>
+                      <button.icon className="w-4 h-4" strokeWidth={2} />
+                      <span>{button.label}</span>
                     </motion.button>
                   ))}
                 </motion.div>

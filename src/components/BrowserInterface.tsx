@@ -1,8 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Globe, Search, Plus, X, Loader2, Sparkles, ChevronLeft, ChevronRight, RefreshCw, History, Settings, WifiOff } from 'lucide-react'
+import { Globe, Search, Plus, X, Loader2, Sparkles, ChevronLeft, ChevronRight, RefreshCw, History, Settings } from 'lucide-react'
 import { useOrb } from '../contexts/OrbContext'
-import { DinosaurGame } from './DinosaurGame'
 import type { Message, ThemeColor } from '../types'
 
 type BrowserTab = {
@@ -42,7 +41,6 @@ export function BrowserInterface({ theme }: BrowserInterfaceProps) {
   const [showAiPanel, setShowAiPanel] = useState(false)
   const [showHistoryPanel, setShowHistoryPanel] = useState(false)
   const [showSettingsPanel, setShowSettingsPanel] = useState(false)
-  const [showDinoGame, setShowDinoGame] = useState(false)
   const [browserHistory, setBrowserHistory] = useState<HistoryEntry[]>([])
   const [browserSettings, setBrowserSettings] = useState<BrowserSettings>({
     defaultSearchEngine: 'google',
@@ -188,93 +186,8 @@ export function BrowserInterface({ theme }: BrowserInterfaceProps) {
       className="flex h-full flex-col gap-3 p-4 pb-32"
     >
       <div style={getGlassStyle(themeSettings.glassIntensity)} className="flex w-full flex-col rounded-2xl overflow-hidden shadow-xl hover-lift">
-        <div className={`border-b px-4 py-3 ${themeSettings.darkMode ? 'border-gray-700 bg-gray-800' : 'border-gray-200 bg-gray-50'}`}>
-          <div className="flex items-center justify-between mb-3">
-            <h2 className={`text-base font-light flex items-center gap-2 ${themeSettings.darkMode ? 'text-white' : 'text-gray-900'}`}>
-              <Globe className="h-4 w-4" />
-              AI-Powered Browser
-            </h2>
-            <div className="flex items-center gap-2">
-              <motion.button
-                onClick={() => {
-                  setShowDinoGame(!showDinoGame)
-                  if (!showDinoGame) {
-                    setShowHistoryPanel(false)
-                    setShowSettingsPanel(false)
-                    setShowAiPanel(false)
-                  }
-                }}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs transition-all ${
-                  showDinoGame 
-                    ? `bg-gradient-to-br ${theme.orbGradient} text-white` 
-                    : themeSettings.darkMode ? 'bg-gray-700 text-gray-300 hover:bg-gray-600' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                }`}
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                title="Play Dinosaur Game"
-              >
-                <WifiOff className="h-3 w-3" />
-              </motion.button>
-              <motion.button
-                onClick={() => {
-                  setShowHistoryPanel(!showHistoryPanel)
-                  if (!showHistoryPanel) {
-                    setShowAiPanel(false)
-                    setShowSettingsPanel(false)
-                  }
-                }}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs transition-all ${
-                  showHistoryPanel 
-                    ? `bg-gradient-to-br ${theme.orbGradient} text-white` 
-                    : themeSettings.darkMode ? 'bg-gray-700 text-gray-300 hover:bg-gray-600' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                }`}
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                title="History"
-              >
-                <History className="h-3 w-3" />
-              </motion.button>
-              <motion.button
-                onClick={() => {
-                  setShowSettingsPanel(!showSettingsPanel)
-                  if (!showSettingsPanel) {
-                    setShowAiPanel(false)
-                    setShowHistoryPanel(false)
-                  }
-                }}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs transition-all ${
-                  showSettingsPanel 
-                    ? `bg-gradient-to-br ${theme.orbGradient} text-white` 
-                    : themeSettings.darkMode ? 'bg-gray-700 text-gray-300 hover:bg-gray-600' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                }`}
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                title="Settings"
-              >
-                <Settings className="h-3 w-3" />
-              </motion.button>
-              <motion.button
-                onClick={() => {
-                  setShowAiPanel(!showAiPanel)
-                  if (!showAiPanel) {
-                    setShowHistoryPanel(false)
-                    setShowSettingsPanel(false)
-                  }
-                }}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs transition-all ${
-                  showAiPanel 
-                    ? `bg-gradient-to-br ${theme.orbGradient} text-white` 
-                    : themeSettings.darkMode ? 'bg-gray-700 text-gray-300 hover:bg-gray-600' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                }`}
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-              >
-                <Sparkles className="h-3 w-3" />
-                AI
-              </motion.button>
-            </div>
-          </div>
-
+        {/* Tabs Bar */}
+        <div className={`border-b px-4 py-2 ${themeSettings.darkMode ? 'border-gray-700 bg-gray-800' : 'border-gray-200 bg-gray-50'}`}>
           <div className="flex items-center gap-2 overflow-x-auto scrollbar-thin scrollbar-thumb-gray-300">
             {tabs.map((tab, index) => (
               <motion.button
@@ -322,12 +235,15 @@ export function BrowserInterface({ theme }: BrowserInterfaceProps) {
           </div>
         </div>
 
+        {/* Navigation Bar - Browser-like UI */}
         <div className={`flex items-center gap-2 px-4 py-3 border-b ${themeSettings.darkMode ? 'border-gray-700' : 'border-gray-200'}`}>
+          {/* Left: Navigation Controls */}
           <div className="flex gap-1">
             <motion.button
               className={`p-2 rounded-lg ${themeSettings.darkMode ? 'hover:bg-gray-700' : 'hover:bg-gray-100'}`}
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.9 }}
+              title="Back"
             >
               <ChevronLeft className="h-4 w-4" />
             </motion.button>
@@ -335,6 +251,7 @@ export function BrowserInterface({ theme }: BrowserInterfaceProps) {
               className={`p-2 rounded-lg ${themeSettings.darkMode ? 'hover:bg-gray-700' : 'hover:bg-gray-100'}`}
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.9 }}
+              title="Forward"
             >
               <ChevronRight className="h-4 w-4" />
             </motion.button>
@@ -343,11 +260,13 @@ export function BrowserInterface({ theme }: BrowserInterfaceProps) {
               className={`p-2 rounded-lg ${themeSettings.darkMode ? 'hover:bg-gray-700' : 'hover:bg-gray-100'}`}
               whileHover={{ scale: 1.1, rotate: 180 }}
               whileTap={{ scale: 0.9 }}
+              title="Refresh"
             >
               <RefreshCw className="h-4 w-4" />
             </motion.button>
           </div>
 
+          {/* Center: URL Bar */}
           <div className="flex-1 flex items-center gap-2">
             <div className={`flex-1 flex items-center gap-2 px-4 py-2 rounded-xl ${
               themeSettings.darkMode ? 'bg-gray-700' : 'bg-gray-100'
@@ -365,13 +284,72 @@ export function BrowserInterface({ theme }: BrowserInterfaceProps) {
               />
             </div>
           </div>
+
+          {/* Right: Utility Controls */}
+          <div className="flex gap-1">
+            <motion.button
+              onClick={() => {
+                setShowHistoryPanel(!showHistoryPanel)
+                if (!showHistoryPanel) {
+                  setShowAiPanel(false)
+                  setShowSettingsPanel(false)
+                }
+              }}
+              className={`p-2 rounded-lg ${
+                showHistoryPanel 
+                  ? `bg-gradient-to-br ${theme.orbGradient} text-white` 
+                  : themeSettings.darkMode ? 'hover:bg-gray-700' : 'hover:bg-gray-100'
+              }`}
+              whileHover={{ scale: 1.1 }}
+              whileTap={{ scale: 0.9 }}
+              title="History"
+            >
+              <History className="h-4 w-4" />
+            </motion.button>
+            <motion.button
+              onClick={() => {
+                setShowSettingsPanel(!showSettingsPanel)
+                if (!showSettingsPanel) {
+                  setShowAiPanel(false)
+                  setShowHistoryPanel(false)
+                }
+              }}
+              className={`p-2 rounded-lg ${
+                showSettingsPanel 
+                  ? `bg-gradient-to-br ${theme.orbGradient} text-white` 
+                  : themeSettings.darkMode ? 'hover:bg-gray-700' : 'hover:bg-gray-100'
+              }`}
+              whileHover={{ scale: 1.1 }}
+              whileTap={{ scale: 0.9 }}
+              title="Settings"
+            >
+              <Settings className="h-4 w-4" />
+            </motion.button>
+            <motion.button
+              onClick={() => {
+                setShowAiPanel(!showAiPanel)
+                if (!showAiPanel) {
+                  setShowHistoryPanel(false)
+                  setShowSettingsPanel(false)
+                }
+              }}
+              className={`p-2 rounded-lg ${
+                showAiPanel 
+                  ? `bg-gradient-to-br ${theme.orbGradient} text-white` 
+                  : themeSettings.darkMode ? 'hover:bg-gray-700' : 'hover:bg-gray-100'
+              }`}
+              whileHover={{ scale: 1.1 }}
+              whileTap={{ scale: 0.9 }}
+              title="AI Assistant"
+            >
+              <Sparkles className="h-4 w-4" />
+            </motion.button>
+          </div>
         </div>
 
         <div className="flex-1 flex overflow-hidden">
           <div className="flex-1 flex flex-col">
-            {showDinoGame ? (
-              <DinosaurGame />
-            ) : activeTab?.url ? (
+            {activeTab?.url ? (
               <div className="w-full h-full relative">
                 {activeTab.isLoading ? (
                   <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100">
