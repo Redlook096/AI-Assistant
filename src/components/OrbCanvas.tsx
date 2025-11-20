@@ -24,11 +24,11 @@ export const OrbCanvas = memo(function OrbCanvas({ palette, orbSettings }: OrbCa
   }, [])
 
   // Always render orbs - they're core to the design
-  // Base sizes optimized for ambient background effect
+  // Base sizes optimized for ambient background effect - reduced 50% for professional presentation
   const baseSizes = {
-    center: 320,
-    side: 220,
-    offset: 100
+    center: 160,
+    side: 110,
+    offset: 50
   }
 
   const sizeMultiplier = (orbSettings.orbSize || 1.0) * 0.85

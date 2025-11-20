@@ -37,7 +37,7 @@ export function ChatInterface({ theme, messages, isLoading }: ChatInterfaceProps
         <div className="mx-auto max-w-3xl space-y-4">
           {messages.length === 0 && (
             <motion.div
-              className="flex min-h-[75vh] flex-col items-center text-center px-6 pt-[20vh] pb-24"
+              className="flex min-h-[75vh] flex-col items-center text-center px-6 pt-[32vh] pb-24"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}

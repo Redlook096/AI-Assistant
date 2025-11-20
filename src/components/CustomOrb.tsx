@@ -13,7 +13,7 @@ type CustomOrbProps = {
 }
 
 export function CustomOrb({ 
-  size = 360, 
+  size = 300, 
   palette = {
     primary: '#6366f1',
     secondary: '#a855f7',
@@ -28,8 +28,8 @@ export function CustomOrb({
   const mouseX = useMotionValue(0)
   const mouseY = useMotionValue(0)
   
-  const parallaxX = useSpring(useTransform(mouseX, [-1, 1], [-15, 15]), { stiffness: 100, damping: 20 })
-  const parallaxY = useSpring(useTransform(mouseY, [-1, 1], [-15, 15]), { stiffness: 100, damping: 20 })
+  const parallaxX = useSpring(useTransform(mouseX, [-1, 1], [-12, 12]), { stiffness: 100, damping: 20 })
+  const parallaxY = useSpring(useTransform(mouseY, [-1, 1], [-12, 12]), { stiffness: 100, damping: 20 })
 
   useEffect(() => {
     const controls = animate(hue, 360, {
