@@ -48,64 +48,85 @@ export function VerticalDock({ currentMode, onModeChange, collapsed, onToggleCol
       className='fixed left-6 top-1/2 -translate-y-1/2 z-40'
       initial={false}
       animate={{
-        x: collapsed ? -100 : 0,
+        x: collapsed ? -120 : 0,
+        opacity: collapsed ? 0 : 1,
       }}
       transition={{
         type: 'spring',
-        stiffness: 260,
-        damping: 26,
-        mass: 0.8,
+        stiffness: 300,
+        damping: 30,
+        mass: 1,
       }}
     >
       <div className="relative flex items-center justify-center">
-        {/* Sidebar Dock with smooth fade */}
+        {/* Sidebar Dock with advanced animations */}
         <motion.div
           animate={{
             opacity: collapsed ? 0 : 1,
-            scale: collapsed ? 0.95 : 1,
+            scale: collapsed ? 0.85 : 1,
+            rotateY: collapsed ? -15 : 0,
           }}
           transition={{
             type: 'spring',
-            stiffness: 260,
-            damping: 26,
+            stiffness: 300,
+            damping: 30,
+            mass: 1,
+          }}
+          style={{
+            transformPerspective: 1200,
+            transformStyle: 'preserve-3d',
           }}
         >
           <Dock 
             direction='vertical'
-            magnification={48}
-            distance={80}
+            magnification={52}
+            distance={100}
             panelWidth={72}
-            spring={{ stiffness: 200, damping: 20, mass: 0.1 }}
+            spring={{ stiffness: 260, damping: 25, mass: 0.15 }}
             className="overflow-visible"
             collapsed={collapsed}
           >
-            {dockItems.map((item) => {
+            {dockItems.map((item, index) => {
               const Icon = item.icon
               const isActive = currentMode === item.id
 
               return (
-                <DockItem
+                <motion.div
                   key={item.id}
-                  className={`aspect-square rounded-2xl smooth-transition ${
-                    isActive
-                      ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/50'
-                      : `hover-lift ${themeSettings.darkMode ? 'bg-white/5 text-gray-300 hover:bg-white/10 hover:text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200 hover:text-gray-900'}`
-                  }`}
-                  onClick={() => onModeChange(item.id)}
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ 
+                    opacity: collapsed ? 0 : 1,
+                    x: collapsed ? -30 : 0,
+                  }}
+                  transition={{
+                    type: 'spring',
+                    stiffness: 300,
+                    damping: 30,
+                    delay: collapsed ? 0 : index * 0.03,
+                  }}
                 >
-                  <DockLabel>
-                    {item.title}
-                  </DockLabel>
-                  <DockIcon>
-                    <motion.div
-                      whileHover={{ scale: 1.1 }}
-                      whileTap={{ scale: 0.95 }}
-                      transition={{ duration: 0.15 / themeSettings.animationSpeed }}
-                    >
-                      <Icon className="h-full w-full transition-colors" />
-                    </motion.div>
-                  </DockIcon>
-                </DockItem>
+                  <DockItem
+                    className={`aspect-square rounded-2xl smooth-transition ${
+                      isActive
+                        ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/50'
+                        : `hover-lift ${themeSettings.darkMode ? 'bg-white/5 text-gray-300 hover:bg-white/10 hover:text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200 hover:text-gray-900'}`
+                    }`}
+                    onClick={() => onModeChange(item.id)}
+                  >
+                    <DockLabel>
+                      {item.title}
+                    </DockLabel>
+                    <DockIcon>
+                      <motion.div
+                        whileHover={{ scale: 1.15, rotate: [0, -5, 5, 0] }}
+                        whileTap={{ scale: 0.9 }}
+                        transition={{ duration: 0.2 }}
+                      >
+                        <Icon className="h-full w-full transition-colors" />
+                      </motion.div>
+                    </DockIcon>
+                  </DockItem>
+                </motion.div>
               )
             })}
           </Dock>
@@ -117,12 +138,13 @@ export function VerticalDock({ currentMode, onModeChange, collapsed, onToggleCol
           initial={false}
           animate={{
             right: collapsed ? -60 : -50,
+            scale: collapsed ? 1.1 : 1,
           }}
           transition={{
             type: 'spring',
-            stiffness: 260,
-            damping: 26,
-            mass: 0.8,
+            stiffness: 300,
+            damping: 30,
+            mass: 1,
           }}
         >
           <SidebarToggle collapsed={collapsed} onToggle={onToggleCollapsed} darkMode={themeSettings.darkMode} />
