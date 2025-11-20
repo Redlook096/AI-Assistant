@@ -26,10 +26,10 @@ export const OrbCanvas = memo(function OrbCanvas({ palette, orbSettings }: OrbCa
   // Always render orbs - they're core to the design
 
   const sizeMultiplier = orbSettings.orbSize || 1.0
-  const leftOrbSize = 400 * sizeMultiplier
-  const centerOrbSize = 600 * sizeMultiplier
-  const rightOrbSize = 400 * sizeMultiplier
-  const sideOrbOffset = 150 * sizeMultiplier
+  const leftOrbSize = 280 * sizeMultiplier
+  const centerOrbSize = 420 * sizeMultiplier
+  const rightOrbSize = 280 * sizeMultiplier
+  const sideOrbOffset = 120 * sizeMultiplier
 
   return (
     <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">

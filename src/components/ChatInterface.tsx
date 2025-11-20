@@ -37,13 +37,13 @@ export function ChatInterface({ theme, messages, isLoading }: ChatInterfaceProps
         <div className="mx-auto max-w-3xl space-y-4">
           {messages.length === 0 && (
             <motion.div
-              className="flex h-full flex-col items-center text-center px-6 pt-48 pb-24"
+              className="flex h-full flex-col items-center justify-center text-center px-6 py-24"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
             >
-              {/* Main content - Positioned with responsive spacing below orb */}
-              <div className="relative z-10 max-w-4xl mx-auto w-full">
+              {/* Main content - Centered vertically with slight downward offset */}
+              <div className="relative z-10 max-w-4xl mx-auto w-full" style={{ marginTop: '15vh' }}>
                 <motion.div
                   initial={{ opacity: 0, y: 40 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -51,7 +51,7 @@ export function ChatInterface({ theme, messages, isLoading }: ChatInterfaceProps
                   className="text-center mb-12"
                 >
                   <h2 
-                    className={`text-3xl md:text-4xl font-semibold tracking-tight mb-3 ${
+                    className={`text-3xl md:text-4xl font-semibold tracking-tight mb-4 ${
                       themeSettings.darkMode ? 'text-white' : 'text-gray-900'
                     }`}
                     style={{
@@ -66,7 +66,7 @@ export function ChatInterface({ theme, messages, isLoading }: ChatInterfaceProps
                     How can I help you today?
                   </h2>
                   <motion.p 
-                    className={`text-sm md:text-base max-w-xl mx-auto ${
+                    className={`text-sm md:text-base max-w-xl mx-auto leading-relaxed ${
                       themeSettings.darkMode ? 'text-gray-400' : 'text-gray-600'
                     }`}
                     initial={{ opacity: 0 }}
