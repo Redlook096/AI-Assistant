@@ -1,6 +1,7 @@
 import { memo, useState, useEffect } from 'react'
-import { motion } from 'framer-motion'
+import { motion, AnimatePresence } from 'framer-motion'
 import { Orb } from 'react-ai-orb'
+import { useOrb } from '../contexts/OrbContext'
 import type { OrbPalette, OrbSettings } from '../types'
 
 type OrbCanvasProps = {
@@ -9,6 +10,7 @@ type OrbCanvasProps = {
 }
 
 export const OrbCanvas = memo(function OrbCanvas({ palette, orbSettings }: OrbCanvasProps) {
+  const { showOrb } = useOrb()
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 })
 
   useEffect(() => {
@@ -38,9 +40,16 @@ export const OrbCanvas = memo(function OrbCanvas({ palette, orbSettings }: OrbCa
   const sideOrbOffset = baseSizes.offset * sizeMultiplier
 
   return (
-    <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
-      {/* Left Orb */}
-      <motion.div 
+    <AnimatePresence>
+      {showOrb && (
+        <motion.div 
+          className="fixed inset-0 z-0 pointer-events-none overflow-hidden"
+          initial={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.8, ease: "easeOut" }}
+        >
+          {/* Left Orb */}
+          <motion.div 
         className="absolute left-0 top-1/2 -translate-y-1/2"
         style={{ 
           opacity: orbSettings.opacity * 0.8,
@@ -92,6 +101,8 @@ export const OrbCanvas = memo(function OrbCanvas({ palette, orbSettings }: OrbCa
           />
         </div>
       </motion.div>
-    </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   )
 })

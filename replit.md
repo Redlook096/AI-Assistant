@@ -3,6 +3,16 @@
 ## Overview
 This project is a professional, cinematic desktop AI assistant application leveraging OpenAI's GPT-5. It offers three core interaction modes (Chat, Voice Call, Vibe Coder), features customizable animated orbs, a comprehensive theme system, and robust settings. The application is designed with a "million-dollar AI startup" aesthetic, incorporating an iOS-like design, smooth animations, and high-contrast accessibility. It is 100% portable, designed to run on any hosting platform without Replit-specific dependencies, and aims to provide an engaging, memorable user experience.
 
+## Recent Changes
+- **November 20, 2025:** Completed comprehensive UI/UX polish for sellable product:
+  - Restructured sidebar with collapse button integrated at top (top-4), improved vertical positioning (top: 40%)
+  - Redesigned chat welcome screen with increased spacing (pt-[20vh]) and minimal iOS-like action cards with functional preset prompts
+  - Implemented single slow intro animation (3.5s orbital) centered around orb, replacing multi-stage animation
+  - Added dynamic orb visibility system via OrbContext with smooth fade-out on first message
+  - Implemented background transition from gradient to solid (white/dark-gray) when orb disappears for chat-like aesthetic
+  - Added restoration logic: orb and gradient return when chat becomes empty (chatMessages.length === 0)
+  - Connected action card buttons to chat system for functional preset prompts
+
 ## User Preferences
 - Professional, presentable aesthetic (million-dollar AI startup quality)
 - Cinematic intro sequence with smooth orb transitions
@@ -21,17 +31,18 @@ The application utilizes a React 18 frontend with TypeScript, Vite for bundling,
 
 ### UI/UX Decisions
 - **Horizontal 3-Orb Layout:** Professional orb display with reduced sizes for better balance - center orb (160px base) and side orbs (110px base) arranged horizontally with 0.85 multiplier, creating a subtle ambient background effect. Hero orb optimized at 300px. Enhanced parallax effects with mouse tracking (±12px). Orbs always render with minimum 20% opacity.
-- **Cinematic Intro:** Simple, elegant fade-in animation (<1s) with "AI Assistant" title. Orb remains visible throughout, no complex phases or particle effects. Clean, professional first impression.
-- **Navigation:** Apple-style vertical dock with magnification, glassmorphism, and icon-based navigation. Independent sidebar toggle button remains visible at fixed positions (16px collapsed, 92px expanded) with enhanced glow effects, ambient pulsing ring, and premium 52px sizing.
+- **Cinematic Intro:** Single slow orbital animation (3.5s duration) centered around the orb with subtle pulse and glow effects. Clean, professional, and focused on the orb as the centerpiece. Orb remains visible throughout the intro sequence.
+- **Dynamic Orb Visibility:** Orb smoothly fades out when first message is sent, creating a cleaner chat-focused interface. Background transitions from gradient to solid (white in light mode, gray-900 in dark mode) for traditional chat aesthetic. Orb and gradient automatically restore when chat is cleared or returns to empty state.
+- **Navigation:** Apple-style vertical dock with magnification, glassmorphism, and icon-based navigation. Collapse button integrated at top of sidebar (top-4) with vertical positioning at 40% of screen height for optimal centering and accessibility when collapsed.
 - **Input Design:** Bottom-docked, iOS-like input bars with auto-resize textareas and glassmorphic styling.
-- **Theming:** Centralized `OrbContext` providing 6 light themes, comprehensive orb customization, and advanced settings with opacity clamping.
+- **Theming:** Centralized `OrbContext` providing 6 light themes, comprehensive orb customization, and advanced settings with opacity clamping. Context now manages global showOrb state for seamless orb visibility control across components.
 - **Aesthetics:** High contrast, WCAG AA compliant light theme with `gray-900` text, dynamically styled glassmorphic elements, and theme-aware gradients.
 - **Animations:** Extensive use of Framer Motion for transitions, micro-interactions, message reveals, and tab switches, all scalable via a global animation speed setting. Enhanced parallax orb effects with mouse tracking.
-- **Chat Welcome Text:** Positioned with pt-[32vh] and min-h-[75vh] to provide enhanced vertical spacing, creating a more balanced and professional layout with better use of screen real estate.
-- **Sidebar Collapse Button:** Premium 52px button positioned independently from dock animation, featuring iOS animations, gradient borders, ambient glow ring, pulsing effects, and enhanced rotation on interaction.
+- **Chat Welcome Screen:** Positioned with pt-[20vh] for optimal vertical spacing. Features minimal, monochrome iOS-like action cards with functional preset prompts ("Help me brainstorm", "Explain a concept", "Write something creative"). Cards use subtle borders, minimal shadows, and smooth hover transitions for a clean, professional appearance.
+- **Sidebar Collapse Button:** Positioned independently at top of sidebar (top-4) with enhanced accessibility when collapsed, featuring smooth transitions and clear visual feedback.
 - **Home Page Layout:** Optimized for responsive design, preventing orb overlap and featuring redesigned card buttons with dark theme aesthetic and hover animations.
 - **Browser Features:** Includes persistent browsing history, an offline Dinosaur game, and a comprehensive settings panel with mutual exclusivity for active panels.
-- **Production Polish:** Refined interactions with smooth spring physics, consistent hover/tap feedback, and adaptive glassmorphic styling. Orb sizes optimized for ambient effect (reduced ~30% from original).
+- **Production Polish:** Refined interactions with smooth spring physics, consistent hover/tap feedback, and adaptive glassmorphic styling. Orb sizes optimized for ambient effect (reduced ~30% from original). Background and orb state transitions are seamless and contextual based on chat state.
 
 ### Technical Implementations
 - **Frontend:** React 18 with TypeScript, Vite, Tailwind CSS, Framer Motion, Radix UI, React Markdown, Lucide React, Inter Font.

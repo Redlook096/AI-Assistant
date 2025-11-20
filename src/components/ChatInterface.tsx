@@ -12,9 +12,10 @@ type ChatInterfaceProps = {
   theme: ThemeColor
   messages: Message[]
   isLoading: boolean
+  onSend?: (message: string) => void
 }
 
-export function ChatInterface({ theme, messages, isLoading }: ChatInterfaceProps) {
+export function ChatInterface({ theme, messages, isLoading, onSend }: ChatInterfaceProps) {
   const { themeSettings } = useOrb()
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
@@ -31,23 +32,23 @@ export function ChatInterface({ theme, messages, isLoading }: ChatInterfaceProps
   const actionCards = [
     { 
       icon: Camera, 
-      label: 'Clone a Screenshot',
-      gradient: 'from-purple-500 to-pink-500'
+      label: 'Analyze Image',
+      prompt: 'Help me analyze and understand an image or screenshot'
     },
     { 
       icon: Figma, 
-      label: 'Import from Figma',
-      gradient: 'from-blue-500 to-cyan-500'
+      label: 'Write Code',
+      prompt: 'Help me write clean, professional code for my project'
     },
     { 
       icon: Upload, 
-      label: 'Upload a Project',
-      gradient: 'from-green-500 to-emerald-500'
+      label: 'Draft Content',
+      prompt: 'Help me draft professional content, emails, or documents'
     },
     { 
       icon: Layout, 
-      label: 'Build Landing Page',
-      gradient: 'from-orange-500 to-red-500'
+      label: 'Plan Project',
+      prompt: 'Help me plan and organize a project or workflow'
     }
   ]
 
@@ -63,7 +64,7 @@ export function ChatInterface({ theme, messages, isLoading }: ChatInterfaceProps
         <div className="mx-auto max-w-4xl">
           {messages.length === 0 && (
             <motion.div
-              className="flex min-h-[60vh] flex-col items-center justify-center text-center px-4"
+              className="flex min-h-[75vh] flex-col items-center justify-center text-center px-4 pt-[20vh]"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
@@ -74,36 +75,10 @@ export function ChatInterface({ theme, messages, isLoading }: ChatInterfaceProps
                 transition={{ delay: 0.1, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
                 className="mb-8"
               >
-                <motion.div
-                  className="inline-block mb-6"
-                  animate={{ 
-                    scale: [1, 1.05, 1],
-                    rotate: [0, 5, -5, 0]
-                  }}
-                  transition={{ 
-                    duration: 4,
-                    repeat: Infinity,
-                    ease: "easeInOut"
-                  }}
-                >
-                  <Sparkles 
-                    className={`w-16 h-16 ${themeSettings.darkMode ? 'text-purple-400' : 'text-purple-600'}`}
-                    strokeWidth={1.5}
-                  />
-                </motion.div>
-                
                 <motion.h2 
-                  className={`text-4xl md:text-5xl font-bold tracking-tight mb-6 ${
+                  className={`text-4xl md:text-5xl font-semibold tracking-tight mb-4 ${
                     themeSettings.darkMode ? 'text-white' : 'text-gray-900'
                   }`}
-                  style={{
-                    backgroundImage: themeSettings.darkMode
-                      ? 'linear-gradient(135deg, #ffffff 0%, #a78bfa 50%, #ec4899 100%)'
-                      : 'linear-gradient(135deg, #111827 0%, #6366f1 50%, #8b5cf6 100%)',
-                    backgroundClip: 'text',
-                    WebkitBackgroundClip: 'text',
-                    WebkitTextFillColor: 'transparent',
-                  }}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.2, duration: 0.8 }}
@@ -112,58 +87,58 @@ export function ChatInterface({ theme, messages, isLoading }: ChatInterfaceProps
                 </motion.h2>
                 
                 <motion.p 
-                  className={`text-base md:text-lg max-w-2xl mx-auto leading-relaxed mb-12 ${
-                    themeSettings.darkMode ? 'text-gray-400' : 'text-gray-600'
+                  className={`text-sm md:text-base max-w-xl mx-auto leading-relaxed mb-16 ${
+                    themeSettings.darkMode ? 'text-gray-500' : 'text-gray-500'
                   }`}
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  transition={{ delay: 0.4, duration: 0.6 }}
+                  transition={{ delay: 0.3, duration: 0.6 }}
                 >
                   Start a conversation, explore ideas, or get assistance with anything you need.
                 </motion.p>
 
                 <motion.div
-                  className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 max-w-5xl mx-auto"
+                  className="grid grid-cols-2 lg:grid-cols-4 gap-3 max-w-4xl mx-auto"
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.5, duration: 0.8 }}
+                  transition={{ delay: 0.4, duration: 0.8 }}
                 >
                   {actionCards.map((card, i) => (
                     <motion.button
                       key={card.label}
                       type="button"
-                      className={`group relative overflow-hidden rounded-2xl p-6 backdrop-blur-xl border transition-all ${
+                      onClick={() => onSend?.(card.prompt)}
+                      className={`group relative overflow-hidden rounded-xl p-5 border transition-all ${
                         themeSettings.darkMode
-                          ? 'bg-white/5 hover:bg-white/10 border-white/10 shadow-xl'
-                          : 'bg-white/80 hover:bg-white border-gray-200/50 shadow-xl'
+                          ? 'bg-white/3 hover:bg-white/5 border-white/10 hover:border-white/20'
+                          : 'bg-white hover:bg-gray-50 border-gray-200 hover:border-gray-300'
                       }`}
-                      initial={{ opacity: 0, scale: 0.8, y: 20 }}
+                      initial={{ opacity: 0, scale: 0.95, y: 10 }}
                       animate={{ opacity: 1, scale: 1, y: 0 }}
                       transition={{ 
-                        delay: 0.6 + (i * 0.1),
-                        duration: 0.5,
+                        delay: 0.5 + (i * 0.05),
+                        duration: 0.4,
                         ease: [0.16, 1, 0.3, 1]
                       }}
                       whileHover={{ 
-                        scale: 1.05,
-                        y: -4,
-                        transition: { duration: 0.2, ease: "easeOut" }
+                        scale: 1.02,
+                        y: -2,
+                        transition: { duration: 0.15, ease: "easeOut" }
                       }}
-                      whileTap={{ scale: 0.95 }}
+                      whileTap={{ scale: 0.98 }}
                     >
-                      <motion.div
-                        className={`absolute inset-0 bg-gradient-to-br ${card.gradient} opacity-0 group-hover:opacity-10 transition-opacity duration-300`}
-                      />
-                      
                       <motion.div 
-                        className={`w-12 h-12 mx-auto mb-4 rounded-xl bg-gradient-to-br ${card.gradient} flex items-center justify-center`}
-                        whileHover={{ rotate: [0, -10, 10, 0], transition: { duration: 0.4 } }}
+                        className={`w-10 h-10 mx-auto mb-3 rounded-lg flex items-center justify-center ${
+                          themeSettings.darkMode ? 'bg-white/5' : 'bg-gray-100'
+                        }`}
                       >
-                        <card.icon className="w-6 h-6 text-white" strokeWidth={2} />
+                        <card.icon className={`w-5 h-5 ${
+                          themeSettings.darkMode ? 'text-gray-400' : 'text-gray-600'
+                        }`} strokeWidth={1.5} />
                       </motion.div>
                       
-                      <span className={`text-sm font-medium ${
-                        themeSettings.darkMode ? 'text-gray-300 group-hover:text-white' : 'text-gray-700 group-hover:text-gray-900'
+                      <span className={`text-xs font-medium ${
+                        themeSettings.darkMode ? 'text-gray-400 group-hover:text-gray-300' : 'text-gray-600 group-hover:text-gray-900'
                       } transition-colors`}>
                         {card.label}
                       </span>

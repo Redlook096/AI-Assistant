@@ -1,5 +1,5 @@
 import { MessageSquareText, PhoneCall, Code2, Globe, Sliders } from 'lucide-react'
-import { motion } from 'framer-motion'
+import { motion, AnimatePresence } from 'framer-motion'
 import { Dock, DockIcon, DockItem, DockLabel } from './ui/dock'
 import { SidebarToggle } from './ui/sidebar-toggle'
 import { useOrb } from '../contexts/OrbContext'
@@ -45,11 +45,11 @@ export function VerticalDock({ currentMode, onModeChange, collapsed, onToggleCol
 
   return (
     <>
-      {/* Sidebar Dock */}
+      {/* Unified Sidebar with toggle button at top */}
       <motion.div 
-        className='fixed left-6 z-40'
+        className='fixed left-6 z-40 flex flex-col items-center'
         style={{
-          top: '50%',
+          top: '40%',
           transform: 'translateY(-50%)',
         }}
         initial={false}
@@ -64,6 +64,23 @@ export function VerticalDock({ currentMode, onModeChange, collapsed, onToggleCol
           mass: 1,
         }}
       >
+        {/* Toggle button at top of sidebar */}
+        <motion.div 
+          className='mb-4'
+          animate={{
+            opacity: collapsed ? 0 : 1,
+            scale: collapsed ? 0.85 : 1,
+          }}
+          transition={{
+            type: 'spring',
+            stiffness: 300,
+            damping: 20,
+          }}
+        >
+          <SidebarToggle collapsed={collapsed} onToggle={onToggleCollapsed} darkMode={themeSettings.darkMode} />
+        </motion.div>
+        
+        {/* Dock items */}
         <motion.div
           animate={{
             opacity: collapsed ? 0 : 1,
@@ -137,37 +154,29 @@ export function VerticalDock({ currentMode, onModeChange, collapsed, onToggleCol
         </motion.div>
       </motion.div>
       
-      {/* Toggle button - Always visible, positioned independently */}
-      <motion.div 
-        className='fixed z-50'
-        style={{
-          top: '50%',
-          transform: 'translateY(-50%)',
-        }}
-        initial={false}
-        animate={{
-          left: collapsed ? 16 : 92,
-        }}
-        transition={{
-          type: 'spring',
-          stiffness: 300,
-          damping: 30,
-          mass: 1,
-        }}
-      >
-        <motion.div
-          animate={{
-            scale: collapsed ? 1.05 : 1,
-          }}
-          transition={{
-            type: 'spring',
-            stiffness: 300,
-            damping: 20,
-          }}
-        >
-          <SidebarToggle collapsed={collapsed} onToggle={onToggleCollapsed} darkMode={themeSettings.darkMode} />
-        </motion.div>
-      </motion.div>
+      {/* Collapsed state toggle button - Always visible when sidebar is collapsed */}
+      <AnimatePresence>
+        {collapsed && (
+          <motion.div 
+            className='fixed z-50'
+            style={{
+              left: 24,
+              top: '40%',
+              transform: 'translateY(-50%)',
+            }}
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.8 }}
+            transition={{
+              type: 'spring',
+              stiffness: 400,
+              damping: 25,
+            }}
+          >
+            <SidebarToggle collapsed={collapsed} onToggle={onToggleCollapsed} darkMode={themeSettings.darkMode} />
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   )
 }

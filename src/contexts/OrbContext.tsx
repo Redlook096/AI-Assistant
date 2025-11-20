@@ -8,6 +8,8 @@ type OrbContextType = {
   setThemeSettings: (settings: Partial<AppThemeSettings>) => void
   getThemeBackground: () => string
   getGlassStyle: (intensity?: number) => React.CSSProperties
+  showOrb: boolean
+  setShowOrb: (show: boolean) => void
 }
 
 const OrbContext = createContext<OrbContextType | undefined>(undefined)
@@ -61,6 +63,7 @@ const loadThemeSettings = (): AppThemeSettings => {
 export function OrbProvider({ children }: { children: ReactNode }) {
   const [orbSettings, setOrbSettingsState] = useState<OrbSettings>(() => loadSettings())
   const [themeSettings, setThemeSettingsState] = useState<AppThemeSettings>(() => loadThemeSettings())
+  const [showOrb, setShowOrb] = useState(true)
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -121,7 +124,9 @@ export function OrbProvider({ children }: { children: ReactNode }) {
       themeSettings, 
       setThemeSettings,
       getThemeBackground,
-      getGlassStyle
+      getGlassStyle,
+      showOrb,
+      setShowOrb
     }}>
       {children}
     </OrbContext.Provider>

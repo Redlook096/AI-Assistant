@@ -16,24 +16,28 @@ type MainAppProps = {
 }
 
 export function MainApp({ theme, onThemeChange: _onThemeChange }: MainAppProps) {
-  const { themeSettings } = useOrb()
+  const { themeSettings, setShowOrb, showOrb } = useOrb()
   const [mode, setMode] = useState<AppMode>('chat')
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
     const saved = localStorage.getItem('sidebarCollapsed')
     return saved ? JSON.parse(saved) : false
   })
   
-  useEffect(() => {
-    const event = new CustomEvent('modeChange', { detail: { mode } })
-    window.dispatchEvent(event)
-  }, [mode])
-
   const [chatMessages, setChatMessages] = useState<Message[]>([])
   const [chatIsLoading, setChatIsLoading] = useState(false)
   
   const [vibeCoderMessages, setVibeCoderMessages] = useState<Message[]>([])
   const [vibeCoderIsLoading, setVibeCoderIsLoading] = useState(false)
   const [codeFiles, setCodeFiles] = useState<CodeFile[]>([])
+
+  useEffect(() => {
+    const event = new CustomEvent('modeChange', { detail: { mode } })
+    window.dispatchEvent(event)
+    
+    if (mode === 'chat' && chatMessages.length === 0) {
+      setShowOrb(true)
+    }
+  }, [mode, chatMessages.length, setShowOrb])
 
   useEffect(() => {
     localStorage.setItem('sidebarCollapsed', JSON.stringify(sidebarCollapsed))
@@ -50,6 +54,8 @@ export function MainApp({ theme, onThemeChange: _onThemeChange }: MainAppProps) 
 
   const handleChatMessage = async (input: string) => {
     if (!input.trim() || chatIsLoading) return
+
+    setShowOrb(false)
 
     const userMessage: Message = {
       id: Date.now().toString(),
@@ -229,9 +235,11 @@ export function MainApp({ theme, onThemeChange: _onThemeChange }: MainAppProps) 
   return (
     <div 
       className={`relative flex h-full w-full overflow-hidden smooth-transition ${
-        themeSettings.darkMode 
-          ? 'bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900' 
-          : `bg-gradient-to-br ${theme.bgGradient}`
+        !showOrb && mode === 'chat'
+          ? (themeSettings.darkMode ? 'bg-gray-900' : 'bg-white')
+          : themeSettings.darkMode 
+            ? 'bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900' 
+            : `bg-gradient-to-br ${theme.bgGradient}`
       }`}
     >
       <VerticalDock 
@@ -249,6 +257,8 @@ export function MainApp({ theme, onThemeChange: _onThemeChange }: MainAppProps) 
               theme={theme} 
               messages={chatMessages}
               isLoading={chatIsLoading}
+              onSend={handleChatMessage}
+              onActionSend={handleChatMessage}
             />
           )}
           {mode === 'voice' && <VoiceCallInterface key="voice" theme={theme} />}
