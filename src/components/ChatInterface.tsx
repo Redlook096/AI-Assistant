@@ -37,13 +37,13 @@ export function ChatInterface({ theme, messages, isLoading }: ChatInterfaceProps
         <div className="mx-auto max-w-3xl space-y-4">
           {messages.length === 0 && (
             <motion.div
-              className="flex h-full flex-col items-center justify-center text-center px-6 py-24"
+              className="flex min-h-[75vh] flex-col items-center text-center px-6 pt-[20vh] pb-24"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
             >
-              {/* Main content - Centered vertically with slight downward offset */}
-              <div className="relative z-10 max-w-4xl mx-auto w-full" style={{ marginTop: '15vh' }}>
+              {/* Main content - Positioned with vertical padding */}
+              <div className="relative z-10 max-w-4xl mx-auto w-full">
                 <motion.div
                   initial={{ opacity: 0, y: 40 }}
                   animate={{ opacity: 1, y: 0 }}

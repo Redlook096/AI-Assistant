@@ -44,22 +44,22 @@ export function VerticalDock({ currentMode, onModeChange, collapsed, onToggleCol
   ]
 
   return (
-    <motion.div 
-      className='fixed left-6 top-1/2 -translate-y-1/2 z-40'
-      initial={false}
-      animate={{
-        x: collapsed ? -120 : 0,
-        opacity: collapsed ? 0 : 1,
-      }}
-      transition={{
-        type: 'spring',
-        stiffness: 300,
-        damping: 30,
-        mass: 1,
-      }}
-    >
-      <div className="relative flex items-center justify-center">
-        {/* Sidebar Dock with advanced animations */}
+    <>
+      {/* Sidebar Dock */}
+      <motion.div 
+        className='fixed left-6 top-1/2 -translate-y-1/2 z-40'
+        initial={false}
+        animate={{
+          x: collapsed ? -120 : 0,
+          opacity: collapsed ? 0 : 1,
+        }}
+        transition={{
+          type: 'spring',
+          stiffness: 300,
+          damping: 30,
+          mass: 1,
+        }}
+      >
         <motion.div
           animate={{
             opacity: collapsed ? 0 : 1,
@@ -131,25 +131,35 @@ export function VerticalDock({ currentMode, onModeChange, collapsed, onToggleCol
             })}
           </Dock>
         </motion.div>
-        
-        {/* Toggle button - Elegantly attached to sidebar right edge */}
-        <motion.div 
-          className='absolute top-1/2 -translate-y-1/2'
-          initial={false}
+      </motion.div>
+      
+      {/* Toggle button - Always visible, positioned independently */}
+      <motion.div 
+        className='fixed top-1/2 -translate-y-1/2 z-50'
+        initial={false}
+        animate={{
+          left: collapsed ? 16 : 92,
+        }}
+        transition={{
+          type: 'spring',
+          stiffness: 300,
+          damping: 30,
+          mass: 1,
+        }}
+      >
+        <motion.div
           animate={{
-            right: collapsed ? -60 : -50,
-            scale: collapsed ? 1.1 : 1,
+            scale: collapsed ? 1.05 : 1,
           }}
           transition={{
             type: 'spring',
             stiffness: 300,
-            damping: 30,
-            mass: 1,
+            damping: 20,
           }}
         >
           <SidebarToggle collapsed={collapsed} onToggle={onToggleCollapsed} darkMode={themeSettings.darkMode} />
         </motion.div>
-      </div>
-    </motion.div>
+      </motion.div>
+    </>
   )
 }
