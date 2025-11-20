@@ -1,6 +1,6 @@
 import { useRef, useEffect } from 'react'
 import { motion } from 'framer-motion'
-import { Loader2 } from 'lucide-react'
+import { Loader2, Camera, Figma, Upload, Layout } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter'
 import { oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism'
@@ -37,56 +37,18 @@ export function ChatInterface({ theme, messages, isLoading }: ChatInterfaceProps
         <div className="mx-auto max-w-3xl space-y-4">
           {messages.length === 0 && (
             <motion.div
-              className="flex h-full min-h-[600px] flex-col items-center justify-end pb-40 text-center px-6"
+              className="flex h-full flex-col items-center justify-center text-center px-6 pt-48 pb-24"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
             >
-              {/* Decorative gradient orbs */}
-              <div className="absolute inset-0 overflow-hidden pointer-events-none opacity-30">
-                <motion.div
-                  className="absolute top-1/4 left-1/4 w-96 h-96 rounded-full blur-3xl"
-                  style={{
-                    background: themeSettings.darkMode 
-                      ? 'radial-gradient(circle, rgba(99, 102, 241, 0.3) 0%, transparent 70%)'
-                      : 'radial-gradient(circle, rgba(99, 102, 241, 0.2) 0%, transparent 70%)'
-                  }}
-                  animate={{
-                    scale: [1, 1.2, 1],
-                    opacity: [0.3, 0.5, 0.3],
-                  }}
-                  transition={{
-                    duration: 8,
-                    repeat: Infinity,
-                    ease: 'easeInOut',
-                  }}
-                />
-                <motion.div
-                  className="absolute top-1/3 right-1/4 w-80 h-80 rounded-full blur-3xl"
-                  style={{
-                    background: themeSettings.darkMode
-                      ? 'radial-gradient(circle, rgba(168, 85, 247, 0.3) 0%, transparent 70%)'
-                      : 'radial-gradient(circle, rgba(168, 85, 247, 0.2) 0%, transparent 70%)'
-                  }}
-                  animate={{
-                    scale: [1.2, 1, 1.2],
-                    opacity: [0.3, 0.5, 0.3],
-                  }}
-                  transition={{
-                    duration: 10,
-                    repeat: Infinity,
-                    ease: 'easeInOut',
-                  }}
-                />
-              </div>
-
-              {/* Main content */}
+              {/* Main content - Positioned with responsive spacing below orb */}
               <div className="relative z-10 max-w-4xl mx-auto">
                 <motion.div
                   initial={{ opacity: 0, y: 40 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.2, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-                  className="text-center mb-8"
+                  className="text-center mb-10"
                 >
                   <h2 
                     className={`text-3xl md:text-4xl font-semibold tracking-tight mb-3 ${
@@ -115,76 +77,68 @@ export function ChatInterface({ theme, messages, isLoading }: ChatInterfaceProps
                   </motion.p>
                 </motion.div>
 
-                {/* iOS-style Interactive Cards */}
+                {/* Redesigned Dark Theme Cards - Matching provided image */}
                 <motion.div
-                  className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-3xl mx-auto"
+                  className="grid grid-cols-2 md:grid-cols-4 gap-3 max-w-4xl mx-auto"
                   initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.5, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
                 >
                   {[
                     { 
-                      icon: '✨', 
-                      title: 'Creative Ideas', 
-                      gradient: 'from-purple-500/10 to-pink-500/10',
-                      borderGradient: 'from-purple-500/30 to-pink-500/30'
+                      icon: Camera, 
+                      title: 'Clone a Screenshot',
                     },
                     { 
-                      icon: '💡', 
-                      title: 'Problem Solving', 
-                      gradient: 'from-blue-500/10 to-cyan-500/10',
-                      borderGradient: 'from-blue-500/30 to-cyan-500/30'
+                      icon: Figma, 
+                      title: 'Import from Figma',
                     },
                     { 
-                      icon: '🎯', 
-                      title: 'Quick Answers', 
-                      gradient: 'from-orange-500/10 to-red-500/10',
-                      borderGradient: 'from-orange-500/30 to-red-500/30'
+                      icon: Upload, 
+                      title: 'Upload a Project',
                     },
                     { 
-                      icon: '📚', 
-                      title: 'Learn & Discover', 
-                      gradient: 'from-green-500/10 to-emerald-500/10',
-                      borderGradient: 'from-green-500/30 to-emerald-500/30'
+                      icon: Layout, 
+                      title: 'Landing Page',
                     }
                   ].map((card, i) => (
                     <motion.button
                       key={card.title}
-                      className={`group relative overflow-hidden rounded-2xl p-4 text-left transition-all duration-300 ${
+                      className={`group relative overflow-hidden rounded-xl px-3 py-4 text-left transition-all duration-300 ${
                         themeSettings.darkMode
-                          ? 'bg-white/5 hover:bg-white/10 border border-white/10'
-                          : 'bg-white/80 hover:bg-white border border-gray-200/50'
-                      } backdrop-blur-xl shadow-sm hover:shadow-md`}
+                          ? 'bg-gray-800/80 hover:bg-gray-700/90 border border-gray-700/50 hover:border-gray-600'
+                          : 'bg-gray-900/90 hover:bg-gray-800/95 border border-gray-800/50 hover:border-gray-700'
+                      } backdrop-blur-md shadow-lg hover:shadow-xl`}
                       initial={{ opacity: 0, y: 20, scale: 0.95 }}
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       transition={{ 
-                        delay: 0.6 + (i * 0.05),
-                        duration: 0.4,
+                        delay: 0.6 + (i * 0.08),
+                        duration: 0.5,
                         ease: [0.16, 1, 0.3, 1]
                       }}
                       whileHover={{ 
-                        scale: 1.02,
-                        y: -2,
-                        transition: { duration: 0.15, ease: 'easeOut' }
+                        scale: 1.05,
+                        y: -4,
+                        transition: { duration: 0.2, ease: 'easeOut' }
                       }}
-                      whileTap={{ scale: 0.98 }}
+                      whileTap={{ scale: 0.95 }}
                     >
-                      {/* Gradient background on hover */}
+                      {/* Subtle gradient overlay on hover */}
                       <motion.div
-                        className={`absolute inset-0 bg-gradient-to-br ${card.gradient} opacity-0 group-hover:opacity-100 transition-opacity duration-300`}
+                        className="absolute inset-0 bg-gradient-to-br from-indigo-500/10 via-purple-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"
                       />
                       
-                      <div className="relative z-10 flex items-center gap-3">
-                        <div className={`flex-shrink-0 flex items-center justify-center w-10 h-10 rounded-xl ${
+                      <div className="relative z-10 flex flex-col gap-3">
+                        <div className={`flex items-center justify-center w-9 h-9 rounded-lg ${
                           themeSettings.darkMode 
                             ? 'bg-white/10 group-hover:bg-white/15' 
-                            : 'bg-gray-50 group-hover:bg-white'
+                            : 'bg-white/10 group-hover:bg-white/20'
                         } transition-colors duration-300`}>
-                          <span className="text-xl">{card.icon}</span>
+                          <card.icon className="w-5 h-5 text-gray-100" strokeWidth={1.5} />
                         </div>
                         
-                        <h3 className={`text-sm font-semibold ${
-                          themeSettings.darkMode ? 'text-white' : 'text-gray-900'
+                        <h3 className={`text-xs font-medium leading-tight ${
+                          themeSettings.darkMode ? 'text-gray-100' : 'text-gray-50'
                         }`}>
                           {card.title}
                         </h3>

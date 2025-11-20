@@ -1,7 +1,8 @@
 import { useState, useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Globe, Search, Plus, X, Loader2, Sparkles, ChevronLeft, ChevronRight, RefreshCw } from 'lucide-react'
+import { Globe, Search, Plus, X, Loader2, Sparkles, ChevronLeft, ChevronRight, RefreshCw, History, Settings, WifiOff } from 'lucide-react'
 import { useOrb } from '../contexts/OrbContext'
+import { DinosaurGame } from './DinosaurGame'
 import type { Message, ThemeColor } from '../types'
 
 type BrowserTab = {
@@ -9,6 +10,19 @@ type BrowserTab = {
   url: string
   title: string
   isLoading: boolean
+}
+
+type HistoryEntry = {
+  id: string
+  url: string
+  title: string
+  timestamp: Date
+}
+
+type BrowserSettings = {
+  defaultSearchEngine: 'google' | 'bing' | 'duckduckgo'
+  homepage: string
+  showHistory: boolean
 }
 
 type BrowserInterfaceProps = {
@@ -26,6 +40,15 @@ export function BrowserInterface({ theme }: BrowserInterfaceProps) {
   const [aiInput, setAiInput] = useState('')
   const [isAiLoading, setIsAiLoading] = useState(false)
   const [showAiPanel, setShowAiPanel] = useState(false)
+  const [showHistoryPanel, setShowHistoryPanel] = useState(false)
+  const [showSettingsPanel, setShowSettingsPanel] = useState(false)
+  const [showDinoGame, setShowDinoGame] = useState(false)
+  const [browserHistory, setBrowserHistory] = useState<HistoryEntry[]>([])
+  const [browserSettings, setBrowserSettings] = useState<BrowserSettings>({
+    defaultSearchEngine: 'google',
+    homepage: 'https://perplexity.ai',
+    showHistory: true
+  })
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
   const activeTab = tabs.find(t => t.id === activeTabId)
@@ -71,16 +94,33 @@ export function BrowserInterface({ theme }: BrowserInterfaceProps) {
       if (url.includes('.')) {
         finalUrl = `https://${url}`
       } else {
-        finalUrl = `https://www.google.com/search?q=${encodeURIComponent(url)}`
+        const searchEngineUrls = {
+          google: `https://www.google.com/search?q=${encodeURIComponent(url)}`,
+          bing: `https://www.bing.com/search?q=${encodeURIComponent(url)}`,
+          duckduckgo: `https://duckduckgo.com/?q=${encodeURIComponent(url)}`
+        }
+        finalUrl = searchEngineUrls[browserSettings.defaultSearchEngine]
       }
     }
 
+    const pageTitle = url.includes('.') ? new URL(finalUrl).hostname : url
+
     setTabs(prev => prev.map(t => 
       t.id === activeTabId 
-        ? { ...t, url: finalUrl, title: new URL(finalUrl).hostname, isLoading: true }
+        ? { ...t, url: finalUrl, title: pageTitle, isLoading: true }
         : t
     ))
     setUrlInput(finalUrl)
+    
+    if (browserSettings.showHistory) {
+      const historyEntry: HistoryEntry = {
+        id: Date.now().toString(),
+        url: finalUrl,
+        title: pageTitle,
+        timestamp: new Date()
+      }
+      setBrowserHistory(prev => [historyEntry, ...prev].slice(0, 50))
+    }
     
     setTimeout(() => {
       setTabs(prev => prev.map(t => 
@@ -154,19 +194,85 @@ export function BrowserInterface({ theme }: BrowserInterfaceProps) {
               <Globe className="h-4 w-4" />
               AI-Powered Browser
             </h2>
-            <motion.button
-              onClick={() => setShowAiPanel(!showAiPanel)}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs transition-all ${
-                showAiPanel 
-                  ? `bg-gradient-to-br ${theme.orbGradient} text-white` 
-                  : themeSettings.darkMode ? 'bg-gray-700 text-gray-300 hover:bg-gray-600' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-              }`}
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-            >
-              <Sparkles className="h-3 w-3" />
-              AI Assistant
-            </motion.button>
+            <div className="flex items-center gap-2">
+              <motion.button
+                onClick={() => {
+                  setShowDinoGame(!showDinoGame)
+                  if (!showDinoGame) {
+                    setShowHistoryPanel(false)
+                    setShowSettingsPanel(false)
+                    setShowAiPanel(false)
+                  }
+                }}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs transition-all ${
+                  showDinoGame 
+                    ? `bg-gradient-to-br ${theme.orbGradient} text-white` 
+                    : themeSettings.darkMode ? 'bg-gray-700 text-gray-300 hover:bg-gray-600' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                }`}
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                title="Play Dinosaur Game"
+              >
+                <WifiOff className="h-3 w-3" />
+              </motion.button>
+              <motion.button
+                onClick={() => {
+                  setShowHistoryPanel(!showHistoryPanel)
+                  if (!showHistoryPanel) {
+                    setShowAiPanel(false)
+                    setShowSettingsPanel(false)
+                  }
+                }}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs transition-all ${
+                  showHistoryPanel 
+                    ? `bg-gradient-to-br ${theme.orbGradient} text-white` 
+                    : themeSettings.darkMode ? 'bg-gray-700 text-gray-300 hover:bg-gray-600' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                }`}
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                title="History"
+              >
+                <History className="h-3 w-3" />
+              </motion.button>
+              <motion.button
+                onClick={() => {
+                  setShowSettingsPanel(!showSettingsPanel)
+                  if (!showSettingsPanel) {
+                    setShowAiPanel(false)
+                    setShowHistoryPanel(false)
+                  }
+                }}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs transition-all ${
+                  showSettingsPanel 
+                    ? `bg-gradient-to-br ${theme.orbGradient} text-white` 
+                    : themeSettings.darkMode ? 'bg-gray-700 text-gray-300 hover:bg-gray-600' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                }`}
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                title="Settings"
+              >
+                <Settings className="h-3 w-3" />
+              </motion.button>
+              <motion.button
+                onClick={() => {
+                  setShowAiPanel(!showAiPanel)
+                  if (!showAiPanel) {
+                    setShowHistoryPanel(false)
+                    setShowSettingsPanel(false)
+                  }
+                }}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs transition-all ${
+                  showAiPanel 
+                    ? `bg-gradient-to-br ${theme.orbGradient} text-white` 
+                    : themeSettings.darkMode ? 'bg-gray-700 text-gray-300 hover:bg-gray-600' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                }`}
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+              >
+                <Sparkles className="h-3 w-3" />
+                AI
+              </motion.button>
+            </div>
           </div>
 
           <div className="flex items-center gap-2 overflow-x-auto scrollbar-thin scrollbar-thumb-gray-300">
@@ -263,7 +369,9 @@ export function BrowserInterface({ theme }: BrowserInterfaceProps) {
 
         <div className="flex-1 flex overflow-hidden">
           <div className="flex-1 flex flex-col">
-            {activeTab?.url ? (
+            {showDinoGame ? (
+              <DinosaurGame />
+            ) : activeTab?.url ? (
               <div className="w-full h-full relative">
                 {activeTab.isLoading ? (
                   <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100">
@@ -399,6 +507,174 @@ export function BrowserInterface({ theme }: BrowserInterfaceProps) {
                     >
                       <Sparkles className="h-4 w-4" />
                     </motion.button>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+            {showHistoryPanel && (
+              <motion.div
+                initial={{ width: 0, opacity: 0 }}
+                animate={{ width: 300, opacity: 1 }}
+                exit={{ width: 0, opacity: 0 }}
+                transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+                className={`border-l flex flex-col ${
+                  themeSettings.darkMode ? 'border-gray-700 bg-gray-800' : 'border-gray-200 bg-gray-50'
+                }`}
+              >
+                <div className={`p-4 border-b ${themeSettings.darkMode ? 'border-gray-700' : 'border-gray-200'}`}>
+                  <h3 className={`text-sm font-semibold flex items-center gap-2 ${themeSettings.darkMode ? 'text-white' : 'text-gray-900'}`}>
+                    <History className="h-4 w-4" />
+                    Browsing History
+                  </h3>
+                </div>
+
+                <div className="flex-1 overflow-y-auto p-4">
+                  {browserHistory.length === 0 ? (
+                    <div className="text-center py-8">
+                      <History className={`h-12 w-12 mx-auto mb-3 ${themeSettings.darkMode ? 'text-gray-600' : 'text-gray-400'}`} />
+                      <p className={`text-xs ${themeSettings.darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
+                        No browsing history yet
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="space-y-2">
+                      {browserHistory.map((entry) => (
+                        <motion.button
+                          key={entry.id}
+                          onClick={() => navigateToUrl(entry.url)}
+                          className={`w-full text-left p-3 rounded-lg transition-all ${
+                            themeSettings.darkMode 
+                              ? 'bg-gray-700/50 hover:bg-gray-700 border border-gray-600/50' 
+                              : 'bg-white hover:bg-gray-50 border border-gray-200'
+                          }`}
+                          whileHover={{ scale: 1.02 }}
+                          whileTap={{ scale: 0.98 }}
+                        >
+                          <div className="flex items-start gap-2">
+                            <Globe className={`h-4 w-4 mt-0.5 flex-shrink-0 ${
+                              themeSettings.darkMode ? 'text-indigo-400' : 'text-indigo-600'
+                            }`} />
+                            <div className="flex-1 min-w-0">
+                              <p className={`text-xs font-medium truncate ${
+                                themeSettings.darkMode ? 'text-white' : 'text-gray-900'
+                              }`}>
+                                {entry.title}
+                              </p>
+                              <p className={`text-xs truncate mt-1 ${
+                                themeSettings.darkMode ? 'text-gray-400' : 'text-gray-600'
+                              }`}>
+                                {entry.url}
+                              </p>
+                              <p className={`text-xs mt-1 ${
+                                themeSettings.darkMode ? 'text-gray-500' : 'text-gray-500'
+                              }`}>
+                                {new Date(entry.timestamp).toLocaleTimeString()}
+                              </p>
+                            </div>
+                          </div>
+                        </motion.button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </motion.div>
+            )}
+
+            {showSettingsPanel && (
+              <motion.div
+                initial={{ width: 0, opacity: 0 }}
+                animate={{ width: 350, opacity: 1 }}
+                exit={{ width: 0, opacity: 0 }}
+                transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+                className={`border-l flex flex-col ${
+                  themeSettings.darkMode ? 'border-gray-700 bg-gray-800' : 'border-gray-200 bg-gray-50'
+                }`}
+              >
+                <div className={`p-4 border-b ${themeSettings.darkMode ? 'border-gray-700' : 'border-gray-200'}`}>
+                  <h3 className={`text-sm font-semibold flex items-center gap-2 ${themeSettings.darkMode ? 'text-white' : 'text-gray-900'}`}>
+                    <Settings className="h-4 w-4" />
+                    Browser Settings
+                  </h3>
+                </div>
+
+                <div className="flex-1 overflow-y-auto p-4 space-y-6">
+                  <div>
+                    <label className={`block text-sm font-medium mb-2 ${
+                      themeSettings.darkMode ? 'text-white' : 'text-gray-900'
+                    }`}>
+                      Default Search Engine
+                    </label>
+                    <select
+                      value={browserSettings.defaultSearchEngine}
+                      onChange={(e) => setBrowserSettings({
+                        ...browserSettings,
+                        defaultSearchEngine: e.target.value as 'google' | 'bing' | 'duckduckgo'
+                      })}
+                      className={`w-full px-3 py-2 rounded-lg text-sm ${
+                        themeSettings.darkMode 
+                          ? 'bg-gray-700 text-white border-gray-600' 
+                          : 'bg-white text-gray-900 border-gray-300'
+                      } border outline-none focus:ring-2 focus:ring-indigo-500`}
+                    >
+                      <option value="google">Google</option>
+                      <option value="bing">Bing</option>
+                      <option value="duckduckgo">DuckDuckGo</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className={`block text-sm font-medium mb-2 ${
+                      themeSettings.darkMode ? 'text-white' : 'text-gray-900'
+                    }`}>
+                      Homepage
+                    </label>
+                    <input
+                      type="text"
+                      value={browserSettings.homepage}
+                      onChange={(e) => setBrowserSettings({
+                        ...browserSettings,
+                        homepage: e.target.value
+                      })}
+                      placeholder="https://example.com"
+                      className={`w-full px-3 py-2 rounded-lg text-sm ${
+                        themeSettings.darkMode 
+                          ? 'bg-gray-700 text-white placeholder-gray-400 border-gray-600' 
+                          : 'bg-white text-gray-900 placeholder-gray-500 border-gray-300'
+                      } border outline-none focus:ring-2 focus:ring-indigo-500`}
+                    />
+                  </div>
+
+                  <div className="flex items-center justify-between">
+                    <label className={`text-sm font-medium ${
+                      themeSettings.darkMode ? 'text-white' : 'text-gray-900'
+                    }`}>
+                      Save Browsing History
+                    </label>
+                    <button
+                      onClick={() => setBrowserSettings({
+                        ...browserSettings,
+                        showHistory: !browserSettings.showHistory
+                      })}
+                      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
+                        browserSettings.showHistory
+                          ? 'bg-indigo-600'
+                          : themeSettings.darkMode ? 'bg-gray-600' : 'bg-gray-300'
+                      }`}
+                    >
+                      <span
+                        className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                          browserSettings.showHistory ? 'translate-x-6' : 'translate-x-1'
+                        }`}
+                      />
+                    </button>
+                  </div>
+
+                  <div className={`p-3 rounded-lg ${
+                    themeSettings.darkMode ? 'bg-gray-700/50' : 'bg-gray-100'
+                  }`}>
+                    <p className={`text-xs ${themeSettings.darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
+                      <strong>Tip:</strong> Use the dinosaur game icon to play offline when you're not connected!
+                    </p>
                   </div>
                 </div>
               </motion.div>
