@@ -276,7 +276,7 @@ export function MainApp({ theme, onThemeChange: _onThemeChange }: MainAppProps) 
       </main>
 
       {(mode === 'chat' || mode === 'vibe-coder') && (
-        <div className="fixed bottom-6 left-0 right-0 z-40 px-6 flex justify-center">
+        <div className="fixed bottom-24 left-0 right-0 z-40 px-6 flex justify-center">
           <div className="w-full max-w-[800px]">
             <AIChatInput 
               onSend={handleUniversalInput}

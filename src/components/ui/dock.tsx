@@ -15,14 +15,12 @@ import {
   createContext,
   useContext,
   useEffect,
-  useMemo,
   useRef,
   useState,
 } from 'react';
 import { cn } from '@/lib/utils';
 import { useAnimationDuration } from '@/contexts/OrbContext';
 
-const DOCK_WIDTH = 128;
 const DEFAULT_MAGNIFICATION = 24;
 const DEFAULT_DISTANCE = 60;
 const DEFAULT_PANEL_WIDTH = 64;
@@ -91,18 +89,9 @@ function Dock({
   const mouseY = useMotionValue(Infinity);
   const isHovered = useMotionValue(0);
 
-  const maxWidth = useMemo(() => {
-    return Math.max(DOCK_WIDTH, magnification + magnification / 2 + 4);
-  }, [magnification]);
-
-  const widthRow = useTransform(isHovered, [0, 1], [panelWidth, maxWidth]);
-  const width = useSpring(widthRow, spring);
-
   return (
     <motion.div
       style={{
-        width: direction === 'vertical' ? width : 'auto',
-        height: direction === 'vertical' ? 'auto' : width,
         scrollbarWidth: 'none',
       }}
       className={cn(
@@ -207,12 +196,12 @@ function DockLabel({ children, className, ...rest }: DockLabelProps) {
     <AnimatePresence>
       {isVisible && (
         <motion.div
-          initial={{ opacity: 0, x: 0 }}
-          animate={{ opacity: 1, x: 10 }}
-          exit={{ opacity: 0, x: 0 }}
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.9 }}
           transition={{ duration: getDuration(0.2) }}
           className={cn(
-            'absolute left-full ml-2 top-1/2 -translate-y-1/2 w-fit whitespace-pre rounded-md glass-light px-2 py-0.5 text-xs text-gray-900 z-[9999]',
+            'absolute left-full ml-3 top-1/2 -translate-y-1/2 w-fit whitespace-pre rounded-md glass-light px-2 py-0.5 text-xs text-gray-900 z-[9999]',
             className
           )}
           role='tooltip'

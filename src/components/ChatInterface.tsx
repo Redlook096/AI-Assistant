@@ -37,7 +37,7 @@ export function ChatInterface({ theme, messages, isLoading }: ChatInterfaceProps
         <div className="mx-auto max-w-3xl space-y-4">
           {messages.length === 0 && (
             <motion.div
-              className="flex h-full flex-col items-center text-center px-6 pt-32 pb-24"
+              className="flex h-full flex-col items-center text-center px-6 pt-48 pb-24"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
@@ -48,7 +48,7 @@ export function ChatInterface({ theme, messages, isLoading }: ChatInterfaceProps
                   initial={{ opacity: 0, y: 40 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.2, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-                  className="text-center mb-8"
+                  className="text-center mb-12"
                 >
                   <h2 
                     className={`text-3xl md:text-4xl font-semibold tracking-tight mb-3 ${
@@ -80,10 +80,10 @@ export function ChatInterface({ theme, messages, isLoading }: ChatInterfaceProps
             </motion.div>
           )}
 
-          {/* Action Cards - Positioned above the type bar */}
+          {/* Action Cards - Positioned below the type bar with iOS-style glassmorphism */}
           {messages.length === 0 && (
             <motion.div
-              className="fixed bottom-32 left-0 right-0 z-30 px-6 flex justify-center pointer-events-none"
+              className="fixed bottom-6 left-0 right-0 z-30 px-6 flex justify-center pointer-events-none"
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 30 }}
@@ -111,11 +111,11 @@ export function ChatInterface({ theme, messages, isLoading }: ChatInterfaceProps
                   <motion.button
                     key={button.label}
                     type="button"
-                    className={`flex items-center gap-2 px-4 py-2.5 rounded-full border text-xs font-medium transition-all ${
+                    className={`flex items-center gap-2 px-5 py-3 rounded-2xl border backdrop-blur-xl text-xs font-medium transition-all ${
                       themeSettings.darkMode
-                        ? 'bg-neutral-800 hover:bg-neutral-700 border-neutral-700 text-neutral-300 hover:text-white'
-                        : 'bg-neutral-100 hover:bg-neutral-200 border-neutral-300 text-neutral-700 hover:text-neutral-900'
-                    } shadow-sm hover:shadow-md`}
+                        ? 'bg-white/5 hover:bg-white/10 border-white/10 text-gray-300 hover:text-white shadow-lg'
+                        : 'bg-white/80 hover:bg-white border-gray-200/50 text-gray-700 hover:text-gray-900 shadow-lg'
+                    }`}
                     initial={{ opacity: 0, scale: 0.9 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ 
@@ -124,10 +124,11 @@ export function ChatInterface({ theme, messages, isLoading }: ChatInterfaceProps
                       ease: [0.16, 1, 0.3, 1]
                     }}
                     whileHover={{ 
-                      scale: 1.05,
+                      scale: 1.03,
+                      y: -2,
                       transition: { duration: 0.15 }
                     }}
-                    whileTap={{ scale: 0.95 }}
+                    whileTap={{ scale: 0.97 }}
                   >
                     <button.icon className="w-4 h-4" strokeWidth={2} />
                     <span>{button.label}</span>

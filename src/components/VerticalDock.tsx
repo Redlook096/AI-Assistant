@@ -45,7 +45,7 @@ export function VerticalDock({ currentMode, onModeChange, collapsed, onToggleCol
 
   return (
     <motion.div 
-      className='fixed left-4 top-1/2 -translate-y-1/2 z-40'
+      className='fixed left-6 top-1/2 -translate-y-1/2 z-40'
       initial={false}
       animate={{
         x: collapsed ? -100 : 0,
@@ -57,7 +57,7 @@ export function VerticalDock({ currentMode, onModeChange, collapsed, onToggleCol
         mass: 0.8,
       }}
     >
-      <div className="relative">
+      <div className="relative flex items-center justify-center">
         {/* Sidebar Dock with smooth fade */}
         <motion.div
           animate={{
@@ -72,9 +72,9 @@ export function VerticalDock({ currentMode, onModeChange, collapsed, onToggleCol
         >
           <Dock 
             direction='vertical'
-            magnification={56}
-            distance={60}
-            panelWidth={80}
+            magnification={48}
+            distance={80}
+            panelWidth={72}
             spring={{ stiffness: 200, damping: 20, mass: 0.1 }}
             className="overflow-visible"
             collapsed={collapsed}
