@@ -186,51 +186,63 @@ export function BrowserInterface({ theme }: BrowserInterfaceProps) {
       className="flex h-full flex-col gap-3 p-4 pb-32"
     >
       <div style={getGlassStyle(themeSettings.glassIntensity)} className="flex w-full flex-col rounded-2xl overflow-hidden shadow-xl hover-lift">
-        {/* Tabs Bar */}
-        <div className={`border-b px-4 py-2 ${themeSettings.darkMode ? 'border-gray-700 bg-gray-800' : 'border-gray-200 bg-gray-50'}`}>
-          <div className="flex items-center gap-2 overflow-x-auto scrollbar-thin scrollbar-thumb-gray-300">
+        {/* Tabs Bar - Enhanced Browser-like UI */}
+        <div className={`border-b px-2 py-2 ${themeSettings.darkMode ? 'border-gray-700 bg-gray-900/95' : 'border-gray-200/80 bg-gray-100/50'}`}>
+          <div className="flex items-center gap-1 overflow-x-auto scrollbar-thin scrollbar-thumb-gray-300">
             {tabs.map((tab, index) => (
               <motion.button
                 key={tab.id}
                 onClick={() => setActiveTabId(tab.id)}
-                className={`flex items-center gap-2 px-3 py-1.5 rounded-t-lg text-xs whitespace-nowrap transition-all ${
+                className={`group relative flex items-center gap-2 px-4 py-2 rounded-t-xl text-xs whitespace-nowrap transition-all min-w-[140px] max-w-[200px] ${
                   activeTabId === tab.id
-                    ? themeSettings.darkMode ? 'bg-gray-900 text-white' : 'bg-white text-gray-900'
-                    : themeSettings.darkMode ? 'bg-gray-700 text-gray-400 hover:bg-gray-600' : 'bg-gray-200 text-gray-600 hover:bg-gray-300'
+                    ? themeSettings.darkMode 
+                      ? 'bg-gray-800 text-white shadow-sm border-t-2 border-indigo-500' 
+                      : 'bg-white text-gray-900 shadow-sm border-t-2 border-indigo-500'
+                    : themeSettings.darkMode 
+                      ? 'bg-transparent text-gray-400 hover:bg-gray-800/60 hover:text-gray-300' 
+                      : 'bg-transparent text-gray-600 hover:bg-white/60 hover:text-gray-800'
                 }`}
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.05 }}
-                whileHover={{ y: -2 }}
+                transition={{ delay: index * 0.05, type: 'spring', stiffness: 300, damping: 25 }}
+                whileHover={{ y: -1 }}
               >
                 {tab.isLoading ? (
-                  <Loader2 className="h-3 w-3 animate-spin" />
+                  <Loader2 className="h-3.5 w-3.5 animate-spin flex-shrink-0" />
                 ) : (
-                  <Globe className="h-3 w-3" />
+                  <Globe className="h-3.5 w-3.5 flex-shrink-0" />
                 )}
-                <span className="max-w-[120px] truncate font-mono">{tab.title}</span>
+                <span className="flex-1 truncate font-normal">{tab.title}</span>
                 {tabs.length > 1 && (
-                  <button
+                  <motion.button
                     onClick={(e) => {
                       e.stopPropagation()
                       closeTab(tab.id)
                     }}
-                    className="ml-1 hover:bg-white/20 rounded p-0.5"
+                    className={`ml-1 rounded-full p-0.5 transition-all ${
+                      themeSettings.darkMode 
+                        ? 'hover:bg-red-500/20 hover:text-red-400' 
+                        : 'hover:bg-red-100 hover:text-red-600'
+                    } opacity-0 group-hover:opacity-100`}
+                    whileHover={{ scale: 1.15 }}
+                    whileTap={{ scale: 0.9 }}
                   >
                     <X className="h-3 w-3" />
-                  </button>
+                  </motion.button>
                 )}
               </motion.button>
             ))}
             <motion.button
               onClick={createNewTab}
-              className={`flex items-center justify-center p-2 rounded-lg ${
-                themeSettings.darkMode ? 'bg-gray-700 hover:bg-gray-600' : 'bg-gray-200 hover:bg-gray-300'
+              className={`flex items-center justify-center p-2 rounded-lg transition-all ${
+                themeSettings.darkMode 
+                  ? 'bg-gray-800/60 hover:bg-gray-700 text-gray-400 hover:text-white' 
+                  : 'bg-white/60 hover:bg-white text-gray-500 hover:text-gray-900'
               }`}
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
+              whileHover={{ scale: 1.08 }}
+              whileTap={{ scale: 0.92 }}
             >
-              <Plus className="h-3 w-3" />
+              <Plus className="h-3.5 w-3.5" />
             </motion.button>
           </div>
         </div>

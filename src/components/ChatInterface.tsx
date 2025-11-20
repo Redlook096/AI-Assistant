@@ -37,7 +37,7 @@ export function ChatInterface({ theme, messages, isLoading }: ChatInterfaceProps
         <div className="mx-auto max-w-3xl space-y-4">
           {messages.length === 0 && (
             <motion.div
-              className="flex h-full flex-col items-center text-center px-6 pt-20 pb-24"
+              className="flex h-full flex-col items-center text-center px-6 pt-32 pb-24"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
@@ -48,7 +48,7 @@ export function ChatInterface({ theme, messages, isLoading }: ChatInterfaceProps
                   initial={{ opacity: 0, y: 40 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.2, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-                  className="text-center mb-6"
+                  className="text-center mb-8"
                 >
                   <h2 
                     className={`text-3xl md:text-4xl font-semibold tracking-tight mb-3 ${
@@ -76,58 +76,63 @@ export function ChatInterface({ theme, messages, isLoading }: ChatInterfaceProps
                     Start a conversation, explore ideas, or get assistance with anything you need.
                   </motion.p>
                 </motion.div>
+              </div>
+            </motion.div>
+          )}
 
-                {/* Redesigned Rounded-Full Buttons - Light Theme Adaptation */}
-                <motion.div
-                  className="flex flex-wrap items-center justify-center gap-2 max-w-3xl mx-auto mb-8"
-                  initial={{ opacity: 0, y: 30 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.5, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-                >
-                  {[
-                    { 
-                      icon: Camera, 
-                      label: 'Clone a Screenshot',
-                    },
-                    { 
-                      icon: Figma, 
-                      label: 'Import from Figma',
-                    },
-                    { 
-                      icon: Upload, 
-                      label: 'Upload a Project',
-                    },
-                    { 
-                      icon: Layout, 
-                      label: 'Landing Page',
-                    }
-                  ].map((button, i) => (
-                    <motion.button
-                      key={button.label}
-                      type="button"
-                      className={`flex items-center gap-2 px-4 py-2.5 rounded-full border text-xs font-medium transition-all ${
-                        themeSettings.darkMode
-                          ? 'bg-neutral-800 hover:bg-neutral-700 border-neutral-700 text-neutral-300 hover:text-white'
-                          : 'bg-neutral-100 hover:bg-neutral-200 border-neutral-300 text-neutral-700 hover:text-neutral-900'
-                      } shadow-sm hover:shadow-md`}
-                      initial={{ opacity: 0, scale: 0.9 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      transition={{ 
-                        delay: 0.6 + (i * 0.08),
-                        duration: 0.4,
-                        ease: [0.16, 1, 0.3, 1]
-                      }}
-                      whileHover={{ 
-                        scale: 1.05,
-                        transition: { duration: 0.15 }
-                      }}
-                      whileTap={{ scale: 0.95 }}
-                    >
-                      <button.icon className="w-4 h-4" strokeWidth={2} />
-                      <span>{button.label}</span>
-                    </motion.button>
-                  ))}
-                </motion.div>
+          {/* Action Cards - Positioned above the type bar */}
+          {messages.length === 0 && (
+            <motion.div
+              className="fixed bottom-32 left-0 right-0 z-30 px-6 flex justify-center pointer-events-none"
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 30 }}
+              transition={{ delay: 0.5, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <div className="flex flex-wrap items-center justify-center gap-2 max-w-3xl pointer-events-auto">
+                {[
+                  { 
+                    icon: Camera, 
+                    label: 'Clone a Screenshot',
+                  },
+                  { 
+                    icon: Figma, 
+                    label: 'Import from Figma',
+                  },
+                  { 
+                    icon: Upload, 
+                    label: 'Upload a Project',
+                  },
+                  { 
+                    icon: Layout, 
+                    label: 'Landing Page',
+                  }
+                ].map((button, i) => (
+                  <motion.button
+                    key={button.label}
+                    type="button"
+                    className={`flex items-center gap-2 px-4 py-2.5 rounded-full border text-xs font-medium transition-all ${
+                      themeSettings.darkMode
+                        ? 'bg-neutral-800 hover:bg-neutral-700 border-neutral-700 text-neutral-300 hover:text-white'
+                        : 'bg-neutral-100 hover:bg-neutral-200 border-neutral-300 text-neutral-700 hover:text-neutral-900'
+                    } shadow-sm hover:shadow-md`}
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ 
+                      delay: 0.6 + (i * 0.08),
+                      duration: 0.4,
+                      ease: [0.16, 1, 0.3, 1]
+                    }}
+                    whileHover={{ 
+                      scale: 1.05,
+                      transition: { duration: 0.15 }
+                    }}
+                    whileTap={{ scale: 0.95 }}
+                  >
+                    <button.icon className="w-4 h-4" strokeWidth={2} />
+                    <span>{button.label}</span>
+                  </motion.button>
+                ))}
               </div>
             </motion.div>
           )}

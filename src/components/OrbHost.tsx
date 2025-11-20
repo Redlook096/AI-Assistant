@@ -50,8 +50,8 @@ export function OrbHost({ children }: { children: ReactNode }) {
     // Position orb in top-center hero slot
     setTimeout(() => {
       x.set(0)
-      y.set(-window.innerHeight * 0.35)
-      scale.set(0.55) // Scale to 550px (1000px × 0.55) - much larger and more prominent
+      y.set(-window.innerHeight * 0.30)
+      scale.set(1.0) // Keep at 600px base size - presentable and prominent
     }, 100)
     
     // Transition to docked state
@@ -106,7 +106,7 @@ export function OrbHost({ children }: { children: ReactNode }) {
           >
             {orbSettings.orbType === 'custom' ? (
               <CustomOrb 
-                size={1000} 
+                size={600} 
                 palette={getOrbPaletteForCurrentPreset ? {
                   primary: getOrbPaletteForCurrentPreset().shapeAStart,
                   secondary: getOrbPaletteForCurrentPreset().shapeBStart,
@@ -116,8 +116,8 @@ export function OrbHost({ children }: { children: ReactNode }) {
               />
             ) : (
               <div style={{
-                width: '1000px', 
-                height: '1000px', 
+                width: '600px', 
+                height: '600px', 
                 display: 'flex', 
                 alignItems: 'center', 
                 justifyContent: 'center',

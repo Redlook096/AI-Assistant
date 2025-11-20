@@ -53,12 +53,11 @@ export function SidebarToggle({ collapsed, onToggle, darkMode }: SidebarTogglePr
         transition={{ duration: 0.3 }}
       />
       
-      {/* Icon with engaging rotation animation */}
+      {/* Icon with smooth scale animation */}
       <motion.div
         className="relative z-10"
         animate={{ 
-          rotate: collapsed ? 180 : 0,
-          scale: collapsed ? 1.1 : 1,
+          scale: collapsed ? 1.05 : 1,
         }}
         transition={{ 
           type: 'spring',

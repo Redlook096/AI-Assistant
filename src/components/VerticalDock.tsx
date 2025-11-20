@@ -116,7 +116,7 @@ export function VerticalDock({ currentMode, onModeChange, collapsed, onToggleCol
           className='absolute top-1/2 -translate-y-1/2'
           initial={false}
           animate={{
-            right: collapsed ? -30 : -50,
+            right: collapsed ? -60 : -50,
           }}
           transition={{
             type: 'spring',
