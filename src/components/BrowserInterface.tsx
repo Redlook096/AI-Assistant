@@ -220,12 +220,12 @@ export function BrowserInterface({ theme }: BrowserInterfaceProps) {
                 )}
                 <span className="flex-1 truncate">{tab.title}</span>
                 {tabs.length > 1 && (
-                  <motion.button
+                  <motion.div
                     onClick={(e) => {
                       e.stopPropagation()
                       closeTab(tab.id)
                     }}
-                    className={`ml-1 rounded-full p-1 transition-all ${
+                    className={`ml-1 rounded-full p-1 transition-all cursor-pointer ${
                       themeSettings.darkMode 
                         ? 'hover:bg-red-500/30 hover:text-red-400' 
                         : 'hover:bg-red-50 hover:text-red-600'
@@ -234,7 +234,7 @@ export function BrowserInterface({ theme }: BrowserInterfaceProps) {
                     whileTap={{ scale: 0.85 }}
                   >
                     <X className="h-3 w-3" />
-                  </motion.button>
+                  </motion.div>
                 )}
               </motion.button>
             ))}
