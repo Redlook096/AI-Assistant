@@ -1,9 +1,10 @@
 import { useState, useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Code, Eye, Loader2, FileCode, Folder, ChevronRight, Monitor } from 'lucide-react'
+import { Code, Eye, FileCode, ChevronRight, X, Sparkles } from 'lucide-react'
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter'
 import { oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism'
-import { useOrb, useAnimationDuration } from '../contexts/OrbContext'
+import { useOrb } from '../contexts/OrbContext'
+import { TextShimmer } from './ui/text-shimmer'
 import type { Message, CodeFile, ThemeColor } from '../types'
 
 type VibeCoderInterfaceProps = {
@@ -13,14 +14,17 @@ type VibeCoderInterfaceProps = {
   codeFiles: CodeFile[]
 }
 
+type ViewMode = 'preview' | 'code'
+
 export function VibeCoderInterface({ theme, messages, isLoading, codeFiles }: VibeCoderInterfaceProps) {
   const { themeSettings, getGlassStyle } = useOrb()
-  const getDuration = useAnimationDuration()
   const [activeFileIndex, setActiveFileIndex] = useState(0)
-  const [showFileBrowser, setShowFileBrowser] = useState(true)
-  const [showPreview, setShowPreview] = useState(false)
+  const [viewMode, setViewMode] = useState<ViewMode>('preview')
+  const [openTabs, setOpenTabs] = useState<number[]>([])
+  const [activeTab, setActiveTab] = useState<number>(0)
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const previewFrameRef = useRef<HTMLIFrameElement>(null)
+  const [typedCode, setTypedCode] = useState('')
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
@@ -28,22 +32,65 @@ export function VibeCoderInterface({ theme, messages, isLoading, codeFiles }: Vi
 
   useEffect(() => {
     scrollToBottom()
-  }, [messages])
+  }, [messages, isLoading])
   
   useEffect(() => {
     if (codeFiles.length > 0) {
-      setActiveFileIndex(codeFiles.length - 1)
-      setShowPreview(true)
-    } else {
-      setShowPreview(false)
+      const latestFileIndex = codeFiles.length - 1
+      if (!openTabs.includes(latestFileIndex)) {
+        setOpenTabs([...openTabs, latestFileIndex])
+      }
+      setActiveTab(latestFileIndex)
+      setActiveFileIndex(latestFileIndex)
     }
   }, [codeFiles.length])
   
   useEffect(() => {
-    if (codeFiles.length > 0 && showPreview && previewFrameRef.current) {
+    const file = codeFiles[activeFileIndex]
+    if (file && viewMode === 'code') {
+      if (activeFileIndex === codeFiles.length - 1 && codeFiles.length > 0) {
+        setTypedCode('')
+        
+        let currentIndex = 0
+        const typingSpeed = 10
+        
+        const typeInterval = setInterval(() => {
+          if (currentIndex < file.content.length) {
+            setTypedCode(file.content.substring(0, currentIndex + 1))
+            currentIndex += Math.floor(Math.random() * 3) + 1
+          } else {
+            setTypedCode(file.content)
+            clearInterval(typeInterval)
+          }
+        }, typingSpeed)
+        
+        return () => clearInterval(typeInterval)
+      } else {
+        setTypedCode(file.content)
+      }
+    }
+  }, [viewMode, activeFileIndex, codeFiles])
+  
+  useEffect(() => {
+    if (codeFiles.length > 0 && viewMode === 'preview' && previewFrameRef.current) {
       renderPreview()
     }
-  }, [codeFiles, activeFileIndex, showPreview])
+  }, [codeFiles, activeFileIndex, viewMode])
+  
+  const handleTabClick = (index: number) => {
+    setActiveTab(index)
+    setActiveFileIndex(index)
+  }
+  
+  const closeTab = (index: number, e: React.MouseEvent) => {
+    e.stopPropagation()
+    const newTabs = openTabs.filter(i => i !== index)
+    setOpenTabs(newTabs)
+    if (activeTab === index && newTabs.length > 0) {
+      setActiveTab(newTabs[newTabs.length - 1])
+      setActiveFileIndex(newTabs[newTabs.length - 1])
+    }
+  }
   
   const renderPreview = () => {
     if (!previewFrameRef.current) return
@@ -73,7 +120,6 @@ export function VibeCoderInterface({ theme, messages, isLoading, codeFiles }: Vi
             </style>
           </head>
           <body>
-            <div id="root"></div>
             <div style="padding: 20px; background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
               <h3 style="margin-top: 0; color: #6366f1;">React Component Preview</h3>
               <p style="color: #666; font-size: 14px;">To see React components live, you'll need to run this in a development environment.</p>
@@ -128,213 +174,291 @@ export function VibeCoderInterface({ theme, messages, isLoading, codeFiles }: Vi
       initial={{ opacity: 0, x: 20 }}
       animate={{ opacity: 1, x: 0 }}
       exit={{ opacity: 0, x: -20 }}
-      transition={{ duration: 0.3 / themeSettings.animationSpeed }}
-      className="flex h-full w-full gap-3 p-4 pb-32"
+      transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+      className="flex h-full w-full gap-4 p-4 pb-32"
     >
-      <div className="flex flex-col lg:flex-row w-full gap-3 h-full min-h-0">
-        <div 
-          style={getGlassStyle(themeSettings.glassIntensity)} 
-          className={`flex flex-col rounded-2xl overflow-hidden shadow-xl hover-lift transition-all duration-300 ${
-            codeFiles.length > 0 && showPreview ? 'w-full lg:w-1/2' : 'w-full'
-          }`}
-        >
-          <div className={`border-b px-4 py-3 flex items-center justify-between ${themeSettings.darkMode ? 'border-gray-700 bg-gray-800' : 'border-gray-200 bg-gray-50'}`}>
-            <h2 className={`text-base font-light flex items-center gap-2 ${themeSettings.darkMode ? 'text-white' : 'text-gray-900'}`}>
-              <Code className="h-4 w-4" />
-              Vibe Coder
-            </h2>
-            {codeFiles.length > 0 && (
-              <motion.button
-                onClick={() => setShowPreview(!showPreview)}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs transition-colors ${
-                  themeSettings.darkMode 
-                    ? 'text-gray-300 hover:bg-gray-700' 
-                    : 'text-gray-700 hover:bg-gray-200'
-                }`}
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-              >
-                <Monitor className="h-3 w-3" />
-                {showPreview ? 'Hide' : 'Show'} Preview
-              </motion.button>
-            )}
-          </div>
-
-          <div className="flex-1 overflow-y-auto p-4 min-h-0">
-            <div className="space-y-3">
-              {messages.length === 0 && (
-                <div className="flex h-full min-h-[400px] flex-col items-center justify-center text-center">
-                  <FileCode size={48} className={`mb-4 ${themeSettings.darkMode ? 'text-purple-400' : 'text-purple-500'}`} />
-                  <h3 className={`text-xl font-light ${themeSettings.darkMode ? 'text-white' : 'text-gray-900'}`}>
-                    What would you like to build?
-                  </h3>
-                  <p className={`mt-2 text-xs max-w-md ${themeSettings.darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
-                    Describe your app, component, or feature and I'll generate production-ready code
-                  </p>
-                </div>
-              )}
-
-              {messages.map((message, index) => (
-                <motion.div
-                  key={message.id}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ 
-                    duration: 0.3 / themeSettings.animationSpeed,
-                    delay: (index * 0.05) / themeSettings.animationSpeed 
-                  }}
-                  className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
-                >
-                  <motion.div
-                    whileHover={{ scale: 1.02 }}
-                    transition={{ duration: getDuration(0.2) }}
-                    style={message.role !== 'user' ? getGlassStyle(themeSettings.glassIntensity) : undefined}
-                    className={`max-w-[85%] rounded-xl px-3 py-2 text-xs hover-lift ${
-                      message.role === 'user'
-                        ? `bg-gradient-to-br ${theme.orbGradient} text-white`
-                        : themeSettings.darkMode ? 'text-white' : 'text-gray-800'
-                    }`}
-                  >
-                    <p className="whitespace-pre-wrap leading-relaxed">{message.content}</p>
-                  </motion.div>
-                </motion.div>
-              ))}
-
-              {isLoading && (
-                <div className={`flex items-center gap-2 ${themeSettings.darkMode ? 'text-purple-400' : 'text-purple-600'}`}>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  <span className="text-xs">Generating code...</span>
-                </div>
-              )}
-
-              <div ref={messagesEndRef} />
-            </div>
-          </div>
+      <motion.div 
+        initial={{ width: '280px' }}
+        animate={{ width: codeFiles.length > 0 ? '280px' : '100%' }}
+        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+        style={getGlassStyle(themeSettings.glassIntensity)} 
+        className={`flex flex-col rounded-2xl overflow-hidden shadow-2xl border ${
+          themeSettings.darkMode ? 'border-white/10' : 'border-gray-200/50'
+        }`}
+      >
+        <div className={`px-4 py-3 flex items-center justify-between border-b ${
+          themeSettings.darkMode ? 'border-gray-700 bg-gray-900/50' : 'border-gray-200 bg-gray-50/80'
+        }`}>
+          <h2 className={`text-sm font-semibold flex items-center gap-2 ${
+            themeSettings.darkMode ? 'text-white' : 'text-gray-900'
+          }`}>
+            <Code className="h-4 w-4 text-purple-500" />
+            Vibe Coder
+          </h2>
         </div>
 
-        <AnimatePresence>
-          {codeFiles.length > 0 && showPreview && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-              style={getGlassStyle(themeSettings.glassIntensity)}
-              className="flex flex-col rounded-2xl overflow-hidden shadow-xl hover-lift min-h-0 w-full lg:w-1/2"
-            >
-              <div className={`border-b px-4 py-3 flex items-center justify-between ${themeSettings.darkMode ? 'border-gray-700 bg-gray-800' : 'border-gray-200 bg-gray-50'}`}>
-                <div className="flex items-center gap-2">
-                  <Eye className="h-4 w-4 text-purple-500" />
-                  <span className={`text-sm font-medium ${themeSettings.darkMode ? 'text-white' : 'text-gray-900'}`}>
-                    Live Preview
-                  </span>
-                </div>
-                <div className="flex items-center gap-2">
-                  {codeFiles.length > 0 && (
-                    <motion.button
-                      onClick={() => setShowFileBrowser(!showFileBrowser)}
-                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs transition-colors ${
-                        themeSettings.darkMode 
-                          ? 'text-gray-300 hover:bg-gray-700' 
-                          : 'text-gray-700 hover:bg-gray-200'
-                      }`}
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
-                    >
-                      <Folder className="h-3 w-3" />
-                      {showFileBrowser ? 'Hide' : 'Show'} Files
-                    </motion.button>
-                  )}
+        <div className="flex-1 overflow-y-auto p-4 min-h-0">
+          <div className="space-y-3">
+            {messages.length === 0 && (
+              <div className="flex h-full min-h-[400px] flex-col items-center justify-center text-center px-4">
+                <motion.div
+                  animate={{ 
+                    rotate: [0, 10, -10, 0],
+                    scale: [1, 1.1, 1]
+                  }}
+                  transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+                >
+                  <FileCode size={56} className={`mb-4 ${themeSettings.darkMode ? 'text-purple-400' : 'text-purple-500'}`} />
+                </motion.div>
+                <h3 className={`text-lg font-semibold mb-2 ${themeSettings.darkMode ? 'text-white' : 'text-gray-900'}`}>
+                  What would you like to build?
+                </h3>
+                <p className={`text-xs max-w-xs leading-relaxed ${themeSettings.darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
+                  Describe your app, component, or feature and I'll generate production-ready code with iOS-like polish
+                </p>
+              </div>
+            )}
+
+            {messages.map((message, index) => (
+              <motion.div
+                key={message.id}
+                initial={{ opacity: 0, x: -10 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ 
+                  duration: 0.3,
+                  delay: index * 0.05
+                }}
+                className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
+              >
+                <motion.div
+                  whileHover={{ scale: 1.02 }}
+                  transition={{ duration: 0.2 }}
+                  className={`max-w-[90%] rounded-2xl px-4 py-3 text-xs shadow-lg ${
+                    message.role === 'user'
+                      ? `bg-gradient-to-br ${theme.orbGradient} text-white`
+                      : themeSettings.darkMode 
+                        ? 'bg-white/5 text-white border border-white/10' 
+                        : 'bg-gray-100 text-gray-800 border border-gray-200'
+                  }`}
+                >
+                  <p className="whitespace-pre-wrap leading-relaxed">{message.content}</p>
+                </motion.div>
+              </motion.div>
+            ))}
+
+            {isLoading && (
+              <motion.div
+                key="loading"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                className={`flex items-center gap-2 px-4 py-3 rounded-2xl ${
+                  themeSettings.darkMode 
+                    ? 'bg-purple-500/10 border border-purple-500/20' 
+                    : 'bg-purple-50 border border-purple-200'
+                }`}
+              >
+                <motion.div
+                  animate={{ rotate: 360 }}
+                  transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
+                >
+                  <Sparkles className={`w-4 h-4 ${themeSettings.darkMode ? 'text-purple-400' : 'text-purple-600'}`} />
+                </motion.div>
+                <TextShimmer 
+                  className={`text-xs ${
+                    themeSettings.darkMode 
+                      ? '[--base-color:theme(colors.purple.400)] [--base-gradient-color:theme(colors.purple.200)]' 
+                      : '[--base-color:theme(colors.purple.600)] [--base-gradient-color:theme(colors.purple.800)]'
+                  }`}
+                  duration={1.5}
+                >
+                  Generating code...
+                </TextShimmer>
+              </motion.div>
+            )}
+
+            <div ref={messagesEndRef} />
+          </div>
+        </div>
+      </motion.div>
+
+      <AnimatePresence>
+        {codeFiles.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, x: 20, width: 0 }}
+            animate={{ opacity: 1, x: 0, width: 'auto' }}
+            exit={{ opacity: 0, x: 20, width: 0 }}
+            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+            style={getGlassStyle(themeSettings.glassIntensity)}
+            className={`flex-1 flex flex-col rounded-2xl overflow-hidden shadow-2xl border ${
+              themeSettings.darkMode ? 'border-white/10' : 'border-gray-200/50'
+            }`}
+          >
+            <div className={`px-4 py-3 flex items-center justify-between border-b ${
+              themeSettings.darkMode ? 'border-gray-700 bg-gray-900/50' : 'border-gray-200 bg-gray-50/80'
+            }`}>
+              <div className="flex items-center gap-3">
+                <div className="flex gap-1">
+                  <motion.button
+                    onClick={() => setViewMode('preview')}
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+                      viewMode === 'preview'
+                        ? themeSettings.darkMode 
+                          ? 'bg-purple-600 text-white shadow-lg shadow-purple-600/30' 
+                          : 'bg-purple-500 text-white shadow-lg shadow-purple-500/30'
+                        : themeSettings.darkMode 
+                          ? 'text-gray-400 hover:bg-gray-800 hover:text-white' 
+                          : 'text-gray-600 hover:bg-gray-200 hover:text-gray-900'
+                    }`}
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                  >
+                    <Eye className="h-3 w-3" />
+                    Preview
+                  </motion.button>
+                  <motion.button
+                    onClick={() => setViewMode('code')}
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+                      viewMode === 'code'
+                        ? themeSettings.darkMode 
+                          ? 'bg-purple-600 text-white shadow-lg shadow-purple-600/30' 
+                          : 'bg-purple-500 text-white shadow-lg shadow-purple-500/30'
+                        : themeSettings.darkMode 
+                          ? 'text-gray-400 hover:bg-gray-800 hover:text-white' 
+                          : 'text-gray-600 hover:bg-gray-200 hover:text-gray-900'
+                    }`}
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                  >
+                    <Code className="h-3 w-3" />
+                    Code
+                  </motion.button>
                 </div>
               </div>
+            </div>
 
-              <div className="flex flex-1 overflow-hidden min-h-0">
-                <AnimatePresence>
-                  {showFileBrowser && (
-                    <motion.div
-                      initial={{ width: 0, opacity: 0 }}
-                      animate={{ width: 180, opacity: 1 }}
-                      exit={{ width: 0, opacity: 0 }}
-                      transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-                      className={`border-r overflow-y-auto ${
-                        themeSettings.darkMode ? 'bg-gray-900 border-gray-800' : 'bg-gray-50 border-gray-200'
+            {viewMode === 'code' && (
+              <div className={`flex flex-col flex-1 overflow-hidden ${
+                themeSettings.darkMode ? 'bg-gray-950' : 'bg-gray-50'
+              }`}>
+                <div className={`flex items-center gap-1 px-2 py-2 border-b overflow-x-auto ${
+                  themeSettings.darkMode ? 'border-gray-800 bg-gray-900' : 'border-gray-200 bg-white'
+                }`}>
+                  {openTabs.map((fileIndex) => (
+                    <motion.button
+                      key={fileIndex}
+                      onClick={() => handleTabClick(fileIndex)}
+                      className={`group flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-all whitespace-nowrap ${
+                        activeTab === fileIndex
+                          ? themeSettings.darkMode 
+                            ? 'bg-purple-600/20 text-purple-300 border border-purple-500/30' 
+                            : 'bg-purple-50 text-purple-700 border border-purple-200'
+                          : themeSettings.darkMode 
+                            ? 'text-gray-400 hover:bg-gray-800 hover:text-white' 
+                            : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
                       }`}
+                      initial={{ opacity: 0, x: -10 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      whileHover={{ scale: 1.02 }}
                     >
-                      <div className="p-3 space-y-1">
-                        {codeFiles.map((file, index) => (
-                          <motion.button
-                            key={index}
-                            onClick={() => setActiveFileIndex(index)}
-                            className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-left transition-all ${
-                              activeFileIndex === index
-                                ? themeSettings.darkMode 
-                                  ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/20'
-                                  : 'bg-indigo-500 text-white shadow-lg shadow-indigo-500/20'
-                                : themeSettings.darkMode
-                                  ? 'text-gray-300 hover:bg-gray-800 hover:text-white'
-                                  : 'text-gray-700 hover:bg-gray-200 hover:text-gray-900'
-                            }`}
-                            whileHover={{ x: 4 }}
-                            whileTap={{ scale: 0.98 }}
-                          >
-                            <FileCode className="h-3.5 w-3.5 flex-shrink-0" />
-                            <span className="font-mono truncate flex-1">{file.name}</span>
-                            <ChevronRight className={`h-3 w-3 flex-shrink-0 transition-opacity ${activeFileIndex === index ? 'opacity-100' : 'opacity-0'}`} />
-                          </motion.button>
-                        ))}
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                      <FileCode className="h-3 w-3 flex-shrink-0" />
+                      <span className="font-mono">{codeFiles[fileIndex]?.name}</span>
+                      <motion.button
+                        onClick={(e) => closeTab(fileIndex, e)}
+                        className={`opacity-0 group-hover:opacity-100 transition-opacity ${
+                          themeSettings.darkMode ? 'hover:bg-red-500/20' : 'hover:bg-red-100'
+                        } rounded p-0.5`}
+                        whileHover={{ scale: 1.2 }}
+                        whileTap={{ scale: 0.9 }}
+                      >
+                        <X className="h-2.5 w-2.5" />
+                      </motion.button>
+                    </motion.button>
+                  ))}
+                </div>
 
-                <div className="flex-1 flex flex-col overflow-hidden min-h-0">
-                  <div className={`px-4 py-2 border-b ${themeSettings.darkMode ? 'bg-gray-900 border-gray-800' : 'bg-gray-100 border-gray-200'}`}>
-                    <div className="flex items-center gap-2">
-                      <FileCode className={`h-3 w-3 ${themeSettings.darkMode ? 'text-purple-400' : 'text-purple-500'}`} />
-                      <span className={`font-mono text-xs ${themeSettings.darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
-                        {codeFiles[activeFileIndex]?.name || 'No file'}
-                      </span>
+                <div className="flex flex-1 overflow-hidden min-h-0">
+                  <motion.div
+                    initial={{ width: 200 }}
+                    className={`w-52 border-r overflow-y-auto ${
+                      themeSettings.darkMode ? 'bg-gray-900 border-gray-800' : 'bg-gray-50 border-gray-200'
+                    }`}
+                  >
+                    <div className="p-3 space-y-1">
+                      <div className={`text-xs font-semibold mb-2 px-2 ${
+                        themeSettings.darkMode ? 'text-gray-400' : 'text-gray-600'
+                      }`}>
+                        FILES
+                      </div>
+                      {codeFiles.map((file, index) => (
+                        <motion.button
+                          key={index}
+                          onClick={() => {
+                            setActiveFileIndex(index)
+                            setActiveTab(index)
+                            if (!openTabs.includes(index)) {
+                              setOpenTabs([...openTabs, index])
+                            }
+                          }}
+                          className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-left transition-all ${
+                            activeFileIndex === index
+                              ? themeSettings.darkMode 
+                                ? 'bg-purple-600 text-white shadow-lg shadow-purple-600/20'
+                                : 'bg-purple-500 text-white shadow-lg shadow-purple-500/20'
+                              : themeSettings.darkMode
+                                ? 'text-gray-400 hover:bg-gray-800 hover:text-white'
+                                : 'text-gray-700 hover:bg-gray-200 hover:text-gray-900'
+                          }`}
+                          whileHover={{ x: 4 }}
+                          whileTap={{ scale: 0.98 }}
+                        >
+                          <FileCode className="h-3.5 w-3.5 flex-shrink-0" />
+                          <span className="font-mono truncate flex-1">{file.name}</span>
+                          <ChevronRight className={`h-3 w-3 flex-shrink-0 transition-opacity ${
+                            activeFileIndex === index ? 'opacity-100' : 'opacity-0'
+                          }`} />
+                        </motion.button>
+                      ))}
                     </div>
-                  </div>
-                  
+                  </motion.div>
+
                   <div className="flex-1 overflow-auto min-h-0">
-                    {codeFiles[activeFileIndex] ? (
+                    {codeFiles[activeFileIndex] && (
                       <SyntaxHighlighter
                         language={codeFiles[activeFileIndex].language || 'typescript'}
                         style={oneDark}
                         customStyle={{
                           margin: 0,
                           height: '100%',
-                          fontSize: '11px',
+                          fontSize: '13px',
                           borderRadius: 0,
+                          background: themeSettings.darkMode ? '#0a0a0a' : '#ffffff',
                         }}
                         showLineNumbers
                       >
-                        {codeFiles[activeFileIndex].content}
+                        {typedCode || codeFiles[activeFileIndex].content}
                       </SyntaxHighlighter>
-                    ) : (
-                      <div className={`flex h-full items-center justify-center ${themeSettings.darkMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
-                        <p className={`text-sm ${themeSettings.darkMode ? 'text-gray-500' : 'text-gray-400'}`}>
-                          No code to display
-                        </p>
-                      </div>
                     )}
                   </div>
                 </div>
               </div>
+            )}
 
-              <div className={`border-t ${themeSettings.darkMode ? 'border-gray-800' : 'border-gray-200'}`}>
-                <iframe
-                  ref={previewFrameRef}
-                  className="w-full h-64 border-0"
-                  sandbox="allow-scripts allow-same-origin"
-                  title="Live Preview"
-                />
+            {viewMode === 'preview' && (
+              <div className="flex-1 flex flex-col overflow-hidden">
+                <div className={`flex-1 ${themeSettings.darkMode ? 'bg-gray-900' : 'bg-white'}`}>
+                  <iframe
+                    ref={previewFrameRef}
+                    className="w-full h-full border-0"
+                    sandbox="allow-scripts allow-same-origin"
+                    title="Live Preview"
+                  />
+                </div>
               </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </motion.div>
   )
 }

@@ -47,7 +47,11 @@ export function VerticalDock({ currentMode, onModeChange, collapsed, onToggleCol
     <>
       {/* Sidebar Dock */}
       <motion.div 
-        className='fixed left-6 top-1/2 -translate-y-1/2 z-40'
+        className='fixed left-6 z-40'
+        style={{
+          top: '50%',
+          transform: 'translateY(-50%)',
+        }}
         initial={false}
         animate={{
           x: collapsed ? -120 : 0,
@@ -135,7 +139,11 @@ export function VerticalDock({ currentMode, onModeChange, collapsed, onToggleCol
       
       {/* Toggle button - Always visible, positioned independently */}
       <motion.div 
-        className='fixed top-1/2 -translate-y-1/2 z-50'
+        className='fixed z-50'
+        style={{
+          top: '50%',
+          transform: 'translateY(-50%)',
+        }}
         initial={false}
         animate={{
           left: collapsed ? 16 : 92,
