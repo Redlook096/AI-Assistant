@@ -258,7 +258,6 @@ export function MainApp({ theme, onThemeChange: _onThemeChange }: MainAppProps) 
               messages={chatMessages}
               isLoading={chatIsLoading}
               onSend={handleChatMessage}
-              onActionSend={handleChatMessage}
             />
           )}
           {mode === 'voice' && <VoiceCallInterface key="voice" theme={theme} />}
@@ -269,6 +268,7 @@ export function MainApp({ theme, onThemeChange: _onThemeChange }: MainAppProps) 
               messages={vibeCoderMessages}
               isLoading={vibeCoderIsLoading}
               codeFiles={codeFiles}
+              onSend={handleVibeCoderMessage}
             />
           )}
           {mode === 'browser' && (

@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Code, Eye, FileCode, ChevronRight, X, Sparkles } from 'lucide-react'
+import { Code, Eye, FileCode, ChevronRight, X, Sparkles, Send } from 'lucide-react'
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter'
 import { oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism'
 import { useOrb } from '../contexts/OrbContext'
@@ -12,16 +12,18 @@ type VibeCoderInterfaceProps = {
   messages: Message[]
   isLoading: boolean
   codeFiles: CodeFile[]
+  onSend?: (message: string) => void
 }
 
 type ViewMode = 'preview' | 'code'
 
-export function VibeCoderInterface({ theme, messages, isLoading, codeFiles }: VibeCoderInterfaceProps) {
+export function VibeCoderInterface({ theme, messages, isLoading, codeFiles, onSend }: VibeCoderInterfaceProps) {
   const { themeSettings, getGlassStyle } = useOrb()
   const [activeFileIndex, setActiveFileIndex] = useState(0)
   const [viewMode, setViewMode] = useState<ViewMode>('preview')
   const [openTabs, setOpenTabs] = useState<number[]>([])
   const [activeTab, setActiveTab] = useState<number>(0)
+  const [inputValue, setInputValue] = useState('')
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const previewFrameRef = useRef<HTMLIFrameElement>(null)
   const [typedCode, setTypedCode] = useState('')
@@ -50,7 +52,6 @@ export function VibeCoderInterface({ theme, messages, isLoading, codeFiles }: Vi
     if (file && viewMode === 'code') {
       if (activeFileIndex === codeFiles.length - 1 && codeFiles.length > 0) {
         setTypedCode('')
-        
         let currentIndex = 0
         const typingSpeed = 10
         
@@ -169,23 +170,31 @@ export function VibeCoderInterface({ theme, messages, isLoading, codeFiles }: Vi
     iframeDoc.close()
   }
 
+  const handleSend = () => {
+    if (!inputValue.trim() || isLoading) return
+    onSend?.(inputValue)
+    setInputValue('')
+  }
+
   return (
     <motion.div
       initial={{ opacity: 0, x: 20 }}
       animate={{ opacity: 1, x: 0 }}
       exit={{ opacity: 0, x: -20 }}
       transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-      className="flex h-full w-full gap-4 p-4 pb-32"
+      className="flex h-full w-full flex-col lg:flex-row gap-4 p-4 pb-32 overflow-hidden"
     >
+      {/* Left: Chat Panel */}
       <motion.div 
-        initial={{ width: '280px' }}
-        animate={{ width: codeFiles.length > 0 ? '280px' : '100%' }}
+        initial={{ width: '100%' }}
+        animate={{ width: codeFiles.length > 0 ? '340px' : '100%' }}
         transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
         style={getGlassStyle(themeSettings.glassIntensity)} 
-        className={`flex flex-col rounded-2xl overflow-hidden shadow-2xl border ${
+        className={`flex flex-col rounded-2xl overflow-hidden shadow-2xl border h-full ${
           themeSettings.darkMode ? 'border-white/10' : 'border-gray-200/50'
         }`}
       >
+        {/* Header */}
         <div className={`px-4 py-3 flex items-center justify-between border-b ${
           themeSettings.darkMode ? 'border-gray-700 bg-gray-900/50' : 'border-gray-200 bg-gray-50/80'
         }`}>
@@ -193,10 +202,11 @@ export function VibeCoderInterface({ theme, messages, isLoading, codeFiles }: Vi
             themeSettings.darkMode ? 'text-white' : 'text-gray-900'
           }`}>
             <Code className="h-4 w-4 text-purple-500" />
-            Vibe Coder
+            Build
           </h2>
         </div>
 
+        {/* Messages Area */}
         <div className="flex-1 overflow-y-auto p-4 min-h-0">
           <div className="space-y-3">
             {messages.length === 0 && (
@@ -208,13 +218,13 @@ export function VibeCoderInterface({ theme, messages, isLoading, codeFiles }: Vi
                   }}
                   transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
                 >
-                  <FileCode size={56} className={`mb-4 ${themeSettings.darkMode ? 'text-purple-400' : 'text-purple-500'}`} />
+                  <FileCode size={48} className={`mb-3 ${themeSettings.darkMode ? 'text-purple-400' : 'text-purple-500'}`} />
                 </motion.div>
-                <h3 className={`text-lg font-semibold mb-2 ${themeSettings.darkMode ? 'text-white' : 'text-gray-900'}`}>
-                  What would you like to build?
+                <h3 className={`text-base font-semibold mb-1 ${themeSettings.darkMode ? 'text-white' : 'text-gray-900'}`}>
+                  Build with AI
                 </h3>
                 <p className={`text-xs max-w-xs leading-relaxed ${themeSettings.darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
-                  Describe your app, component, or feature and I'll generate production-ready code with iOS-like polish
+                  Describe what you want to build and I'll generate production-ready code
                 </p>
               </div>
             )}
@@ -233,7 +243,7 @@ export function VibeCoderInterface({ theme, messages, isLoading, codeFiles }: Vi
                 <motion.div
                   whileHover={{ scale: 1.02 }}
                   transition={{ duration: 0.2 }}
-                  className={`max-w-[90%] rounded-2xl px-4 py-3 text-xs shadow-lg ${
+                  className={`max-w-[90%] rounded-xl px-3 py-2 text-xs shadow-lg ${
                     message.role === 'user'
                       ? `bg-gradient-to-br ${theme.orbGradient} text-white`
                       : themeSettings.darkMode 
@@ -252,7 +262,7 @@ export function VibeCoderInterface({ theme, messages, isLoading, codeFiles }: Vi
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
-                className={`flex items-center gap-2 px-4 py-3 rounded-2xl ${
+                className={`flex items-center gap-2 px-3 py-2 rounded-xl ${
                   themeSettings.darkMode 
                     ? 'bg-purple-500/10 border border-purple-500/20' 
                     : 'bg-purple-50 border border-purple-200'
@@ -262,7 +272,7 @@ export function VibeCoderInterface({ theme, messages, isLoading, codeFiles }: Vi
                   animate={{ rotate: 360 }}
                   transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
                 >
-                  <Sparkles className={`w-4 h-4 ${themeSettings.darkMode ? 'text-purple-400' : 'text-purple-600'}`} />
+                  <Sparkles className={`w-3.5 h-3.5 ${themeSettings.darkMode ? 'text-purple-400' : 'text-purple-600'}`} />
                 </motion.div>
                 <TextShimmer 
                   className={`text-xs ${
@@ -280,8 +290,42 @@ export function VibeCoderInterface({ theme, messages, isLoading, codeFiles }: Vi
             <div ref={messagesEndRef} />
           </div>
         </div>
+
+        {/* Input Area */}
+        <div className={`border-t p-3 ${
+          themeSettings.darkMode ? 'border-gray-700 bg-gray-900/30' : 'border-gray-200 bg-gray-50/50'
+        }`}>
+          <div className="flex gap-2">
+            <input
+              type="text"
+              value={inputValue}
+              onChange={(e) => setInputValue(e.target.value)}
+              onKeyPress={(e) => e.key === 'Enter' && handleSend()}
+              placeholder="Describe what to build..."
+              className={`flex-1 px-3 py-2 rounded-lg text-xs border transition-all ${
+                themeSettings.darkMode
+                  ? 'bg-gray-800 border-gray-700 text-white placeholder-gray-500 focus:border-purple-500'
+                  : 'bg-white border-gray-200 text-gray-900 placeholder-gray-400 focus:border-purple-500'
+              } focus:outline-none focus:ring-1 focus:ring-purple-500/50`}
+            />
+            <motion.button
+              onClick={handleSend}
+              disabled={isLoading || !inputValue.trim()}
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              className={`px-3 py-2 rounded-lg transition-all ${
+                isLoading || !inputValue.trim()
+                  ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                  : 'bg-purple-600 text-white hover:bg-purple-700'
+              }`}
+            >
+              <Send className="h-3.5 w-3.5" />
+            </motion.button>
+          </div>
+        </div>
       </motion.div>
 
+      {/* Right: Code/Preview Panel */}
       <AnimatePresence>
         {codeFiles.length > 0 && (
           <motion.div
@@ -290,53 +334,53 @@ export function VibeCoderInterface({ theme, messages, isLoading, codeFiles }: Vi
             exit={{ opacity: 0, x: 20, width: 0 }}
             transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
             style={getGlassStyle(themeSettings.glassIntensity)}
-            className={`flex-1 flex flex-col rounded-2xl overflow-hidden shadow-2xl border ${
+            className={`flex-1 flex flex-col rounded-2xl overflow-hidden shadow-2xl border h-full ${
               themeSettings.darkMode ? 'border-white/10' : 'border-gray-200/50'
             }`}
           >
-            <div className={`px-4 py-3 flex items-center justify-between border-b ${
+            {/* Top Bar - Preview Toggle & File Tabs */}
+            <div className={`px-4 py-3 flex items-center justify-between border-b flex-wrap gap-2 ${
               themeSettings.darkMode ? 'border-gray-700 bg-gray-900/50' : 'border-gray-200 bg-gray-50/80'
             }`}>
-              <div className="flex items-center gap-3">
-                <div className="flex gap-1">
-                  <motion.button
-                    onClick={() => setViewMode('preview')}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
-                      viewMode === 'preview'
-                        ? themeSettings.darkMode 
-                          ? 'bg-purple-600 text-white shadow-lg shadow-purple-600/30' 
-                          : 'bg-purple-500 text-white shadow-lg shadow-purple-500/30'
-                        : themeSettings.darkMode 
-                          ? 'text-gray-400 hover:bg-gray-800 hover:text-white' 
-                          : 'text-gray-600 hover:bg-gray-200 hover:text-gray-900'
-                    }`}
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                  >
-                    <Eye className="h-3 w-3" />
-                    Preview
-                  </motion.button>
-                  <motion.button
-                    onClick={() => setViewMode('code')}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
-                      viewMode === 'code'
-                        ? themeSettings.darkMode 
-                          ? 'bg-purple-600 text-white shadow-lg shadow-purple-600/30' 
-                          : 'bg-purple-500 text-white shadow-lg shadow-purple-500/30'
-                        : themeSettings.darkMode 
-                          ? 'text-gray-400 hover:bg-gray-800 hover:text-white' 
-                          : 'text-gray-600 hover:bg-gray-200 hover:text-gray-900'
-                    }`}
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                  >
-                    <Code className="h-3 w-3" />
-                    Code
-                  </motion.button>
-                </div>
+              <div className="flex items-center gap-2">
+                <motion.button
+                  onClick={() => setViewMode('preview')}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+                    viewMode === 'preview'
+                      ? themeSettings.darkMode 
+                        ? 'bg-purple-600 text-white shadow-lg shadow-purple-600/30' 
+                        : 'bg-purple-500 text-white shadow-lg shadow-purple-500/30'
+                      : themeSettings.darkMode 
+                        ? 'text-gray-400 hover:bg-gray-800 hover:text-white' 
+                        : 'text-gray-600 hover:bg-gray-200 hover:text-gray-900'
+                  }`}
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                >
+                  <Eye className="h-3 w-3" />
+                  Preview
+                </motion.button>
+                <motion.button
+                  onClick={() => setViewMode('code')}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+                    viewMode === 'code'
+                      ? themeSettings.darkMode 
+                        ? 'bg-purple-600 text-white shadow-lg shadow-purple-600/30' 
+                        : 'bg-purple-500 text-white shadow-lg shadow-purple-500/30'
+                      : themeSettings.darkMode 
+                        ? 'text-gray-400 hover:bg-gray-800 hover:text-white' 
+                        : 'text-gray-600 hover:bg-gray-200 hover:text-gray-900'
+                  }`}
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                >
+                  <Code className="h-3 w-3" />
+                  Code
+                </motion.button>
               </div>
             </div>
 
+            {/* Code View */}
             {viewMode === 'code' && (
               <div className={`flex flex-col flex-1 overflow-hidden ${
                 themeSettings.darkMode ? 'bg-gray-950' : 'bg-gray-50'
@@ -444,6 +488,7 @@ export function VibeCoderInterface({ theme, messages, isLoading, codeFiles }: Vi
               </div>
             )}
 
+            {/* Preview View */}
             {viewMode === 'preview' && (
               <div className="flex-1 flex flex-col overflow-hidden">
                 <div className={`flex-1 ${themeSettings.darkMode ? 'bg-gray-900' : 'bg-white'}`}>
