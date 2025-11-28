@@ -157,6 +157,8 @@ function DockItem({ children, className, onClick }: DockItemProps) {
       style={{ 
         width: direction === 'vertical' ? size : 'auto',
         height: direction === 'vertical' ? size : 'auto',
+        pointerEvents: 'auto',
+        zIndex: 50,
       }}
       onHoverStart={() => isHovered.set(1)}
       onHoverEnd={() => isHovered.set(0)}

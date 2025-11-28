@@ -47,7 +47,7 @@ export function VerticalDock({ currentMode, onModeChange, collapsed, onToggleCol
     <>
       {/* Unified Sidebar with toggle button at top */}
       <motion.div 
-        className='fixed left-6 z-40 flex flex-col items-center'
+        className='fixed left-6 z-50 flex flex-col items-center'
         style={{
           top: '40%',
           transform: 'translateY(-50%)',
@@ -158,7 +158,7 @@ export function VerticalDock({ currentMode, onModeChange, collapsed, onToggleCol
       <AnimatePresence>
         {collapsed && (
           <motion.div 
-            className='fixed z-50'
+            className='fixed z-[60]'
             style={{
               left: 24,
               top: '40%',
