@@ -1,0 +1,101 @@
+{
+  "colorScheme": "light",
+  "fonts": [
+    {
+      "family": "Camera Plain",
+      "role": "body"
+    }
+  ],
+  "colors": {
+    "primary": "#6B7280",
+    "accent": "#FBFAF6",
+    "background": "#FCFBF8",
+    "textPrimary": "#1C1C1C",
+    "link": "#9CA3AF"
+  },
+  "typography": {
+    "fontFamilies": {
+      "primary": "Camera Plain",
+      "heading": "Camera Plain"
+    },
+    "fontStacks": {
+      "heading": [
+        "CameraPlainVariable",
+        "CameraPlainVariable Fallback"
+      ],
+      "body": [
+        "CameraPlainVariable",
+        "CameraPlainVariable Fallback"
+      ],
+      "paragraph": [
+        "CameraPlainVariable",
+        "CameraPlainVariable Fallback"
+      ]
+    },
+    "fontSizes": {
+      "h1": "48px",
+      "h2": "48px",
+      "body": "20px"
+    }
+  },
+  "spacing": {
+    "baseUnit": 4,
+    "borderRadius": "6px"
+  },
+  "components": {
+    "input": {
+      "borderColor": "#CCCCCC",
+      "borderRadius": "6px"
+    },
+    "buttonPrimary": {
+      "background": "#FBFAF6",
+      "textColor": "#1C1C1C",
+      "borderRadius": "9999px",
+      "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+    },
+    "buttonSecondary": {
+      "background": "#FCFBF8",
+      "textColor": "#1C1C1C",
+      "borderRadius": "6px",
+      "shadow": "none"
+    }
+  },
+  "images": {
+    "logo": "File saved at: attached_assets/logo.svg",
+    "favicon": "https://lovable.dev/favicon.ico",
+    "ogImage": "https://lovable.dev/opengraph-image.png?e7ae4aa2faea9aea"
+  },
+  "__framework_hints": [],
+  "__llm_logo_reasoning": {
+    "selectedIndex": 0,
+    "reasoning": "Logo #0 visually represents the brand name 'Lovable' and is located in the header, linking to the homepage, making it the main brand logo.",
+    "confidence": 0.95
+  },
+  "__llm_button_reasoning": {
+    "primary": {
+      "index": 0,
+      "text": "NewThemes & Visual edits",
+      "reasoning": "Button #0 has a vibrant background color (#FBFAF6) and action-oriented text ('NewThemes & Visual edits'), making it the primary CTA."
+    },
+    "secondary": {
+      "index": 1,
+      "text": "View all",
+      "reasoning": "Button #1 has a different background color (#FCFBF8) and is less prominent compared to Button #0, making it the secondary button."
+    },
+    "confidence": 0.9
+  },
+  "personality": {
+    "tone": "modern",
+    "energy": "medium",
+    "targetAudience": "developers and tech enthusiasts"
+  },
+  "designSystem": {
+    "framework": "tailwind",
+    "componentLibrary": null
+  },
+  "confidence": {
+    "buttons": 0.9,
+    "colors": 0.95,
+    "overall": 0.925
+  }
+}
