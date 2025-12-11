@@ -1,0 +1,31 @@
+{
+  "name": "video-player-fix",
+  "version": "1.0.0",
+  "description": "Portable Video Player",
+  "main": "main.js",
+  "author": "Debugger",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable"
+  },
+  "build": {
+    "appId": "com.debugger.videoplayer",
+    "win": {
+      "target": "portable"
+    },
+    "directories": {
+      "output": "dist"
+    },
+    "extraResources": [
+      {
+        "from": "resources",
+        "to": "resources"
+      }
+    ]
+  },
+  "devDependencies": {
+    "electron": "^39.2.6",
+    "electron-builder": "^26.0.12"
+  }
+}

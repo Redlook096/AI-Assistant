@@ -15,48 +15,49 @@ import {
   createContext,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from 'react';
 import { cn } from '@/lib/utils';
-import { useAnimationDuration } from '@/contexts/OrbContext';
 
-const DEFAULT_MAGNIFICATION = 24;
-const DEFAULT_DISTANCE = 60;
-const DEFAULT_PANEL_WIDTH = 64;
+const DOCK_HEIGHT = 128;
+const DEFAULT_MAGNIFICATION = 80;
+const DEFAULT_DISTANCE = 150;
+const DEFAULT_PANEL_HEIGHT = 64;
 
 type DockProps = {
   children: React.ReactNode;
   className?: string;
   distance?: number;
-  panelWidth?: number;
+  panelHeight?: number;
   magnification?: number;
   spring?: SpringOptions;
-  direction?: 'horizontal' | 'vertical';
-  collapsed?: boolean;
 };
+
 type DockItemProps = {
   className?: string;
   children: React.ReactNode;
   onClick?: () => void;
 };
+
 type DockLabelProps = {
   className?: string;
   children: React.ReactNode;
 };
+
 type DockIconProps = {
   className?: string;
   children: React.ReactNode;
 };
 
 type DocContextType = {
-  mouseY: MotionValue;
+  mouseX: MotionValue;
   spring: SpringOptions;
   magnification: number;
   distance: number;
-  direction: 'horizontal' | 'vertical';
-  collapsed: boolean;
 };
+
 type DockProviderProps = {
   children: React.ReactNode;
   value: DocContextType;
@@ -79,51 +80,47 @@ function useDock() {
 function Dock({
   children,
   className,
-  spring = { mass: 0.1, stiffness: 200, damping: 20 },
+  spring = { mass: 0.1, stiffness: 150, damping: 12 },
   magnification = DEFAULT_MAGNIFICATION,
   distance = DEFAULT_DISTANCE,
-  panelWidth = DEFAULT_PANEL_WIDTH,
-  direction = 'vertical',
-  collapsed = false,
+  panelHeight = DEFAULT_PANEL_HEIGHT,
 }: DockProps) {
-  const mouseY = useMotionValue(Infinity);
+  const mouseX = useMotionValue(Infinity);
   const isHovered = useMotionValue(0);
+
+  const maxHeight = useMemo(() => {
+    return Math.max(DOCK_HEIGHT, magnification + magnification / 2 + 4);
+  }, [magnification]);
+
+  const heightRow = useTransform(isHovered, [0, 1], [panelHeight, maxHeight]);
+  const height = useSpring(heightRow, spring);
 
   return (
     <motion.div
       style={{
+        height: height,
         scrollbarWidth: 'none',
       }}
-      className={cn(
-        'flex items-center overflow-visible',
-        direction === 'vertical' ? 'flex-col' : 'flex-row',
-        'mx-2'
-      )}
+      className='mx-2 flex max-w-full items-end overflow-x-auto'
     >
       <motion.div
-        onMouseMove={({ pageY }) => {
-          if (direction === 'vertical') {
-            isHovered.set(1);
-            mouseY.set(pageY);
-          }
+        onMouseMove={({ pageX }) => {
+          isHovered.set(1);
+          mouseX.set(pageX);
         }}
         onMouseLeave={() => {
           isHovered.set(0);
-          mouseY.set(Infinity);
+          mouseX.set(Infinity);
         }}
         className={cn(
-          'flex gap-3 rounded-2xl bg-white/80 backdrop-blur-xl border border-gray-200 shadow-xl',
-          direction === 'vertical' ? 'flex-col px-4 py-6' : 'flex-row py-4 px-6',
+          'mx-auto flex w-fit gap-4 rounded-2xl bg-gray-50 px-4 dark:bg-neutral-900',
           className
         )}
-        style={{ 
-          width: direction === 'vertical' ? panelWidth : 'auto',
-          height: direction === 'vertical' ? 'auto' : panelWidth,
-        }}
+        style={{ height: panelHeight }}
         role='toolbar'
         aria-label='Application dock'
       >
-        <DockProvider value={{ mouseY, spring, distance, magnification, direction, collapsed }}>
+        <DockProvider value={{ mouseX, spring, distance, magnification }}>
           {children}
         </DockProvider>
       </motion.div>
@@ -134,39 +131,34 @@ function Dock({
 function DockItem({ children, className, onClick }: DockItemProps) {
   const ref = useRef<HTMLDivElement>(null);
 
-  const { distance, magnification, mouseY, spring, direction } = useDock();
+  const { distance, magnification, mouseX, spring } = useDock();
 
   const isHovered = useMotionValue(0);
 
-  const mouseDistance = useTransform(mouseY, (val) => {
-    const domRect = ref.current?.getBoundingClientRect() ?? { y: 0, height: 0 };
-    return val - domRect.y - domRect.height / 2;
+  const mouseDistance = useTransform(mouseX, (val) => {
+    const domRect = ref.current?.getBoundingClientRect() ?? { x: 0, width: 0 };
+    return val - domRect.x - domRect.width / 2;
   });
 
-  const sizeTransform = useTransform(
+  const widthTransform = useTransform(
     mouseDistance,
     [-distance, 0, distance],
     [40, magnification, 40]
   );
 
-  const size = useSpring(sizeTransform, spring);
+  const width = useSpring(widthTransform, spring);
 
   return (
     <motion.div
       ref={ref}
-      style={{ 
-        width: direction === 'vertical' ? size : 'auto',
-        height: direction === 'vertical' ? size : 'auto',
-        pointerEvents: 'auto',
-        zIndex: 50,
-      }}
+      style={{ width }}
       onHoverStart={() => isHovered.set(1)}
       onHoverEnd={() => isHovered.set(0)}
       onFocus={() => isHovered.set(1)}
       onBlur={() => isHovered.set(0)}
       onClick={onClick}
       className={cn(
-        'relative inline-flex items-center justify-center cursor-pointer',
+        'relative inline-flex items-center justify-center',
         className
       )}
       tabIndex={0}
@@ -174,7 +166,7 @@ function DockItem({ children, className, onClick }: DockItemProps) {
       aria-haspopup='true'
     >
       {Children.map(children, (child) =>
-        cloneElement(child as React.ReactElement, { size, isHovered })
+        cloneElement(child as React.ReactElement, { width, isHovered })
       )}
     </motion.div>
   );
@@ -183,14 +175,12 @@ function DockItem({ children, className, onClick }: DockItemProps) {
 function DockLabel({ children, className, ...rest }: DockLabelProps) {
   const restProps = rest as Record<string, unknown>;
   const isHovered = restProps['isHovered'] as MotionValue<number>;
-  const getDuration = useAnimationDuration();
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
     const unsubscribe = isHovered.on('change', (latest) => {
       setIsVisible(latest === 1);
     });
-
     return () => unsubscribe();
   }, [isHovered]);
 
@@ -198,15 +188,16 @@ function DockLabel({ children, className, ...rest }: DockLabelProps) {
     <AnimatePresence>
       {isVisible && (
         <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 0.9 }}
-          transition={{ duration: getDuration(0.2) }}
+          initial={{ opacity: 0, y: 0 }}
+          animate={{ opacity: 1, y: -10 }}
+          exit={{ opacity: 0, y: 0 }}
+          transition={{ duration: 0.2 }}
           className={cn(
-            'absolute left-full ml-3 top-1/2 -translate-y-1/2 w-fit whitespace-pre rounded-md glass-light px-2 py-0.5 text-xs text-gray-900 z-[9999]',
+            'absolute -top-6 left-1/2 w-fit whitespace-pre rounded-md border border-gray-200 bg-gray-100 px-2 py-0.5 text-xs text-neutral-700 dark:border-neutral-900 dark:bg-neutral-800 dark:text-white',
             className
           )}
           role='tooltip'
+          style={{ x: '-50%' }}
         >
           {children}
         </motion.div>
@@ -217,13 +208,13 @@ function DockLabel({ children, className, ...rest }: DockLabelProps) {
 
 function DockIcon({ children, className, ...rest }: DockIconProps) {
   const restProps = rest as Record<string, unknown>;
-  const size = restProps['size'] as MotionValue<number>;
+  const width = restProps['width'] as MotionValue<number>;
 
-  const sizeTransform = useTransform(size, (val) => val / 2);
+  const widthTransform = useTransform(width, (val) => val / 2);
 
   return (
     <motion.div
-      style={{ width: sizeTransform, height: sizeTransform }}
+      style={{ width: widthTransform }}
       className={cn('flex items-center justify-center', className)}
     >
       {children}

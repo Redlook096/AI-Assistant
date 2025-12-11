@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react'
+import { isLowSpecDevice } from '../lib/utils'
 import type { OrbSettings, AppThemeSettings } from '../types'
 
 type OrbContextType = {
@@ -63,7 +64,7 @@ const loadThemeSettings = (): AppThemeSettings => {
 export function OrbProvider({ children }: { children: ReactNode }) {
   const [orbSettings, setOrbSettingsState] = useState<OrbSettings>(() => loadSettings())
   const [themeSettings, setThemeSettingsState] = useState<AppThemeSettings>(() => loadThemeSettings())
-  const [showOrb, setShowOrb] = useState(true)
+  const [showOrb, setShowOrb] = useState(false)
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -97,6 +98,26 @@ export function OrbProvider({ children }: { children: ReactNode }) {
   const getGlassStyle = (intensity?: number): React.CSSProperties => {
     const actualIntensity = intensity ?? themeSettings.glassIntensity
     const isDark = themeSettings.darkMode
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const lowSpec = isLowSpecDevice()
+    const performanceReduced = lowSpec || !!prefersReduced
+    
+    if (performanceReduced) {
+      // Reduce/disable expensive blur & shadows on low-spec or reduced-motion
+      if (isDark) {
+        return {
+          backgroundColor: `rgba(30, 30, 46, ${0.5 * actualIntensity})`,
+          border: `1px solid rgba(255, 255, 255, ${0.12 * actualIntensity})`
+        }
+      }
+      return {
+        backgroundColor: `rgba(255, 255, 255, ${0.32 * actualIntensity})`,
+        border: `1px solid rgba(255, 255, 255, ${0.22 * actualIntensity})`
+      }
+    }
     
     if (isDark) {
       return {
@@ -133,6 +154,7 @@ export function OrbProvider({ children }: { children: ReactNode }) {
   )
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useOrb() {
   const context = useContext(OrbContext)
   if (!context) {
@@ -141,6 +163,7 @@ export function useOrb() {
   return context
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useAnimationDuration() {
   const { themeSettings } = useOrb()
   return (baseDuration: number) => baseDuration / themeSettings.animationSpeed

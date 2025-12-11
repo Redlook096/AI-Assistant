@@ -2,193 +2,295 @@ import 'dotenv/config'
 import express from 'express'
 import cors from 'cors'
 import OpenAI from 'openai'
-import axios from 'axios'
-import * as cheerio from 'cheerio'
+import { exec } from 'child_process'
+import { promisify } from 'util'
+import fs from 'fs/promises'
+import path from 'path'
+import net from 'node:net'
+import { v4 as uuidv4 } from 'uuid'
 
-const apiKey = process.env.OPENAI_API_KEY
-if (!apiKey) {
-  console.error('⚠️  OPENAI_API_KEY environment variable is not set')
-  console.error('Please set your OpenAI API key in the environment variables')
+// --- Types ---
+interface BrandMemory {
+  id: string
+  content: string
+  embedding?: number[] // In a real app, this would be a float array
+  type: 'guideline' | 'example' | 'tone'
 }
 
-// the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
-const openai = new OpenAI({ apiKey })
+interface ContentPlan {
+  id: string
+  type: 'video_clip' | 'carousel' | 'fake_text'
+  brand_id: string
+  status: 'planning' | 'generating' | 'assembling' | 'ready' | 'failed'
+  request: string
+  plan_json?: any
+  artifacts: {
+    video_path?: string
+    audio_path?: string
+    thumbnail_path?: string
+    images?: string[]
+    transcript?: string
+  }
+}
 
+// --- Configuration ---
+const execAsync = promisify(exec)
 const app = express()
-const PORT = process.env.PORT || 3001
+const PREFERRED_PORT = Number(process.env.PORT || process.env.BACKEND_PORT || 3001)
+const STORAGE_ROOT = path.resolve('workspace/storage')
 
+// Ensure storage exists
+fs.mkdir(path.join(STORAGE_ROOT, 'temp'), { recursive: true }).catch(console.error)
+fs.mkdir(path.join(STORAGE_ROOT, 'outputs'), { recursive: true }).catch(console.error)
+fs.mkdir(path.join(STORAGE_ROOT, 'brand_memory'), { recursive: true }).catch(console.error)
+
+// --- Middleware ---
 app.use(cors())
-app.use(express.json())
+app.disable('x-powered-by')
+app.use(express.json({ limit: '50mb' }))
 
+// --- OpenAI Client ---
+const apiKey = process.env.OPENAI_API_KEY
+const openai = apiKey ? new OpenAI({ apiKey }) : null
+
+// --- Mock Vector Store (In-Memory for now, replacing FAISS for simplicity in this env) ---
+// In a full python env, we'd call out to a python script using `sentence-transformers`
+const brandMemories: BrandMemory[] = []
+
+async function searchBrandMemory(query: string): Promise<string> {
+  // Mock semantic search: just return all for now or filter by basic keyword matching
+  // In production: Call Python script `search_memory.py` with query
+  return brandMemories.map(m => m.content).join('\n')
+}
+
+// --- Worker Wrappers ---
+
+// 1. Image Generation (Stable Diffusion)
+async function generateImage(prompt: string, outputPath: string): Promise<void> {
+  // In production: Call Python script `generate_image.py` using Diffusers
+  // Fallback: Generate a placeholder color block using FFMPEG or ImageMagick if available, or just copy a generic asset
+  console.log(`[Worker] Generating image for: "${prompt}" -> ${outputPath}`)
+  // Mock: Write a placeholder text file for now, or use ffmpeg to make a color frame
+  const cmd = `ffmpeg -f lavfi -i color=c=blue:s=1024x1024:d=1 -frames:v 1 -y "${outputPath}"`
+  try {
+    await execAsync(cmd)
+  } catch (e) {
+    console.error('Failed to generate image placeholder:', e)
+    await fs.writeFile(outputPath, 'Image Placeholder') 
+  }
+}
+
+// 2. Video Editing (FFMPEG/MoviePy)
+async function processVideo(task: any): Promise<string> {
+  console.log('[Worker] Processing video...', task)
+  // Mock: Return a dummy path
+  return `outputs/video_${Date.now()}.mp4`
+}
+
+// 3. TTS (Coqui/System)
+async function generateTTS(text: string, outputPath: string): Promise<void> {
+  // In production: Call `tts --text "..." --out_path ...`
+  console.log(`[Worker] Generating TTS: "${text}" -> ${outputPath}`)
+  // Fallback: Copy a dummy audio file or use system say if Mac
+  try {
+    if (process.platform === 'darwin') {
+      await execAsync(`say -o "${outputPath}" --data-format=LEF32@22050 "${text}"`)
+    } else {
+      // Windows/Linux dummy
+      await fs.writeFile(outputPath, 'Dummy Audio Content')
+    }
+  } catch (e) {
+    console.error('TTS failed:', e)
+  }
+}
+
+// --- Endpoints ---
+
+// 1. Orchestration: Plan Content
+app.post('/api/orchestrate/plan', async (req, res) => {
+  try {
+    const { request, type, brandId } = req.body
+    
+    // 1. Retrieve Brand Context
+    const brandContext = await searchBrandMemory(request)
+    
+    // 2. Generate Plan with GPT
+    const systemPrompt = `You are a professional Content Planner.
+    Goal: Create a detailed JSON plan for a ${type} based on the user request.
+    Brand Context: ${brandContext || 'Default professional tone.'}
+    
+    Return ONLY JSON matching the schema for the requested type.`
+    
+    let plan = {}
+    if (openai) {
+      const completion = await openai.chat.completions.create({
+        model: 'gpt-4o',
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: request }
+        ],
+        response_format: { type: "json_object" }
+      })
+      plan = JSON.parse(completion.choices[0].message.content || '{}')
+    } else {
+      // Offline fallback plan
+      plan = {
+        title: "Offline Plan",
+        segments: [{ text: "Scene 1", duration: 5 }]
+      }
+    }
+    
+    const contentId = uuidv4()
+    // Store plan state (in memory for now)
+    
+    res.json({ id: contentId, plan, status: 'planning' })
+  } catch (error: any) {
+    res.status(500).json({ error: error.message })
+  }
+})
+
+// 2. Orchestration: Execute/Generate
+app.post('/api/orchestrate/generate', async (req, res) => {
+  try {
+    const { planId, plan } = req.body
+    
+    // This would typically trigger background jobs (BullMQ / Redis)
+    // For this demo, we simulate the worker loop
+    
+    console.log(`[Orchestrator] Starting generation for ${planId}`)
+    
+    // Example: If plan has images, generate them
+    if (plan.slides) {
+      for (const [i, slide] of plan.slides.entries()) {
+        const outPath = path.join(STORAGE_ROOT, 'temp', `${planId}_slide_${i}.png`)
+        await generateImage(slide.image_prompt, outPath)
+      }
+    }
+    
+    // Example: If plan has script, generate TTS
+    if (plan.script) {
+      const outPath = path.join(STORAGE_ROOT, 'temp', `${planId}_audio.wav`)
+      await generateTTS(plan.script, outPath)
+    }
+    
+    res.json({ status: 'generating', message: 'Workers started' })
+  } catch (error: any) {
+    res.status(500).json({ error: error.message })
+  }
+})
+
+// 3. Brand Memory Management
+app.post('/api/brand/memory', async (req, res) => {
+  try {
+    const { content, type } = req.body
+    const memory: BrandMemory = {
+      id: uuidv4(),
+      content,
+      type
+    }
+    brandMemories.push(memory)
+    // In production: Compute embedding and save to Vector DB
+    res.json({ success: true, id: memory.id })
+  } catch (error: any) {
+    res.status(500).json({ error: error.message })
+  }
+})
+
+// 4. System Check
+app.get('/api/system/status', async (req, res) => {
+  // Check tools
+  const tools = {
+    ffmpeg: false,
+    python: false,
+    gpu: false
+  }
+  
+  try { await execAsync('ffmpeg -version'); tools.ffmpeg = true } catch { /* ignore */ }
+  try { await execAsync('python3 --version'); tools.python = true } catch { /* ignore */ }
+  // Check for NVIDIA SMI for GPU
+  try { await execAsync('nvidia-smi'); tools.gpu = true } catch { /* ignore */ }
+  
+  res.json({ 
+    tools, 
+    openai: !!openai,
+    storage: STORAGE_ROOT 
+  })
+})
+
+// 5. Chat Endpoint (Standard)
 app.post('/api/chat', async (req, res) => {
   try {
     const { messages } = req.body
-
-    const completion = await openai.chat.completions.create({
-      model: 'gpt-5',
-      messages: messages,
-      max_completion_tokens: 8192,
-    })
-
-    res.json({
-      message: completion.choices[0].message.content,
-    })
-  } catch (error: any) {
-    console.error('Chat error:', error)
-    res.status(500).json({ error: error.message })
-  }
-})
-
-app.post('/api/browser-search', async (req, res) => {
-  try {
-    const { query, url } = req.body
-
-    // If URL is provided, scrape it directly
-    if (url) {
-      
-      try {
-        const { data } = await axios.get(url, { timeout: 10000 })
-        const $ = cheerio.load(data)
-        
-        // Extract title and main content
-        const title = $('title').text() || $('h1').first().text()
-        const bodyText = $('body').text().replace(/\s+/g, ' ').trim().slice(0, 3000)
-        
-        // Use AI to summarize the content
-        const completion = await openai.chat.completions.create({
-          model: 'gpt-5',
-          messages: [
-            { 
-              role: 'system', 
-              content: 'You are a helpful browser assistant. Summarize and explain web content clearly and concisely.'
-            },
-            { 
-              role: 'user', 
-              content: `Analyze and summarize this webpage:\n\nTitle: ${title}\n\nContent: ${bodyText}\n\nProvide a clear summary and key points.`
-            }
-          ],
-          max_completion_tokens: 1000,
-        })
-
-        res.json({
-          title,
-          summary: completion.choices[0].message.content,
-          url
-        })
-      } catch (scrapeError: any) {
-        res.status(500).json({ error: `Failed to scrape URL: ${scrapeError.message}` })
-      }
-    } else if (query) {
-      // If query is provided, use AI to answer it (simulating web search)
-      const completion = await openai.chat.completions.create({
-        model: 'gpt-5',
-        messages: [
-          { 
-            role: 'system', 
-            content: 'You are an AI-powered search assistant. Provide helpful, accurate, and well-structured answers to user queries. Include relevant information and cite general knowledge sources when applicable.'
-          },
-          { 
-            role: 'user', 
-            content: query
-          }
-        ],
-        max_completion_tokens: 1500,
-      })
-
-      res.json({
-        query,
-        answer: completion.choices[0].message.content
-      })
-    } else {
-      res.status(400).json({ error: 'Please provide either a URL or search query' })
+    if (!openai) {
+      return res.json({ message: "OpenAI API Key not configured. Using offline mode." })
     }
+
+    const completion = await openai.chat.completions.create({
+      model: 'gpt-4o',
+      messages,
+    })
+
+    res.json({ message: completion.choices[0].message.content })
   } catch (error: any) {
-    console.error('Browser search error:', error)
+    console.error('Chat Error:', error)
     res.status(500).json({ error: error.message })
   }
 })
 
-app.post('/api/vibe-coder', async (req, res) => {
+// 6. AI Shorts Generation Endpoint
+app.post('/api/ai-shorts/generate', async (req, res) => {
   try {
-    const { messages } = req.body
+    const { type, topic } = req.body
+    if (!openai) {
+      return res.status(503).json({ error: "OpenAI API Key not configured." })
+    }
 
-    const systemPrompt = `You are an elite software engineer and UI/UX designer creating production-grade applications with iOS-like polish.
+    const prompt = type === 'text_story' 
+      ? `Create a realistic SMS conversation about "${topic}". 
+        The conversation should be between two people (sender 'me' and 'them'). 
+        Format the output as a JSON object with a 'messages' key, which is an array of objects with 'sender' ('me' or 'them') and 'text' properties. 
+        Keep it engaging and under 10 messages. 
+        If the topic relates to real-world recent events, use accurate info.`
+      : `Generate a 'Would You Rather' scenario about "${topic}".
+        Return a JSON object with 'optionA', 'optionB', and 'percentageA' (an integer between 0 and 100 representing how many people typically choose option A).`;
 
-CRITICAL DESIGN RULES - MUST FOLLOW:
-1. **iOS-LIKE AESTHETICS (MANDATORY)**:
-   - Use rounded-3xl, rounded-2xl corners everywhere
-   - Implement glassmorphism (backdrop-blur-xl, bg-white/10)
-   - Add smooth spring animations (framer-motion)
-   - Use SF Pro-like fonts (Inter, system fonts)
-   - Professional gradients and soft shadows
-   - Minimalist, clean spacing
-
-2. **RESPONSIVE & CONTAINED (MANDATORY)**:
-   - ALL UIs must fit within standard viewport (max-w-7xl, max-h-screen)
-   - Use proper overflow handling (overflow-auto, overflow-hidden)
-   - Make components scale down gracefully (sm:, md:, lg: breakpoints)
-   - NO content should require excessive scrolling
-   - Ensure mobile responsiveness (320px+)
-
-3. **PROFESSIONAL ANIMATIONS**:
-   - Use framer-motion for all animations
-   - Spring transitions: stiffness: 260, damping: 20
-   - Smooth hover states (scale: 1.05, duration: 0.2s)
-   - Page transitions with opacity and subtle slide
-   - Loading states with elegant spinners
-
-4. **CODE QUALITY**:
-   - TypeScript with proper types
-   - Clean, organized component structure
-   - Reusable utilities and components
-   - Comprehensive error handling
-   - Performance optimized
-
-5. **OUTPUT FORMAT**:
-   - Brief explanation of what you built
-   - Multiple files in markdown code blocks: \`\`\`typescript:filename.tsx
-   - Complete, production-ready code
-   - NO placeholder text or TODOs
-
-GOLDEN RULE: Every UI must be PRESENTABLE, FIT ON SCREEN, and have iOS-LIKE POLISH. Think Apple's design language - clean, minimal, elegant, smooth.`
+    const responseFormat: any = { type: "json_object" }
 
     const completion = await openai.chat.completions.create({
-      model: 'gpt-5',
+      model: 'gpt-4o', // Or gpt-3.5-turbo if preferred for speed/cost
       messages: [
-        { role: 'system', content: systemPrompt },
-        ...messages
+          { role: 'system', content: 'You are a creative writer helper. Output valid JSON.' },
+          { role: 'user', content: prompt }
       ],
-      max_completion_tokens: 8192,
+      response_format: responseFormat
     })
 
-    const response = completion.choices[0].message.content || ''
-    
-    const codeBlockRegex = /```(\w+)(?::(.+?))?\n([\s\S]+?)```/g
-    const matches = [...response.matchAll(codeBlockRegex)]
-    
-    let code = null
-    let fileName = null
-    let language = null
-    
-    if (matches.length > 0) {
-      const match = matches[0]
-      language = match[1]
-      fileName = match[2] || `component.${language}`
-      code = match[3]
-    }
+    const content = completion.choices[0].message.content || '{}'
+    res.json(JSON.parse(content))
 
-    res.json({
-      message: response,
-      code,
-      fileName,
-      language,
-    })
   } catch (error: any) {
-    console.error('Vibe coder error:', error)
+    console.error('AI Shorts Generation Error:', error)
     res.status(500).json({ error: error.message })
   }
 })
 
-app.listen(Number(PORT), '0.0.0.0', () => {
-  console.log(`🚀 API server running on port ${PORT}`)
+// --- Start Server ---
+async function findAvailablePort(startPort: number): Promise<number> {
+  for (let i = 0; i < 10; i++) {
+    const port = startPort + i
+    const isFree = await new Promise<boolean>(resolve => {
+      const server = net.createServer().listen(port, () => {
+        server.close(() => resolve(true))
+      }).on('error', () => resolve(false))
+    })
+    if (isFree) return port
+  }
+  return startPort
+}
+
+findAvailablePort(PREFERRED_PORT).then(port => {
+  app.listen(port, '0.0.0.0', () => {
+    console.log(`🚀 Orchestration Server running on port ${port}`)
+    console.log(`📂 Storage Root: ${STORAGE_ROOT}`)
+  })
 })

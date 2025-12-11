@@ -1,9 +1,5 @@
-import { motion, useMotionValue, useSpring } from 'framer-motion'
 import { createContext, useContext, ReactNode, useState, useCallback, useEffect } from 'react'
-import { CustomOrb } from './CustomOrb'
-import { Orb } from 'react-ai-orb'
 import { useOrb } from '../contexts/OrbContext'
-import { orbPresets } from '../lib/orb-presets'
 
 type OrbState = 'intro' | 'handoff' | 'docked'
 
@@ -15,6 +11,7 @@ type OrbHostContextType = {
 
 const OrbHostContext = createContext<OrbHostContextType | undefined>(undefined)
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useOrbHost() {
   const context = useContext(OrbHostContext)
   if (!context) throw new Error('useOrbHost must be used within OrbHostProvider')
@@ -22,15 +19,10 @@ export function useOrbHost() {
 }
 
 export function OrbHost({ children }: { children: ReactNode }) {
-  const { orbSettings } = useOrb()
-  const [orbState, setOrbState] = useState<OrbState>('intro')
+  const { showOrb } = useOrb()
+  const [orbState, setOrbState] = useState<OrbState>('docked')
   const [currentMode, setCurrentMode] = useState<string>('chat')
-  
-  const x = useMotionValue(0)
-  const y = useMotionValue(0)
-  const scale = useMotionValue(1)
-  const opacity = useMotionValue(1)
-  
+
   useEffect(() => {
     const handleModeChange = (e: CustomEvent) => {
       setCurrentMode(e.detail.mode)
@@ -39,26 +31,14 @@ export function OrbHost({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('modeChange' as any, handleModeChange)
   }, [])
 
-  const springConfig = { stiffness: 100, damping: 20 }
-  const xSpring = useSpring(x, springConfig)
-  const ySpring = useSpring(y, springConfig)
-  const scaleSpring = useSpring(scale, springConfig)
-
   const completeIntro = useCallback(() => {
     setOrbState('handoff')
-    
-    // Position orb in top-center hero slot
-    setTimeout(() => {
-      x.set(0)
-      y.set(-window.innerHeight * 0.28)
-      scale.set(1.0) // Optimized 300px base size - professional and balanced
-    }, 100)
     
     // Transition to docked state
     setTimeout(() => {
       setOrbState('docked')
     }, 1200)
-  }, [x, y, scale])
+  }, [])
 
   // Auto-transition to docked if intro is skipped
   useEffect(() => {
@@ -71,63 +51,46 @@ export function OrbHost({ children }: { children: ReactNode }) {
     return () => clearTimeout(timer)
   }, [orbState, completeIntro])
 
-  // Helper function to get orb palette based on current preset
-  const getOrbPaletteForCurrentPreset = () => {
-    return orbPresets[orbSettings.preset]?.palette || orbPresets.theme.palette
-  }
-
-  const palette = {
-    primary: '#6366f1',
-    secondary: '#a855f7',
-    accent: '#3b82f6'
-  }
+  // Simple palette (darker, professional)
+  const palette = { primary: '#334155', secondary: '#312e81', accent: '#1e293b' }
 
   return (
     <OrbHostContext.Provider value={{ orbState, setOrbState, completeIntro }}>
       {children}
       
-      {/* Orb stays mounted across all state transitions - hide on non-chat modes */}
-      {currentMode === 'chat' && (
-        <motion.div 
-          className="fixed inset-0 pointer-events-none z-30"
-          style={{display: 'flex', alignItems: 'center', justifyContent: 'center'}}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.4 }}
+      {/* Lightweight CSS orb only on chat home screen */}
+      {currentMode === 'chat' && showOrb && (
+        <div 
+          className="fixed inset-0 pointer-events-none z-30 flex items-center justify-center"
+          style={{ animation: 'fadeIn 0.4s ease-out forwards' }}
         >
-          <motion.div
+          <div
+            className="orb-float"
             style={{
-              x: xSpring,
-              y: ySpring,
-              scale: scaleSpring,
-              opacity: opacity,
+              width: 420,
+              height: 420,
+              borderRadius: '50%',
+              filter: 'blur(20px)',
+              background: `radial-gradient(50% 50% at 50% 50%, ${palette.secondary} 0%, ${palette.primary} 55%, ${palette.accent} 100%)`,
+              opacity: 0.85,
+              transform: 'translateY(-28vh)' // Fixed position to match "docked" state
             }}
-          >
-            {orbSettings.orbType === 'custom' ? (
-              <CustomOrb 
-                size={300} 
-                palette={getOrbPaletteForCurrentPreset ? {
-                  primary: getOrbPaletteForCurrentPreset().shapeAStart,
-                  secondary: getOrbPaletteForCurrentPreset().shapeBStart,
-                  accent: getOrbPaletteForCurrentPreset().shapeCStart
-                } : palette}
-                enableParallax={orbState === 'docked'} 
-              />
-            ) : (
-              <div style={{
-                width: '300px', 
-                height: '300px', 
-                display: 'flex', 
-                alignItems: 'center', 
-                justifyContent: 'center',
-                position: 'relative'
-              }}>
-                <Orb palette={getOrbPaletteForCurrentPreset()} animationSpeedHue={orbSettings.speed} />
-              </div>
-            )}
-          </motion.div>
-        </motion.div>
+          />
+          <style>{`
+            @keyframes orbFloat {
+              0%, 100% { transform: translateY(-28vh) scale(1); }
+              50% { transform: translateY(-28vh) scale(1.02); }
+            }
+            .orb-float {
+              animation: orbFloat 8s ease-in-out infinite;
+              will-change: transform;
+            }
+            @keyframes fadeIn {
+              from { opacity: 0; }
+              to { opacity: 1; }
+            }
+          `}</style>
+        </div>
       )}
     </OrbHostContext.Provider>
   )
